@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "zib-vault"
-version = "0.1.0"
+version = "0.1.1"
 description = "MCP server and CLI for Zib (beta): encrypted letters for the people you choose, encrypted locally."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -30,7 +30,7 @@ classifiers = [
 test = ["pytest>=8"]
 
 [project.urls]
-Homepage = "https://zib-vault.hmv-pt.workers.dev"
+Homepage = "https://zib.botvow.org"
 Repository = "https://github.com/Santiago1971/zib"
 Issues = "https://github.com/Santiago1971/zib/issues"
 Documentation = "https://github.com/Santiago1971/zib#readme"

@@ -6,7 +6,7 @@
 >
 > **O Zib não substitui um testamento** e não tem valor legal. **Não guarde palavras-passe**, PINs nem códigos de acesso num cofre.
 
-O [Zib](https://zib-vault.hmv-pt.workers.dev) guarda, durante 5 anos, uma carta cifrada e alguns ficheiros pequenos
+O [Zib](https://zib.botvow.org) guarda, durante 5 anos, uma carta cifrada e alguns ficheiros pequenos
 para as pessoas que escolher. Este pacote permite a um agente de IA (por MCP) ou a si (pela linha de comandos)
 criar, guardar e abrir cofres Zib. É gratuito e não precisa de conta.
 
@@ -83,6 +83,7 @@ Os testes com vetores cruzados confirmam que os cofres feitos pelo JavaScript do
 Defina `ZIB_WEB_DIR` com uma cópia do código do site para correr as verificações em JavaScript e o Worker local.
 
 `ZIB_BASE_URL` aponta o cliente para outro servidor (https, ou localhost para desenvolvimento).
+O endereço antigo, https://zib-vault.hmv-pt.workers.dev, continua a funcionar e serve os mesmos cofres.
 
 ## Licença
 
@@ -98,5 +99,5 @@ human's confirmation (MCP elicitation, or `ZIB_ALLOW_OPEN=1` set by the human). 
 proof of work instead of a captcha. **Zib is not a will and must not be used to store passwords.**
 
 Install: `uvx zib-vault` (Python 3.10+). Tools: `zib_new_phrase`, `zib_create_vault`, `zib_store_vault`,
-`zib_vault_info`, `zib_open_vault`. Website: https://zib-vault.hmv-pt.workers.dev · Source:
+`zib_vault_info`, `zib_open_vault`. Website: https://zib.botvow.org · Source:
 https://github.com/Santiago1971/zib · License: MIT.

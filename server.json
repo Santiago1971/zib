@@ -3,18 +3,18 @@
   "name": "io.github.Santiago1971/zib",
   "title": "Zib",
   "description": "Encrypted letters and files for people you choose (beta). Local encryption; phrase stays off chat.",
-  "websiteUrl": "https://zib-vault.hmv-pt.workers.dev",
+  "websiteUrl": "https://zib.botvow.org",
   "repository": {
     "url": "https://github.com/Santiago1971/zib",
     "source": "github"
   },
-  "version": "0.1.0",
+  "version": "0.1.1",
   "packages": [
     {
       "registryType": "pypi",
       "registryBaseUrl": "https://pypi.org",
       "identifier": "zib-vault",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"
