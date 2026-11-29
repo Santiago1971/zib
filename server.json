@@ -1,0 +1,32 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Santiago1971/zib",
+  "title": "Zib",
+  "description": "Encrypted letters and files for people you choose (beta). Local encryption; phrase stays off chat.",
+  "websiteUrl": "https://zib-vault.hmv-pt.workers.dev",
+  "repository": {
+    "url": "https://github.com/Santiago1971/zib",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "zib-vault",
+      "version": "0.1.0",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "ZIB_ALLOW_OPEN",
+          "description": "Set to 1 only if your MCP client cannot ask you to confirm opening a vault (no elicitation support).",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}

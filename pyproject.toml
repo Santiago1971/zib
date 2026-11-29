@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zib-vault"
+version = "0.1.0"
+description = "MCP server and CLI for Zib (beta): encrypted letters for the people you choose, encrypted locally."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Zib contributors" }]
+keywords = ["mcp", "mcp-server", "encryption", "shamir", "digital-legacy", "zib"]
+dependencies = ["mcp>=2.3,<3", "cryptography>=41"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Operating System :: POSIX",
+  "Operating System :: MacOS",
+  "Environment :: Console",
+  "Topic :: Security :: Cryptography",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.urls]
+Homepage = "https://zib-vault.hmv-pt.workers.dev"
+Repository = "https://github.com/Santiago1971/zib"
+Issues = "https://github.com/Santiago1971/zib/issues"
+Documentation = "https://github.com/Santiago1971/zib#readme"
+
+[project.scripts]
+zib-vault = "zib_vault.cli:main"
+zib-mcp = "zib_vault.server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+zib_vault = ["wordlist-pt.txt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["e2e: talks to the production Zib server (opt-in with ZIB_E2E=1)"]
