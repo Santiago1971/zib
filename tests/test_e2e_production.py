@@ -12,7 +12,7 @@ import pytest
 from conftest import needs_js, run_node
 
 pytestmark = [pytest.mark.e2e, pytest.mark.skipif(os.environ.get("ZIB_E2E") != "1", reason="set ZIB_E2E=1")]
-BASE = os.environ.get("ZIB_BASE_URL", "https://zib-vault.hmv-pt.workers.dev")
+BASE = os.environ.get("ZIB_BASE_URL", "https://zib.botvow.org")
 UA = {"user-agent": "zib-vault-tests"}  # Cloudflare rejects the default Python-urllib agent (error 1010)
 
 
@@ -72,3 +72,9 @@ def test_browser_code_vault_opens_in_python(tmp_path, monkeypatch):
     write_private(str(tmp_path / "p.txt"), made["phrase"])
     _, letter = vault.open_vault(str(tmp_path / "o"), str(tmp_path / "p.txt"))
     assert letter == content["carta"]
+
+
+def test_old_workers_dev_address_still_works():
+    old = "https://zib-vault.hmv-pt.workers.dev"
+    ch = json.loads(urllib.request.urlopen(urllib.request.Request(old + "/api/v1/challenge", headers=UA), timeout=30).read())
+    assert ch["bits"] >= 20
