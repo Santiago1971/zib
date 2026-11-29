@@ -1,0 +1,43 @@
+{
+ "generator": "zib-v2/tests/fixtures/zib-crypto-v1.js",
+ "iterations": 1000,
+ "phrase": "cimento guache dolorido europeu topete juro igreja dialeto",
+ "shares": [
+  "abrigar separado baliza queijo tablete bifurcar grotesco agreste firmeza lebre lealdade mensagem resenha",
+  "acabado atual duplo prosa oliveira luva criada refogar tutelar talo rapidez cegonha barraca",
+  "acionado asilado roteiro clube farofa virada ocioso letivo inverno goteira alecrim pomar solda",
+  "acomodar minoria amoroso vedar cadeado greve cebola bipolar sentado chatice degustar faxina pontaria"
+ ],
+ "ids": [
+  "eb34b94da43751e0946e433b743c90f621389bfb",
+  "83958cf344b1687728c1a4a9450a8604405fe53b"
+ ],
+ "record": {
+  "v": 2,
+  "body": {
+   "iv": "OaNUw1coilUkc0aQ",
+   "ct": "DyWhKSLjIpeSJPlTKpH6nGy1oLyIux/I9SeoLDHkgm7ZRivFWxKIpZ+XjKliAY5PkG/+/GkZuqc8OvxiruTZ2Hd0zqbPO3PqJ1JVYA0qwL9+pCqAZ6s5BkOQrQu3/NBJlSVySky48GFH8jDk+UeqEA6HlF7eYTsLPEH/pX1MNsOncA7u35q+G8IbIU7mUc8gkkEd17nTci4gotLO4oubYLRNEsQnBFuF1U1fdjYuB1vKk+mj28VeuO1B030QD3GanfBG"
+  },
+  "wraps": {
+   "frase": {
+    "iv": "TN1msO+3qJsMLrtL",
+    "ct": "neF60Rqw1sajpgiBhFlDHQallS4Uzm6GH3rc+4iAiyMWSiA6it4zMfyU/2s7QJdi"
+   },
+   "partes": {
+    "iv": "fhwrHXtMUpTgkn9S",
+    "ct": "6wq5oAar5vS4gD0qVVkTWOhmF4j+nnI7Gn10u43exdFPNPh/qJsI6V2S6mQdIJ7g"
+   }
+  },
+  "expiresAt": "2031-11-29T14:29:22.793Z"
+ },
+ "content": {
+  "carta": "Olá! Carta de teste com acentos: ção, ü, € e emoji 🌳.\nSegunda linha.",
+  "ficheiros": [
+   {
+    "nome": "nota.txt",
+    "tipo": "text/plain",
+    "dados": "ZmljaGVpcm8gZGUgdGVzdGUK"
+   }
+  ]
+ }
+}

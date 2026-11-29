@@ -1,0 +1,54 @@
+{
+ "generator": "zib-v2/public/zib-crypto.js",
+ "iterations": 1000,
+ "phrase": "garimpo assador vilarejo domador trepidar usado bifurcar vadiar xeretar",
+ "shares": [
+  "anjo ombro muito anotado frasco enrolado nominal casulo bloquear meteoro calibrar boneco tomada",
+  "apalpar endossar tigela esfolar fazenda roseira infestar retirar orar sovado linhagem xerife noticiar",
+  "apego oriundo frasco mansa exagero dormente medusa gaivota baunilha reitor debater nascer urso",
+  "apontar miolo habitar trova rica devotado robalo gorro natureza apagador furador grosso menino"
+ ],
+ "ids": [
+  "ba696d708ef01f818761c0526fc12ac9d458ef31",
+  "ca50f5f9a418cc3e613117205238c2339cb17860"
+ ],
+ "record": {
+  "v": 2,
+  "fmt": 2,
+  "expiresAt": "2031-11-29T14:29:22.455Z",
+  "body": {
+   "iv": "uqFK3kyfPc1/PCdi",
+   "ct": "mrf4SEI/yrTdSwfO9TMR81J/kp6Ys5JDKkCzMeqRREcfbwVZJJmYqzksEpypiZdn3n8D5ytqot5XJYFdQtTQGKDXY/1aHdH6evk4Pt2yQv8cygPyDqGciJtoBJKwSWvexlEPaZXjBzyL5VLLzJB9twqNymBxPo3k+71k8TYm3mOT4choCJJQPftrqfV0eYjuyZJZ/fUVz92GT6P+k+8agGkAUjCtNO0qSrBfgGN0WAYdNENwhEnURDwYKLPMGPOGMcav"
+  },
+  "wraps": {
+   "frase": {
+    "iv": "8C30VjhZ56mn9rMr",
+    "ct": "edBjthpKdQ9kbJ1kdsRRInlWYDNOCf5OQdR9pPUnYo+wArdv3xst7/8FckZNIxLp",
+    "kdf": {
+     "alg": "PBKDF2-SHA256",
+     "iter": 1000,
+     "salt": "Fz3oeZI0rak4QSkDNNY98Q=="
+    }
+   },
+   "partes": {
+    "iv": "spyUczjehMfOhCHb",
+    "ct": "lA69aXYb2DPH9reNJ1PYFI6+6DnxYUkAZngs5uZWngWKfPtbptgrb1uZO3B1HNU7",
+    "kdf": {
+     "alg": "PBKDF2-SHA256",
+     "iter": 1000,
+     "salt": "qO2GT/ItW2mL/eagQ1C4WA=="
+    }
+   }
+  }
+ },
+ "content": {
+  "carta": "Olá! Carta de teste com acentos: ção, ü, € e emoji 🌳.\nSegunda linha.",
+  "ficheiros": [
+   {
+    "nome": "nota.txt",
+    "tipo": "text/plain",
+    "dados": "ZmljaGVpcm8gZGUgdGVzdGUK"
+   }
+  ]
+ }
+}

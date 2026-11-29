@@ -1,0 +1,52 @@
+{
+ "normalize": [
+  "abaco",
+  "agua",
+  "viva",
+  "cedilha"
+ ],
+ "checkWord": [
+  "iluminar casca ligeiro texugo bajular muda serra permitir sintonia",
+  "vassoura mandato autoria manada perceber vazar meiga aura gargalo",
+  "gordura folgado enxuto efeito seiva suprimir olhar dentista tapioca",
+  "turma calibrar capinar pegada ofegante laxante oculista judeu garagem",
+  "azeite pipoca focal tablete golpear rugoso anagrama naja sonata"
+ ],
+ "id2": [
+  {
+   "phrase": "iluminar casca ligeiro texugo bajular muda serra permitir sintonia",
+   "id": "3a56af5aa9120875e1fc47baaadc0e4b73c47747"
+  },
+  {
+   "phrase": "vassoura mandato autoria manada perceber vazar meiga aura gargalo",
+   "id": "a4ca72ce5ccf6f08cdd8a4b1600f72b30c4fcefc"
+  },
+  {
+   "phrase": "gordura folgado enxuto efeito seiva suprimir olhar dentista tapioca",
+   "id": "59dc06aa4982a639a92fe38cd01341256ac2e9a1"
+  },
+  {
+   "phrase": "turma calibrar capinar pegada ofegante laxante oculista judeu garagem",
+   "id": "1b323f2de54a0fa9168c17c41836ef7221c11f89"
+  },
+  {
+   "phrase": "azeite pipoca focal tablete golpear rugoso anagrama naja sonata",
+   "id": "8ff380fc77618f64690d08df2c900349a2e1079e"
+  }
+ ],
+ "shares": [],
+ "expiry": [
+  [
+   "2024-02-29T12:34:56.789Z",
+   "2029-03-01T12:34:56.789Z"
+  ],
+  [
+   "2026-11-29T00:00:00.000Z",
+   "2031-11-29T00:00:00.000Z"
+  ],
+  [
+   "2027-12-31T23:59:59.999Z",
+   "2032-12-31T23:59:59.999Z"
+  ]
+ ]
+}

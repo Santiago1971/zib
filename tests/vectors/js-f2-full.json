@@ -1,0 +1,54 @@
+{
+ "generator": "zib-v2/public/zib-crypto.js",
+ "iterations": 600000,
+ "phrase": "pigmento dosagem mestre alucinar jogador holofote expulsar manhoso dedal",
+ "shares": [
+  "andaime trindade tese topete barulho exigente amoroso ciente penca endossar agrupar superior luar",
+  "anzol argiloso narrado inocente novelo estudo informal timbrar saxofone surpresa pediatra funil coronha",
+  "aplicada pastel espelho detentor beisebol rebolar bengala pilotar alucinar coleira exposto teatral emissor",
+  "aquecer aliar vigente esticar objetivo moderno unidade futebol bairro enxofre lavrador diluente granada"
+ ],
+ "ids": [
+  "76b17153e9fd7eb403b08edba8fc17039c5faa4c",
+  "e9d719f9cd982b554a9c0e4c58a85f19694b3bad"
+ ],
+ "record": {
+  "v": 2,
+  "fmt": 2,
+  "expiresAt": "2031-11-29T14:29:22.462Z",
+  "body": {
+   "iv": "d6y1ci7N2kjSbpNI",
+   "ct": "K/9in4BxDC3u4b7eRTD35Nxnrk8RYN/pBzD0w1sxZoRU3bN5tEYxQzkCtcf9Zg/ZspB+VwNA25/rB93SZGmmgXRMxOX6tXBMlTU0/w9urudeKrDsxUp+mkgVYcDOdEJ9Q1HU7hlEblNPDEgDtEMkJ7/HV/xQNfotJKAWzlQsE4tTmpp3Jq4s93g/ZAglLXYOBV9wr4dzOwfOd0pi9N5L2v44pAlLFN/pkCyUdSFB3yA4upfB/ULkgurUXVKmdM8+mKk0"
+  },
+  "wraps": {
+   "frase": {
+    "iv": "EhJZB1jMpxwadRmz",
+    "ct": "v4QAWdoB3cso55WlyppSfGMuYsoIUfzGZQcWKnqLSeM0HR46nJqmT3TM1upoFQXK",
+    "kdf": {
+     "alg": "PBKDF2-SHA256",
+     "iter": 600000,
+     "salt": "zZIw1mWjBvnTJgUxIzEmkA=="
+    }
+   },
+   "partes": {
+    "iv": "BA5onurskNYBNLxS",
+    "ct": "5cFgu0dXXkhIBpATtUTJbkmpMtCBEi2J+o/MXYkvyOMxL8w7vBGm90frXInU+2xT",
+    "kdf": {
+     "alg": "PBKDF2-SHA256",
+     "iter": 600000,
+     "salt": "rut+rHWHwoS5gDqDG9z0pw=="
+    }
+   }
+  }
+ },
+ "content": {
+  "carta": "Olá! Carta de teste com acentos: ção, ü, € e emoji 🌳.\nSegunda linha.",
+  "ficheiros": [
+   {
+    "nome": "nota.txt",
+    "tipo": "text/plain",
+    "dados": "ZmljaGVpcm8gZGUgdGVzdGUK"
+   }
+  ]
+ }
+}
