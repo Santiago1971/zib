@@ -24,7 +24,7 @@ Opening a vault requires the human's explicit confirmation."""
 
 PathArg = Annotated[str, Field(description="Path to a local file (created with mode 0600 when written).")]
 server = MCPServer("zib", title="Zib", version=__version__, instructions=INSTRUCTIONS,
-                   website_url="https://zib-vault.hmv-pt.workers.dev")
+                   website_url="https://zib.botvow.org")
 
 
 class OpenConfirmation(BaseModel):
