@@ -1,40 +1,42 @@
-# Zib — MCP server (`zib-vault`)
+# Zib — servidor MCP (`zib-vault`)
 
 <!-- mcp-name: io.github.Santiago1971/zib -->
 
-> **Beta.** Zib is new and still being reviewed. Keep your own copies of anything important.
+> **Beta.** O Zib é recente e ainda está em revisão. Guarde as suas próprias cópias de tudo o que for importante.
 >
-> **Zib is not a will** and has no legal value. **Do not store passwords**, PINs or access codes in a vault.
+> **O Zib não substitui um testamento** e não tem valor legal. **Não guarde palavras-passe**, PINs nem códigos de acesso num cofre.
 
-[Zib](https://zib-vault.hmv-pt.workers.dev) keeps an encrypted letter and a few small files for the people you
-choose, for 5 years. This package lets an AI agent (through MCP) or you (through the command line) create,
-store and open Zib vaults. It is free and needs no account.
+O [Zib](https://zib-vault.hmv-pt.workers.dev) guarda, durante 5 anos, uma carta cifrada e alguns ficheiros pequenos
+para as pessoas que escolher. Este pacote permite a um agente de IA (por MCP) ou a si (pela linha de comandos)
+criar, guardar e abrir cofres Zib. É gratuito e não precisa de conta.
 
-## How it protects you
+## Como o protege
 
-* **Encrypted on your computer.** AES-256-GCM, keys from PBKDF2-SHA256 (600,000 iterations, random salt).
-  The Zib server only ever receives random-looking ids and ciphertext. It cannot read your vault.
-* **The phrase stays out of the chat.** Tools read and write the 9-word recovery phrase and the 4 parts in
-  local files created with mode `0600`. No tool returns the phrase, a part, or the decrypted letter
-  (unless you explicitly ask to read the letter in the chat).
-* **Opening needs you.** `zib_open_vault` asks you to confirm through your MCP client (elicitation). If your
-  client cannot ask, opening is refused unless you start the server with `ZIB_ALLOW_OPEN=1`.
-* **Same format as the website.** Vaults made here open on the website and vice versa
-  (format 2; older format-1 vaults can still be opened).
-* **No account, no tracking.** Instead of a captcha, storing a vault costs your computer a few seconds of
-  proof of work. Vaults cannot be changed after they are stored and are deleted after 5 years.
+* **Cifrado no seu computador.** AES-256-GCM, com chaves derivadas por PBKDF2-SHA256 (600 000 iterações, sal aleatório).
+  O servidor do Zib só recebe identificadores aleatórios e texto cifrado. Não consegue ler o seu cofre.
+* **A frase fica fora da conversa.** As ferramentas leem e escrevem a frase de recuperação de 9 palavras e as 4 partes
+  em ficheiros locais criados com permissões `0600`. Nenhuma ferramenta devolve a frase, uma parte ou a carta decifrada
+  (a não ser que peça expressamente para ler a carta na conversa).
+* **Abrir um cofre precisa de si.** A ferramenta `zib_open_vault` pede-lhe confirmação através do cliente MCP (*elicitation*).
+  Se o cliente não souber pedir, a abertura é recusada, a menos que arranque o servidor com `ZIB_ALLOW_OPEN=1`.
+* **O mesmo formato do site.** Os cofres criados aqui abrem no site e vice-versa (formato 2; os cofres antigos,
+  de formato 1, continuam a abrir).
+* **Sem conta e sem rastreio.** Em vez de um captcha, guardar um cofre custa ao seu computador alguns segundos de
+  prova de trabalho. Depois de guardados, os cofres não podem ser alterados e são apagados ao fim de 5 anos.
 
-## Install
+## Instalação
 
-Requires Python 3.10+.
+Requer Python 3.10 ou mais recente.
 
 ```bash
-uvx zib-vault          # runs the MCP server on stdio
-# or
+uvx zib-vault          # arranca o servidor MCP em stdio
+# ou
 pip install zib-vault
 ```
 
-MCP client configuration (Claude Desktop, Cursor, …):
+## Configuração MCP
+
+Para clientes como o Claude Desktop ou o Cursor:
 
 ```json
 {
@@ -44,44 +46,57 @@ MCP client configuration (Claude Desktop, Cursor, …):
 }
 ```
 
-## Tools
+## Ferramentas
 
-| Tool | What it does | Returns |
+| Ferramenta | O que faz | Devolve |
 |---|---|---|
-| `zib_new_phrase` | Generates a 9-word recovery phrase into a **new** file (0600). Copy it onto paper. | path |
-| `zib_create_vault` | Encrypts a letter (file or text) and optional attachments locally; with `split` also writes 4 part files (any 2 open the vault). Nothing is uploaded. | paths, expiry |
-| `zib_store_vault` | Uploads the encrypted vault (solves the proof of work, a few seconds). | id, expiry |
-| `zib_vault_info` | Checks with the phrase (or 2 parts) whether a vault exists and when it expires. Does not decrypt. | exists, expiry |
-| `zib_open_vault` | After your confirmation, decrypts into a folder (0700, files 0600). | paths |
+| `zib_new_phrase` | Gera uma frase de recuperação de 9 palavras num ficheiro **novo** (0600). Copie-a para papel. | caminho |
+| `zib_create_vault` | Cifra localmente uma carta (ficheiro ou texto) e anexos opcionais; com `split` escreve também 4 ficheiros de partes (quaisquer 2 abrem o cofre). Nada é enviado. | caminhos, validade |
+| `zib_store_vault` | Envia o cofre cifrado (resolve a prova de trabalho em poucos segundos). | id, validade |
+| `zib_vault_info` | Com a frase (ou 2 partes), verifica se o cofre existe e quando expira. Não decifra. | existe, validade |
+| `zib_open_vault` | Depois da sua confirmação, decifra para uma pasta (0700, ficheiros 0600). | caminhos |
 
-Attachments are limited to 3 MB in total through this package.
+Através deste pacote, os anexos estão limitados a 3 MB no total.
 
-## Command line
+## Linha de comandos
 
 ```bash
-zib-vault new-phrase ~/zib/phrase.txt
-zib-vault create ~/zib/phrase.txt ~/zib/vault.json --letter-file letter.txt --attach photo.jpg --split-into ~/zib/parts
-zib-vault store ~/zib/vault.json
-zib-vault info --phrase-file ~/zib/phrase.txt
-zib-vault open --part-files ~/zib/parts/zib-part-1-of-4.txt ~/zib/parts/zib-part-3-of-4.txt ~/zib/opened
+zib-vault new-phrase ~/zib/frase.txt
+zib-vault create ~/zib/frase.txt ~/zib/cofre.json --letter-file carta.txt --attach foto.jpg --split-into ~/zib/partes
+zib-vault store ~/zib/cofre.json
+zib-vault info --phrase-file ~/zib/frase.txt
+zib-vault open --part-files ~/zib/partes/zib-part-1-of-4.txt ~/zib/partes/zib-part-3-of-4.txt ~/zib/aberto
 ```
 
-After writing the phrase on paper and giving the parts to people you trust, delete the files you no longer need.
+Depois de passar a frase para papel e de entregar as partes a pessoas de confiança, apague os ficheiros de que já não precisa.
 
-## Development
+## Desenvolvimento
 
 ```bash
 pip install -e ".[test]"
-pytest                         # unit, cross-vector and MCP stdio tests
-ZIB_E2E=1 pytest -m e2e        # also talks to the production server (stores 2 small test vaults)
+pytest                         # testes unitários, vetores cruzados e testes MCP em stdio
+ZIB_E2E=1 pytest -m e2e        # fala também com o servidor de produção (guarda 2 cofres de teste pequenos)
 ```
 
-Cross-vector tests check that vaults made by the website's JavaScript open in Python and the other way round
-(`tests/vectors/`, regenerated with `node tests/js/make_vectors.mjs`; the phrases in them are throwaway test data).
-Set `ZIB_WEB_DIR` to a checkout of the website to run the live JavaScript checks and the local Worker.
+Os testes com vetores cruzados confirmam que os cofres feitos pelo JavaScript do site abrem em Python e vice-versa
+(`tests/vectors/`, gerados de novo com `node tests/js/make_vectors.mjs`; as frases que lá estão são dados de teste descartáveis).
+Defina `ZIB_WEB_DIR` com uma cópia do código do site para correr as verificações em JavaScript e o Worker local.
 
-`ZIB_BASE_URL` points the client at another server (https, or localhost for development).
+`ZIB_BASE_URL` aponta o cliente para outro servidor (https, ou localhost para desenvolvimento).
 
-## License
+## Licença
 
-MIT. See [LICENSE](LICENSE).
+MIT. Ver [LICENSE](https://github.com/Santiago1971/zib/blob/main/LICENSE).
+
+## English summary
+
+**Zib (beta)** keeps an encrypted letter and a few small files for the people you choose, for 5 years.
+`zib-vault` is its MCP server (stdio) and command-line tool. Everything is encrypted locally (AES-256-GCM,
+PBKDF2-SHA256); the server only sees random ids and ciphertext. The recovery phrase and the Shamir parts stay
+out of the chat: tools read and write them as `0600` files and never return them. Opening a vault requires the
+human's confirmation (MCP elicitation, or `ZIB_ALLOW_OPEN=1` set by the human). Storing uses a few seconds of
+proof of work instead of a captcha. **Zib is not a will and must not be used to store passwords.**
+
+Install: `uvx zib-vault` (Python 3.10+). Tools: `zib_new_phrase`, `zib_create_vault`, `zib_store_vault`,
+`zib_vault_info`, `zib_open_vault`. Website: https://zib-vault.hmv-pt.workers.dev · Source:
+https://github.com/Santiago1971/zib · License: MIT.
