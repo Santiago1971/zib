@@ -1,0 +1,7 @@
+# Test vectors are throwaway known-answer data (salts, IVs, DEKs derived from
+# SHA-256("zib-det-vector/<label>") or generated once for compatibility tests).
+# They are not server secrets and must stay in the repository so reviewers can
+# reproduce the tests.
+[allowlist]
+description = "Known-answer cryptographic test vectors"
+paths = ['''(^|/)tests/vectors/''']
