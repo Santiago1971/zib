@@ -8,3 +8,4 @@ build/
 # never commit phrases, parts or opened vaults
 *.phrase
 zib-part-*.txt
+web/node_modules/
