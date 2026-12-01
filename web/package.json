@@ -1,0 +1,11 @@
+{
+  "name": "zib-web-crypto",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node test-fast-check.mjs"
+  },
+  "devDependencies": {
+    "fast-check": "^4.11.0"
+  }
+}

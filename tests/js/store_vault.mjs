@@ -1,8 +1,8 @@
 // Creates a vault with the browser code and stores it through /api/v1 (solving the PoW in Node).
 // stdin: {base, content}; stdout: {phrase, shares, ids}. Test data only.
 import path from 'node:path'; import { createHash } from 'node:crypto'; import { pathToFileURL } from 'node:url';
-const web = process.env.ZIB_WEB_DIR || '/workspace/zib-v2';
-const Z = await import(pathToFileURL(path.join(web, 'public/zib-crypto.js')));
+import { resolveWeb } from './webdir.mjs';
+const Z = await import(pathToFileURL(path.join(resolveWeb(), 'zib-crypto.js')));
 let input = ''; for await (const c of process.stdin) input += c;
 const { base, content } = JSON.parse(input);
 const phrase = await Z.newPhrase();

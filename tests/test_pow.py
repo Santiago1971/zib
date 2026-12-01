@@ -1,7 +1,7 @@
 import hashlib
 
 from zib_vault import pow as P
-from conftest import needs_js, run_node
+from conftest import needs_worker, run_node
 
 
 def test_solve_and_check():
@@ -13,7 +13,7 @@ def test_solve_and_check():
     assert P.leading_zero_bits(b"\x00\x00\x10") == 19
 
 
-@needs_js
+@needs_worker
 def test_worker_accepts_python_solution():
     body = b'{"hello":"zib"}'
     ch = run_node("pow.mjs", {"op": "issue", "bits": 12})

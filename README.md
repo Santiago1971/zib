@@ -24,6 +24,10 @@ criar, guardar e abrir cofres Zib. É gratuito e não precisa de conta.
 * **Sem conta e sem rastreio.** Em vez de um captcha, guardar um cofre custa ao seu computador alguns segundos de
   prova de trabalho. Depois de guardados, os cofres não podem ser alterados e são apagados ao fim de 5 anos.
 
+## Revisão da cifra e relatórios de segurança
+
+A cifra do browser está neste repositório, em [`web/`](web/), para revisão independente, juntamente com o pacote Python. Os problemas de segurança devem ser reportados em privado, segundo o [`SECURITY.md`](SECURITY.md). Não há recompensas pagas.
+
 ## Instalação
 
 Requer Python 3.10 ou mais recente.

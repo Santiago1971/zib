@@ -1,0 +1,66 @@
+{
+ "generator": "web/zib-crypto.js (fixed RNG stream)",
+ "note": "Throwaway test data. Not a real vault. Salts, IVs, DEK and Shamir coefficient are SHA-256(\"zib-det-vector/<label>\").",
+ "iterations": 1000,
+ "now": "2026-11-30T12:00:00.000Z",
+ "phrase": "anomalia inativo avante milhar campanha cursar escrita piranha libido",
+ "content": {
+  "carta": "Carta determinística de teste: ação, ñ, 中文, 🌳.",
+  "ficheiros": [
+   {
+    "nome": "a.bin",
+    "tipo": "application/octet-stream",
+    "dados": "AAEC/w=="
+   }
+  ]
+ },
+ "rng": {
+  "dek": "96d6ae4d6f4138b1710ace8537f58f7bbd92d9a207f60f11df529b768ee1ca66",
+  "body_iv": "18992858937e157d3d6e8d97",
+  "frase_salt": "92b0d1deff4e4f7115a0a8249259a88e",
+  "frase_iv": "44aeb6e87203f2013921a78f",
+  "share_secret": "7b97eab1800eabb28d87f2df28a99514",
+  "partes_salt": "83050bab5dbfc51e9c83a527a25524cd",
+  "partes_iv": "317d4e473189c0001dde613e",
+  "shamir_coeff": "14adabd6d61e08bc5e3e4f82702cfeec"
+ },
+ "shares": [
+  "angular guincho levar remador excitar duelar cogumelo grampo pirueta testado beber salgado lacre",
+  "anuidade micro novilho aliar gengiva espumar curral coragem frango aditivo colmeia tabela holofote",
+  "apertada colar prisma molinete apalpar entortar parcial ventre bezerro aresta chover astral paisagem",
+  "apontar enrugar escola juiz engenho datar rodeio requerer rugoso amizade quase inchar lutador"
+ ],
+ "ids": [
+  "fbdd5e04e12111b276e1abe6e92d9a1be62c19d5",
+  "16135ef3b095075d177415800d40407865b01f22"
+ ],
+ "record": {
+  "v": 2,
+  "fmt": 2,
+  "expiresAt": "2031-11-30T12:00:00.000Z",
+  "body": {
+   "iv": "GJkoWJN+FX09bo2X",
+   "ct": "JVXKvfuWxopPPfcThvMtYyUqP98PtZJ4qrgKsvsXCjFdv+irfgKQZgP6PHXgJQTmAkwW481s9hVFF+zDY89qjGIWewkKF7kjQoFgn4wuJQVTiud1Lk3lELvLLoUm7zJ7PrVBnNN+iqQhjbZUgyWT2iYlN7K44bZPHZoaFiey6jTGPxyLiyAFhLxP0g3wKwUVnRneUJ0rKuaxEL+uSRZuTVP+wJ2dCXjGtA=="
+  },
+  "wraps": {
+   "frase": {
+    "iv": "RK626HID8gE5IaeP",
+    "ct": "bfSDQX6nuwT8a316HEFuzWvEJ0pFpA0ffmeKIoJjvGoJZEt9fB3NYoBx5fOv70k+",
+    "kdf": {
+     "alg": "PBKDF2-SHA256",
+     "iter": 1000,
+     "salt": "krDR3v9OT3EVoKgkklmojg=="
+    }
+   },
+   "partes": {
+    "iv": "MX1ORzGJwAAd3mE+",
+    "ct": "UAa/7xcz+IXasiZTzULhT3CvYO2zH6rg06naNzEy4SO3zqD86wCzzgpWww8P8LHz",
+    "kdf": {
+     "alg": "PBKDF2-SHA256",
+     "iter": 1000,
+     "salt": "gwULq12/xR6cg6UnolUkzQ=="
+    }
+   }
+  }
+ }
+}

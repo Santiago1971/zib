@@ -1,7 +1,7 @@
 // Calls the Worker's own issueChallenge/verifyPow. stdin: {op, bits, challenge?, nonce?, body?}.
 import path from 'node:path'; import { pathToFileURL } from 'node:url';
-const web = process.env.ZIB_WEB_DIR || '/workspace/zib-v2';
-const W = await import(pathToFileURL(path.join(web, 'worker/worker.js')));
+import { resolveSite } from './webdir.mjs';
+const W = await import(pathToFileURL(path.join(resolveSite(), 'worker/worker.js')));
 let input = ''; for await (const c of process.stdin) input += c;
 const a = JSON.parse(input), SECRET = 'pytest-only';
 if (a.op === 'issue') process.stdout.write(JSON.stringify(await W.issueChallenge(SECRET, Date.now(), a.bits)));
