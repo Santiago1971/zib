@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Selo Zib">
+  <circle cx="120" cy="120" r="104" fill="none" stroke="#1A1612" stroke-width="3.2"/>
+  <circle cx="120" cy="120" r="96" fill="none" stroke="#9A6232" stroke-width="1.2"/>
+  <text x="120" y="132" text-anchor="middle" font-family="Palatino, 'Iowan Old Style', Georgia, serif" font-size="62" letter-spacing="6" fill="#1A1612">ZIB</text>
+  <circle cx="120" cy="162" r="5.2" fill="#1A1612"/>
+</svg>

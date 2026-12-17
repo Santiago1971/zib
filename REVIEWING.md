@@ -20,7 +20,16 @@ In scope: the format 2 record, the opening of format 1 records (read-only), the 
 | Seal / open | `sealVault`, `lookupFromPhrase`, `lookupFromShares`, `openRecord` | `seal_vault`, `lookup_from_phrase`, `lookup_from_shares`, `open_record` |
 | Format 1 (read-only) | `deriveFromSecret` | `derive_v1` |
 
-The server (a Cloudflare Worker) is not in this repository. What the client sends and expects is visible in `src/zib_vault/client.py` and `src/zib_vault/pow.py`. The frozen format 1 code is in `tests/fixtures/zib-crypto-v1.js`.
+The server (a Cloudflare Worker) and the full web page are in [`site/`](site/) since 17/12/2026: `site/worker/worker.js` (validation, fail-closed defences, security headers, proof of work for API v1, aggregated counters) and `site/public/` (the page, with `app.js`, `i18n.js` and the same `zib-crypto.js`). The Python client side is in `src/zib_vault/client.py` and `src/zib_vault/pow.py`. The frozen format 1 code is in `tests/fixtures/zib-crypto-v1.js`.
+
+| Server piece | Where (`site/worker/worker.js`) |
+|---|---|
+| Record validation (format 2 only for writes, `iter >= 600 000`, 5-year `expiresAt`, no plaintext fields) | `validRecord`, `storeVault` |
+| Fail-closed writes (no Turnstile secret or no rate limits outside dev: 503) | `writeDefencesMissing`, `apiDefencesMissing` |
+| Proof of work for API v1 (stateless HMAC challenge bound to the body hash) | `issueChallenge`, `verifyPow` |
+| Security headers on every response (CSP, nosniff, X-Frame-Options, Referrer-Policy, HSTS, COOP) | `SECURITY_HEADERS`, `secure` |
+| Contact field dropped on write and on read | `withoutContact` |
+| Aggregated daily counters (no ids, IPs, user agents, cookies or timestamps) | `countEvents`, `POST /api/count` |
 
 ## Design in one paragraph
 
@@ -33,6 +42,7 @@ Record: `{ v: 2, fmt: 2, expiresAt, body: {iv, ct}, wraps: { frase: {iv, ct, kdf
 - **Server, network observer, or anyone with the stored data** sees ciphertext, IVs, KDF parameters, `expiresAt` and the lookup id. They should not be able to read content without the phrase, or two of the four shares, beyond brute force on the 88-bit phrase.
 - **Someone who holds one share** learns nothing about `S` (Shamir). Two shares open the vault.
 - **Someone who edits a stored record** (changes `expiresAt`, KDF parameters, swaps a wrap) should be detected by GCM, because those values are in the AAD.
+- **Server operator (honest but curious)** also sees, since 17/12/2026, daily totals only (`stats:YYYY-MM-DD`: vaults created per page language and with the 2-of-4 split, opens by phrase or parts, copies downloaded, print-button clicks). Nothing in them names a vault or a person; please check that this stays true in `countEvents` and in the page calls (`conta(...)` and `?via=f|p` in `site/public/app.js`).
 - Out of scope: a compromised browser or computer, losing the phrase, someone who has the phrase. The server is trusted for availability only, and the page is trusted to serve the right JavaScript (the site uses SRI for its own files).
 
 ## Known reservations (where I would look first)
@@ -52,7 +62,10 @@ python -m pip install -e ".[test]"
 python -m pytest -q tests/test_crypto.py tests/test_vectors_det.py tests/test_fuzz.py tests/test_pow.py tests/test_server.py
 npm ci --prefix web
 npm test --prefix web
+npm test --prefix site   # Worker, page, headers, SRI, i18n, API v1, offline opener, counters (Node 22, no dependencies)
 ```
+
+To check that production serves the code in this repository, compare the served files with `site/public/` (see `site/README.md`) and check the `integrity` values in the served `index.html`.
 
 `tests/test_e2e_production.py` talks to the real server and is only run with `ZIB_E2E=1`; you do not need it. Tests that cross JavaScript and Python need Node.js (they are skipped without it). The deterministic vector is re-sealed by both implementations with a fixed random stream and compared byte for byte (`tests/test_vectors_det.py`; the stream is injected from outside, the cipher code is not changed for tests).
 

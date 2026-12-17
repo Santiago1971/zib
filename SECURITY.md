@@ -20,6 +20,7 @@ Está no âmbito, entre outros:
 
 - a cifra do formato 2 e a abertura dos cofres de formato 1: AES-256-GCM, PBKDF2-SHA-256, frase de 9 palavras (8 de entropia + 1 de verificação), Shamir 2-de-4, AAD, id de procura;
 - o código em `web/zib-crypto.js` (browser) e em `src/zib_vault/crypto.py` (pacote);
+- o código do sítio em `site/` (Worker, página, cabeçalhos de segurança, contadores agregados);
 - o servidor na medida em que trate identificadores, registos cifrados, validade ou a prova de trabalho da API.
 
 Fora do âmbito (não é vulnerabilidade do Zib):

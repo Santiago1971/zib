@@ -26,7 +26,7 @@ criar, guardar e abrir cofres Zib. É gratuito e não precisa de conta.
 
 ## Revisão da cifra e relatórios de segurança
 
-A cifra do browser está neste repositório, em [`web/`](web/), para revisão independente, juntamente com o pacote Python. Os problemas de segurança devem ser reportados em privado, segundo o [`SECURITY.md`](SECURITY.md). Não há recompensas pagas.
+A cifra do browser está neste repositório, em [`web/`](web/), para revisão independente, juntamente com o pacote Python. O código completo do sítio (Worker, página, abridor offline e testes) está em [`site/`](site/). Os problemas de segurança devem ser reportados em privado, segundo o [`SECURITY.md`](SECURITY.md). Não há recompensas pagas.
 
 ## Instalação
 

@@ -24,3 +24,4 @@ jobs:
       - run: npm ci --prefix web
       - run: python -m pytest -q
       - run: npm test --prefix web
+      - run: npm test --prefix site

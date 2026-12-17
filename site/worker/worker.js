@@ -1,0 +1,401 @@
+// Zib v2 — Cloudflare Worker (página + API).
+// Bindings: ZIB_KV, ZIB_RL_WRITE, ZIB_RL_READ, ZIB_RL_API; secrets TURNSTILE_SECRET e ZIB_POW_SECRET.
+// Rotas: POST /api/vault (sítio, Turnstile); GET /api/v1/challenge + POST /api/v1/vault (API, prova de trabalho);
+// GET /api/vault/{id} e /api/v1/vault/{id} (leitura); POST /api/count (contadores agregados da página).
+// Guarda só texto cifrado. Nunca recebe a frase nem o texto em claro.
+// Não aceita nem guarda um campo de contacto em texto.
+//
+// Falha fechada: sem TURNSTILE_SECRET ou sem os bindings de Rate Limiting, recusa escritas (503).
+// Só com a flag explícita ZIB_DEV === '1' (servidor local e testes) é que essas defesas podem faltar.
+// O deploy (scripts/make-deploy.mjs) nunca define ZIB_DEV.
+const MAX_RECORD = 20 * 1024 * 1024;           // limite do registo cifrado
+const ID_RE = /^[0-9a-f]{40}$/;
+const B64_RE = /^[A-Za-z0-9+/]+={0,2}$/;
+const KDF_ALG = 'PBKDF2-SHA256';
+const KDF_ITER_MIN = 600000, KDF_ITER_MAX = 10000000;
+const RETENTION_YEARS = 5;
+const EXPIRY_TOLERANCE_MS = 24 * 3600 * 1000;  // relógio do browser vs. servidor
+const TTL_MARGIN_S = 2 * 86400;                // o KV guarda 2 dias para além do expiresAt
+
+// Cabeçalhos de segurança em TODAS as respostas (página, ficheiros, ASSETS e API).
+// O script do Turnstile vem de challenges.cloudflare.com e não admite SRI (muda sem aviso); fica limitado pela CSP.
+export const CSP = [
+  "default-src 'none'", "script-src 'self' https://challenges.cloudflare.com", "frame-src https://challenges.cloudflare.com",
+  "style-src 'self'", "font-src 'self'", "img-src 'self' data:", "connect-src 'self'", "manifest-src 'self'",
+  "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'", "object-src 'none'",
+].join('; ');
+export const SECURITY_HEADERS = {
+  'content-security-policy': CSP,
+  'x-content-type-options': 'nosniff',
+  'x-frame-options': 'DENY',
+  'referrer-policy': 'no-referrer',
+  'strict-transport-security': 'max-age=31536000',
+  'cross-origin-opener-policy': 'same-origin',
+  'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+};
+function secure(res) {
+  const r = new Response(res.body, res);       // cópia mutável (as respostas de ASSETS são imutáveis)
+  for (const [k, v] of Object.entries(SECURITY_HEADERS)) r.headers.set(k, v);
+  return r;
+}
+const json = (o, status = 200) => new Response(JSON.stringify(o), {
+  status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+
+// Erros da API: `code` estável (a página traduz para PT/EN/FR) + `error` em PT para quem lê o JSON à mão.
+const err = (status, code, error) => json({ ok: false, code, error }, status);
+
+const isDev = (env) => env.ZIB_DEV === '1';
+
+// ---------- prova de trabalho (API v1) ----------
+// Sem estado: o Worker assina o desafio (HMAC-SHA256 com ZIB_POW_SECRET) com validade de 10 min e dificuldade.
+// A solução liga o desafio ao SHA-256 do corpo exato do pedido (ids + registo cifrado). Como cada id só pode
+// ser gravado uma vez (409), uma solução não serve para outro cofre e repeti-la para o mesmo dá 409: na prática,
+// uso único, sem guardar nonces no KV (que é eventualmente consistente e tem poucas escritas grátis).
+export const POW_BITS = 23;                     // ~8 M SHA-256 em média: alguns segundos num portátil (Python)
+export const POW_TTL_MS = 10 * 60 * 1000;
+export const API_MAX_RECORD = 5 * 1024 * 1024;  // menor do que o do sítio (20 MiB)
+const te = new TextEncoder();
+const b64u = (u8) => btoa(String.fromCharCode(...u8)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+const hexOf = (buf) => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+const hmacKey = (secret, use) => crypto.subtle.importKey('raw', te.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, [use]);
+export function leadingZeroBits(u8) {
+  let n = 0; for (const b of u8) { if (b === 0) { n += 8; continue; } return n + Math.clz32(b) - 24; } return n;
+}
+export async function issueChallenge(secret, now, bits = POW_BITS) {
+  const exp = now + POW_TTL_MS;
+  const payload = b64u(te.encode(JSON.stringify({ v: 1, n: b64u(crypto.getRandomValues(new Uint8Array(16))), exp, bits })));
+  const sig = new Uint8Array(await crypto.subtle.sign('HMAC', await hmacKey(secret, 'sign'), te.encode('zib-pow/v1|' + payload)));
+  return { challenge: payload + '.' + b64u(sig), bits, expiresAt: new Date(exp).toISOString() };
+}
+// Devolve null se a prova é válida; senão o código do erro.
+export async function verifyPow(secret, token, nonce, bodyU8, now, minBits = POW_BITS) {
+  if (!token || !nonce) return 'pow_required';
+  if (typeof token !== 'string' || token.length > 512 || !/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(token) || !/^\d{1,16}$/.test(nonce)) return 'pow_invalid';
+  const [payload, sig] = token.split('.');
+  let ok = false;
+  try { ok = await crypto.subtle.verify('HMAC', await hmacKey(secret, 'verify'), unb64u(sig), te.encode('zib-pow/v1|' + payload)); } catch { ok = false; }
+  if (!ok) return 'pow_invalid';
+  let c; try { c = JSON.parse(new TextDecoder().decode(unb64u(payload))); } catch { return 'pow_invalid'; }
+  if (c?.v !== 1 || !Number.isInteger(c.exp) || !Number.isInteger(c.bits) || c.bits < minBits) return 'pow_invalid';
+  if (c.exp < now || c.exp > now + POW_TTL_MS + 60000) return 'pow_expired';
+  const bodyHash = hexOf(await crypto.subtle.digest('SHA-256', bodyU8));
+  const d = new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode(`${token}.${bodyHash}.${nonce}`)));
+  return leadingZeroBits(d) >= c.bits ? null : 'pow_invalid';
+}
+// Só em dev/testes (ZIB_DEV='1') se pode baixar a dificuldade, para os testes correrem depressa.
+const powBits = (env) => (isDev(env) && env.ZIB_POW_BITS_DEV ? +env.ZIB_POW_BITS_DEV : POW_BITS);
+function apiDefencesMissing(env) {
+  if (!env.ZIB_POW_SECRET) return true;                       // sem segredo não há desafios: recusa sempre
+  if (isDev(env)) return false;
+  return !env.ZIB_RL_API?.limit || !env.ZIB_RL_READ?.limit;
+}
+function writeDefencesMissing(env) {
+  if (isDev(env)) return false;
+  return !env.TURNSTILE_SECRET || !env.ZIB_RL_WRITE?.limit || !env.ZIB_RL_READ?.limit;
+}
+async function rateLimited(env, ip, kind) {
+  const limiter = kind === 'w' ? env.ZIB_RL_WRITE : kind === 'api' ? env.ZIB_RL_API : env.ZIB_RL_READ;
+  if (!limiter?.limit) return false;           // escritas já foram recusadas antes se faltar fora de dev
+  const { success } = await limiter.limit({ key: ip });
+  return !success;
+}
+async function turnstileOk(env, token, ip) {
+  if (!env.TURNSTILE_SECRET) return isDev(env); // fora de dev, sem segredo = recusa
+  if (!token || typeof token !== 'string') return false;
+  const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+    method: 'POST', body: new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: token, remoteip: ip }) });
+  return (await r.json()).success === true;
+}
+function withoutContact(rec) {
+  if (!rec || typeof rec !== 'object' || !('contact' in rec)) return rec;
+  const { contact: _ignored, ...rest } = rec;
+  return rest;
+}
+function b64Len(s) {
+  if (typeof s !== 'string' || !B64_RE.test(s) || s.length % 4) return -1;
+  return s.length / 4 * 3 - (s.endsWith('==') ? 2 : s.endsWith('=') ? 1 : 0);
+}
+const blob = (b, extraKeys = []) => b && typeof b === 'object' && b64Len(b.iv) === 12 && b64Len(b.ct) >= 16
+  && Object.keys(b).every(k => ['iv', 'ct', ...extraKeys].includes(k));
+function kdfOk(k, minIter) {
+  if (!k || typeof k !== 'object' || Object.keys(k).some(x => !['alg', 'iter', 'salt'].includes(x))) return false;
+  const sl = b64Len(k.salt);
+  return k.alg === KDF_ALG && Number.isInteger(k.iter) && k.iter >= minIter && k.iter <= KDF_ITER_MAX && sl >= 16 && sl <= 64;
+}
+export function expectedExpiry(now) {
+  const d = new Date(now); d.setUTCFullYear(d.getUTCFullYear() + RETENTION_YEARS); return d.getTime();
+}
+// Formato 2 (o único aceite em escritas novas). O formato 1 só se lê (GET devolve o que está guardado).
+export function validRecord(rec, { now = Date.now(), minIter = KDF_ITER_MIN } = {}) {
+  if (!rec || typeof rec !== 'object' || rec.v !== 2 || rec.fmt !== 2) return false;
+  if (!Object.keys(rec).every(k => ['v', 'fmt', 'body', 'wraps', 'expiresAt'].includes(k))) return false;
+  if (!blob(rec.body) || !rec.wraps || typeof rec.wraps !== 'object') return false;
+  if (!Object.keys(rec.wraps).every(k => k === 'frase' || k === 'partes')) return false;
+  for (const w of Object.values(rec.wraps)) if (!blob(w, ['kdf']) || !kdfOk(w.kdf, minIter)) return false;
+  if (!rec.wraps.frase) return false;
+  if (typeof rec.expiresAt !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d{3})?Z$/.test(rec.expiresAt)) return false;
+  const exp = Date.parse(rec.expiresAt);
+  return Number.isFinite(exp) && Math.abs(exp - expectedExpiry(now)) <= EXPIRY_TOLERANCE_MS;
+}
+
+// Cabeçalho da página por língua (/?lang=pt|en|fr): <html lang>, title, description, og:* e canonical já vêm
+// certos do servidor, para motores de busca e pré-visualizações de partilha (que não correm JavaScript).
+// Tem de coincidir com public/i18n.js (há um teste que o confirma).
+export const HEAD_I18N = {
+  pt: { html: 'pt-PT', og: 'pt_PT', img: 'og-image-pt.png', title: 'Zib — Deixa à tua família o que ela precisa de saber',
+    desc: 'Cofre gratuito para instruções, contas, seguros e documentos. Cifrado no teu browser. Abre-se com um cartão.',
+    shortDesc: 'Cofre gratuito, cifrado no teu browser. Abre-se com um cartão.',
+    ogAlt: 'Logótipo Zib: Z dourado com fechadura, e o texto Deixa à tua família o que ela precisa de saber.' },
+  // socialDesc: pré-visualização de partilha (og:description e twitter:description). Em inglês é a de / (decisão de 07/12/2026),
+  // para ser igual em / e em /?lang=en (B5 da auditoria de 08/12/2026). <meta name="description"> continua a usar desc.
+  en: { html: 'en-GB', og: 'en_GB', img: 'og-en-v2.png', title: 'Zib — Leave your family what they need to know',
+    desc: 'A free vault for instructions, accounts, insurance and documents. Encrypted in your browser. Opened with a card.',
+    shortDesc: 'A free vault, encrypted in your browser. Opened with a card.',
+    socialDesc: 'Free vault, encrypted in your browser. Opens with a phrase you keep on a card. No account.',
+    ogAlt: 'Zib logo: a gold Z with a keyhole, and the words “Leave your family what they need to know.”' },
+  fr: { html: 'fr-FR', og: 'fr_FR', img: 'og-image-fr.png', title: 'Zib — Laissez à vos proches ce qu’ils doivent savoir',
+    desc: 'Un coffre gratuit pour vos instructions, comptes, assurances et documents. Chiffré dans votre navigateur. Il s’ouvre avec une carte.',
+    shortDesc: 'Un coffre gratuit, chiffré dans votre navigateur. Il s’ouvre avec une carte.',
+    ogAlt: 'Logo Zib\u00a0: un Z doré avec une serrure, et le texte «\u00a0Laissez à vos proches ce qu’ils doivent savoir.\u00a0»' },
+};
+const escAttr = (v) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+export function localizeHead(html, lang, origin) {
+  const h = HEAD_I18N[lang]; if (!h) return html;
+  const others = Object.keys(HEAD_I18N).filter(l => l !== lang);
+  let alt = 0;
+  const meta = (attr, name, val) => (s) => s.replace(new RegExp(`(<meta ${attr}="${name}"[^>]*?content=")[^"]*(")`), `$1${escAttr(val)}$2`);
+  const steps = [
+    (s) => s.replace(/<html lang="[^"]*">/, `<html lang="${h.html}">`),
+    (s) => s.replace(/(<title[^>]*>)[^<]*(<\/title>)/, `$1${escAttr(h.title)}$2`),
+    meta('name', 'description', h.desc), meta('property', 'og:title', h.title), meta('property', 'og:description', h.socialDesc ?? h.desc),
+    meta('property', 'og:locale', h.og), meta('property', 'og:url', `${origin}/?lang=${lang}`), meta('property', 'og:image:alt', h.ogAlt),
+    meta('property', 'og:image', `${origin}/${h.img}`), meta('name', 'twitter:image', `${origin}/${h.img}`),
+    meta('name', 'twitter:title', h.title), meta('name', 'twitter:description', h.socialDesc ?? h.shortDesc),
+    (s) => s.replace(/(<meta property="og:locale:alternate" content=")[^"]*(")/g, (_, a, b) => a + HEAD_I18N[others[alt++]].og + b),
+    (s) => s.replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${origin}/?lang=${lang}$2`),
+  ];
+  return steps.reduce((acc, f) => f(acc), html);
+}
+
+// Endereço canónico do site (29/11/2026). O workers.dev continua a servir tudo sem redirecionar (clientes antigos
+// da API e links já partilhados), mas canonical, og:url, og:image e hreflang apontam sempre para aqui.
+export const CANONICAL_ORIGIN = 'https://zib.botvow.org';
+
+// Página 404 em PT, EN e FR (B7 da auditoria de 08/12/2026). Língua: ?lang=pt|en|fr; senão, Accept-Language
+// (pt-* → PT, fr-* → FR, outra língua → EN, como detectLang em public/i18n.js); sem nenhum dos dois → PT, como antes.
+export const NOT_FOUND_I18N = {
+  pt: { html: 'pt-PT', title: 'Página não encontrada — Zib', banner: 'Versão 1.0. Guarda sempre outra cópia do que for importante.',
+    home: 'Zib — início', logoAlt: 'Logótipo Zib', langs: 'Língua', h1: 'Esta página não existe.',
+    text: 'O endereço pode estar errado ou a página pode ter mudado de sítio.', back: 'Voltar ao início' },
+  en: { html: 'en-GB', title: 'Page not found — Zib', banner: 'Version 1.0. Always keep another copy of anything important.',
+    home: 'Zib — home', logoAlt: 'Zib logo', langs: 'Language', h1: 'This page does not exist.',
+    text: 'The address may be wrong, or the page may have moved.', back: 'Back to the home page' },
+  fr: { html: 'fr-FR', title: 'Page introuvable — Zib', banner: 'Version 1.0. Gardez toujours une autre copie de ce qui est important.',
+    home: 'Zib — accueil', logoAlt: 'Logo Zib', langs: 'Langue', h1: 'Cette page n’existe pas.',
+    text: 'L’adresse est peut-être incorrecte ou la page a peut-être changé d’emplacement.', back: 'Retour à l’accueil' },
+};
+const LANG_NAMES = { pt: 'PT — Português', en: 'EN — English', fr: 'FR — Français' };
+export function notFoundLang(url, acceptLanguage) {
+  const q = url.searchParams.get('lang');
+  if (q && Object.hasOwn(NOT_FOUND_I18N, q.toLowerCase())) return q.toLowerCase();
+  if (!acceptLanguage || !acceptLanguage.trim()) return 'pt';
+  const prefs = acceptLanguage.split(',').map((part, i) => {
+    const [tag, ...ps] = part.trim().split(';');
+    const qm = ps.map(x => x.trim()).find(x => x.startsWith('q='));
+    const w = qm ? parseFloat(qm.slice(2)) : 1;
+    return { tag: tag.trim().toLowerCase(), w: Number.isFinite(w) ? w : 0, i };
+  }).filter(p => p.tag && p.w > 0).sort((a, b) => b.w - a.w || a.i - b.i);
+  for (const p of prefs) { const b = p.tag.split('-')[0]; if (Object.hasOwn(NOT_FOUND_I18N, b)) return b; }
+  return 'en';
+}
+function notFoundPage(req, url) {
+  const lang = notFoundLang(url, req.headers.get('accept-language'));
+  const t = NOT_FOUND_I18N[lang];
+  // Seletor de língua relativo («?lang=xx»): fica no mesmo endereço sem repetir o caminho pedido no HTML.
+  const sw = ['pt', 'en', 'fr'].map(l => `<a href="?lang=${l}" hreflang="${l === 'en' ? 'en' : NOT_FOUND_I18N[l].html}" lang="${NOT_FOUND_I18N[l].html}" aria-label="${LANG_NAMES[l]}"${l === lang ? ' aria-current="true"' : ''}>${l.toUpperCase()}</a>`).join('\n      <span aria-hidden="true">|</span>\n      ');
+  const html = `<!DOCTYPE html>
+<html lang="${t.html}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escAttr(t.title)}</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<meta name="theme-color" content="#0F2A44">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/tema-zib.css">
+</head>
+<body>
+<header class="bar">${escAttr(t.banner)}</header>
+<div class="wrap">
+<nav class="site">
+  <a class="brand" href="/?lang=${lang}" aria-label="${escAttr(t.home)}">
+    <img src="/logo-128.png" alt="${escAttr(t.logoAlt)}" width="44" height="44">
+    Zib
+  </a>
+  <div class="navr">
+    <div class="langs" role="group" aria-label="${escAttr(t.langs)}">
+      ${sw}
+    </div>
+  </div>
+</nav>
+<main id="conteudo">
+<section>
+  <p class="eyebrow">404</p>
+  <h1>${escAttr(t.h1)}</h1>
+  <p class="lead">${escAttr(t.text)}</p>
+  <p class="actions"><a class="btn" href="/?lang=${lang}">${escAttr(t.back)}</a></p>
+</section>
+</main>
+</div>
+</body>
+</html>
+`;
+  return new Response(req.method === 'HEAD' ? null : html, { status: 404, headers: {
+    'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'vary': 'Accept-Language', 'content-language': t.html } });
+}
+
+const ASSETS_MAP = null; // substituído pelo scripts/build.mjs no pacote de deploy
+
+async function serveAsset(req, env, url) {
+  let res;
+  if (ASSETS_MAP) {
+    const a = ASSETS_MAP[url.pathname === '/' ? '/index.html' : url.pathname];
+    if (!a) return notFoundPage(req, url);
+    const body = a.b64 ? Uint8Array.from(atob(a.b64), c => c.charCodeAt(0)) : a.b;
+    res = new Response(body, { headers: { 'content-type': a.t, 'cache-control': a.b64 ? 'public, max-age=86400' : 'no-cache' } });
+  } else {
+    res = env.ASSETS ? await env.ASSETS.fetch(req) : new Response('Not found', { status: 404 });
+    if (res.status === 404) return notFoundPage(req, url);
+  }
+  const lang = url.searchParams.get('lang');
+  const home = url.pathname === '/' || url.pathname === '/index.html';
+  if (res.ok && home && HEAD_I18N[lang]) {
+    const html = localizeHead(await res.text(), lang, CANONICAL_ORIGIN);
+    res = new Response(html, { status: res.status, headers: res.headers });
+  }
+  // Parâmetro de versão dos posts (?v=2): a og:url segue o URL pedido (só o v), para as redes sociais não
+  // reaproveitarem a cópia em cache da pré-visualização de / (08/12/2026). O canonical não muda.
+  const v = url.searchParams.get('v');
+  if (res.ok && home && v !== null && V_RE.test(v)) {
+    const html = (await res.text()).replace(/(<meta property="og:url" content=")([^"]*)(")/,
+      (_, a, u, b) => a + u + (u.includes('?') ? '&' : '?') + 'v=' + v + b);
+    res = new Response(html, { status: res.status, headers: res.headers });
+  }
+  return res;
+}
+
+// Só [A-Za-z0-9._-], de 1 a 16 caracteres; se for inválido, a og:url fica como estava.
+const V_RE = /^[A-Za-z0-9._-]{1,16}$/;
+
+// ---------- contadores agregados e anónimos (17/12/2026) ----------
+// Só totais por dia (UTC), numa chave do KV já existente: stats:AAAA-MM-DD = { "<evento>": n, ..., "_w": escritas }.
+// Nunca se guarda id de cofre, IP, user-agent, cookie, hora exata nem nada que ligue um cofre a uma pessoa.
+// O IP só serve, como já servia, de chave efémera do Rate Limiting (não fica gravado).
+// Aproximados: leitura-e-escrita sem atomicidade no KV (pedidos simultâneos podem perder uma contagem).
+// Teto diário de escritas de contadores, para nunca gastarem as 1 000 escritas/dia do KV grátis de que os cofres precisam.
+export const STATS_EVENTS = ['created.pt', 'created.en', 'created.fr', 'created.outro', 'created.api', 'created.shares',
+  'opened.frase', 'opened.partes', 'opened.outro', 'copy', 'print'];
+export const STATS_CLIENT_EVENTS = ['copy', 'print'];   // os únicos que a página pode pedir em POST /api/count
+export const STATS_DAILY_CAP = 300;
+export const statsKey = (now) => 'stats:' + new Date(now).toISOString().slice(0, 10);
+export async function countEvents(env, events, now = Date.now()) {
+  const ev = events.filter(e => STATS_EVENTS.includes(e));
+  if (!env.ZIB_KV || !ev.length) return;
+  try {
+    const key = statsKey(now);
+    let cur; try { cur = JSON.parse((await env.ZIB_KV.get(key)) || '{}'); } catch { cur = {}; }
+    if (!cur || typeof cur !== 'object' || Array.isArray(cur)) cur = {};
+    if ((cur._w || 0) >= STATS_DAILY_CAP) return;
+    for (const e of ev) cur[e] = (cur[e] || 0) + 1;
+    cur._w = (cur._w || 0) + 1;
+    await env.ZIB_KV.put(key, JSON.stringify(cur));
+  } catch { /* os contadores nunca afetam o pedido */ }
+}
+// Em produção corre depois da resposta (ctx.waitUntil); nos testes e no servidor local, sem ctx, corre já.
+async function later(ctx, p) { if (ctx?.waitUntil) ctx.waitUntil(p); else await p; }
+const createdEvents = (ids, langEvent) => [langEvent, ...(ids.length === 2 ? ['created.shares'] : [])];
+const siteLangEvent = (l) => (l === 'pt' || l === 'en' || l === 'fr' ? 'created.' + l : 'created.outro');
+
+// Grava um cofre de formato 2 já autorizado (Turnstile no sítio, prova de trabalho na API v1). Mesmas validações nos dois.
+async function storeVault(env, ids, record, maxBytes) {
+  const now = Date.now();
+  const minIter = isDev(env) && env.ZIB_KDF_MIN_ITER ? +env.ZIB_KDF_MIN_ITER : KDF_ITER_MIN;
+  if (!Array.isArray(ids) || ids.length < 1 || ids.length > 2 || !ids.every(i => ID_RE.test(i)) || new Set(ids).size !== ids.length
+    || ids.length !== Object.keys(record?.wraps || {}).length || !validRecord(record, { now, minIter }))
+    return err(400, 'invalid', 'Pedido inválido.');
+  for (const id of ids) if (await env.ZIB_KV.get('v:' + id)) return err(409, 'exists', 'Já existe.');
+  const data = JSON.stringify(record);
+  if (data.length > maxBytes) return err(413, 'too_large', 'O cofre é demasiado grande.');
+  const ttl = Math.ceil((Date.parse(record.expiresAt) - now) / 1000) + TTL_MARGIN_S;
+  for (const id of ids) await env.ZIB_KV.put('v:' + id, data, { expirationTtl: ttl });
+  return json({ ok: true, expiresAt: record.expiresAt });
+}
+
+async function handle(req, env, ctx) {
+  const url = new URL(req.url);
+  const ip = req.headers.get('cf-connecting-ip') || '0.0.0.0';
+  if (url.pathname === '/api/vault' && req.method === 'POST') {
+    if (writeDefencesMissing(env)) return err(503, 'unavailable', 'Serviço temporariamente indisponível para guardar.');
+    if (await rateLimited(env, ip, 'w')) return err(429, 'rate_limited', 'Demasiados pedidos. Tenta mais tarde.');
+    const len = +req.headers.get('content-length') || 0;
+    if (len > MAX_RECORD) return err(413, 'too_large', 'O cofre é demasiado grande.');
+    let payload; try { payload = await req.json(); } catch { return err(400, 'invalid', 'Pedido inválido.'); }
+    const { ids, record: raw, turnstile } = payload || {};
+    const record = withoutContact(raw);
+    if (!(await turnstileOk(env, turnstile, ip))) return err(403, 'turnstile_failed', 'Verificação falhou.');
+    const res = await storeVault(env, ids, record, MAX_RECORD);
+    if (res.status === 200) await later(ctx, countEvents(env, createdEvents(ids, siteLangEvent(payload.lang))));
+    return res;
+  }
+  // ---------- API v1 (clientes como o pacote zib-vault): sem Turnstile, com prova de trabalho ----------
+  if (url.pathname === '/api/v1/challenge' && req.method === 'GET') {
+    if (!env.ZIB_POW_SECRET || (!isDev(env) && !env.ZIB_RL_READ?.limit)) return err(503, 'unavailable', 'Serviço temporariamente indisponível.');
+    if (await rateLimited(env, ip, 'r')) return err(429, 'rate_limited', 'Demasiados pedidos. Tenta mais tarde.');
+    const c = await issueChallenge(env.ZIB_POW_SECRET, Date.now(), powBits(env));
+    return json({ ok: true, ...c, maxBytes: API_MAX_RECORD,
+      algorithm: 'sha256-leading-zero-bits', input: 'challenge + "." + hex(sha256(body)) + "." + nonce (decimal)',
+      headers: { challenge: 'x-zib-pow-challenge', nonce: 'x-zib-pow-nonce' } });
+  }
+  if (url.pathname === '/api/v1/vault' && req.method === 'POST') {
+    if (apiDefencesMissing(env)) return err(503, 'unavailable', 'Serviço temporariamente indisponível para guardar.');
+    const len = +req.headers.get('content-length') || 0;
+    if (len > API_MAX_RECORD) return err(413, 'too_large', 'O cofre é demasiado grande para a API.');
+    const body = new Uint8Array(await req.arrayBuffer());
+    if (body.length > API_MAX_RECORD) return err(413, 'too_large', 'O cofre é demasiado grande para a API.');
+    const pow = await verifyPow(env.ZIB_POW_SECRET, req.headers.get('x-zib-pow-challenge'), req.headers.get('x-zib-pow-nonce'), body, Date.now(), powBits(env));
+    if (pow) return err(403, pow, 'Prova de trabalho em falta ou inválida.');
+    if (await rateLimited(env, ip, 'api')) return err(429, 'rate_limited', 'Demasiados pedidos. Tenta mais tarde.');
+    let payload; try { payload = JSON.parse(new TextDecoder().decode(body)); } catch { return err(400, 'invalid', 'Pedido inválido.'); }
+    if (!payload || typeof payload !== 'object' || Object.keys(payload).some(k => k !== 'ids' && k !== 'record')) return err(400, 'invalid', 'Pedido inválido.');
+    const res = await storeVault(env, payload.ids, payload.record, API_MAX_RECORD);
+    if (res.status === 200) await later(ctx, countEvents(env, createdEvents(payload.ids, 'created.api')));
+    return res;
+  }
+  const m = url.pathname.match(/^\/api\/(?:v1\/)?vault\/([0-9a-f]{40})$/);
+  if (m && req.method === 'GET') {
+    if (await rateLimited(env, ip, 'r')) return err(429, 'rate_limited', 'Demasiados pedidos. Tenta mais tarde.');
+    const data = await env.ZIB_KV.get('v:' + m[1]);
+    if (!data) return err(404, 'not_found', 'Não encontrado.');
+    let rec; try { rec = withoutContact(JSON.parse(data)); } catch { return err(500, 'unreadable', 'Registo ilegível.'); }
+    const via = url.searchParams.get('via');     // a página diz só se abriu com a frase (f) ou com partes (p)
+    await later(ctx, countEvents(env, [via === 'f' ? 'opened.frase' : via === 'p' ? 'opened.partes' : 'opened.outro']));
+    return json({ ok: true, record: rec });     // formato 1 ou 2; quem decide e valida é o cliente
+  }
+  // Contadores da página: só «copy» (cópia descarregada) e «print» (clique em «Imprimir o cartão»). Resposta sempre 204.
+  if (url.pathname === '/api/count' && req.method === 'POST') {
+    const done = () => new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } });
+    if (!isDev(env) && !env.ZIB_RL_READ?.limit) return done();
+    if ((+req.headers.get('content-length') || 0) > 256) return done();
+    if (await rateLimited(env, ip, 'r')) return done();
+    let e; try { const t = await req.text(); e = t.length <= 256 ? JSON.parse(t)?.e : null; } catch { e = null; }
+    if (STATS_CLIENT_EVENTS.includes(e)) await later(ctx, countEvents(env, [e]));
+    return done();
+  }
+  if (url.pathname.startsWith('/api/')) return err(404, 'no_route', 'Não existe.');
+  return serveAsset(req, env, url);
+}
+
+export default {
+  async fetch(req, env, ctx) { return secure(await handle(req, env, ctx)); },
+};
