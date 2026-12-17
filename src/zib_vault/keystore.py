@@ -126,12 +126,18 @@ class MacKeychainBackend:
         return True
 
     def accounts(self) -> list[str]:
+        # No index item (never written, or deleted with the last key) means there are no names.
         raw = self._raw_read(INDEX_ACCOUNT)
         names = json.loads(raw) if raw else []
         return sorted(n for n in names if isinstance(n, str))
 
     def _set_index(self, names: list[str]) -> None:
-        self._raw_write(INDEX_ACCOUNT, json.dumps(sorted(set(names))))
+        kept = sorted(set(names))
+        # Forgetting the last key must not leave an empty index item behind in the keychain.
+        if not kept:
+            self._raw_delete(INDEX_ACCOUNT)
+            return
+        self._raw_write(INDEX_ACCOUNT, json.dumps(kept))
 
     def read(self, account: str) -> str | None:
         return self._raw_read(account)

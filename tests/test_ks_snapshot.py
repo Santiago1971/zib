@@ -51,6 +51,27 @@ def test_assignments_urls_headers_and_pem():
     assert next(f for f in finds if f.kind == "secret value").name == "password"
 
 
+def test_env_lines_keep_variable_names_when_values_look_random():
+    """NAME=value must keep 'NAME=' visible. _CANDIDATE used to treat '=' as part of the token and mask the name
+    when the whole line looked random."""
+    body = "Ab1Cd2Ef3Gh4Ij5Kl6Mn7Op8Qr9St0UvWx"
+    names = ["API_KEY", "DATABASE_URL", "SECRET_TOKEN", "OPENAI_KEY", "WEBHOOK_SECRET"]
+    lines = [f"{name}={body}{i}" for i, name in enumerate(names)]
+    lines.append('QUOTED="' + body + '"')
+    lines.append("export EXPORTED_KEY=" + body + "Z")
+    lines.append("REF=${OTHER}")
+    lines.append("EMPTY=")
+    lines.append("FROM_OP=op://Private/item/field")
+    text, finds = mask_text("\n".join(lines) + "\n", "bot/.env")
+    for i, name in enumerate(names):
+        assert f"{name}=" in text
+        assert f"{body}{i}" not in text
+    assert 'QUOTED="[ZIB-MASKED' in text and "export EXPORTED_KEY=" in text
+    assert body not in text and "${OTHER}" in text and "op://Private/item/field" in text and "EMPTY=" in text
+    assert set(names) | {"QUOTED", "EXPORTED_KEY"} <= {f.name for f in finds}
+    assert all(f.kind == ".env value" for f in finds)
+
+
 def test_env_files_mask_every_value_but_keep_names_and_references():
     src = "export OPENAI_KEY=abc123def456\nMODE='prod'\n# comment\nEMPTY=\nFROM_ENV=${OTHER}\nREF=op://Private/x/y\n"
     text, finds = mask_text(src, "/bot/.env")

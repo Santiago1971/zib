@@ -48,7 +48,8 @@ _SENSITIVE = re.compile(
     r"|cookie|cookies|bearer|dsn|auth|api_key|access_key|secret_key|private_key|client_secret|signing_key"
     r"|session_id|session_token|webhook_url|refresh_token|access_token)(?:_|$)")
 _QUALIFIER = re.compile(r"(?:^|_)(?:max|min|count|limit|length|len|size|ttl|expiry|expires|timeout|budget|num)(?:_|$)")
-_CANDIDATE = re.compile(r"[A-Za-z0-9+_=\-]{32,}")
+# '=' is only trailing base64 padding, so it cannot glue a .env name to its value (API_KEY=secret).
+_CANDIDATE = re.compile(r"[A-Za-z0-9+_\-]{32,}={0,2}")
 _PLACEHOLDER = re.compile(r"(?i)^(|none|null|nil|true|false|yes|no|changeme|redacted|x+|\*+|\.+|todo|example)$")
 _REFERENCE = ("$", "op://", "<", "%(", "{{", "env:", "process.env", "os.environ", "keychain:", "vault:", "[ZIB-MASKED")
 
@@ -106,15 +107,22 @@ def _spans_for_line(line: str, env_file: bool) -> list[tuple[int, int, str, str 
         spans += [(m.start(), m.end(), kind, None) for m in rx.finditer(line)]
     spans += [(m.start(1), m.end(1), "password in URL", None) for m in _URL_CRED.finditer(line)]
     spans += [(m.start(1), m.end(1), "authorization header", None) for m in _BEARER.finditer(line)]
+    # On a .env assignment, candidate spans must not cover the name or the '='.
+    env_value_at: int | None = None
     if env_file:
         m = re.match(r"^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_.\-]*)\s*=\s*(.*?)\s*$", line)
-        if m and m.group(2) and not m.group(2).startswith("#"):
-            val, start = m.group(2), m.start(2)
-            if not (val.startswith(_REFERENCE) or _PLACEHOLDER.match(val.strip("\"'"))):
-                if len(val) >= 2 and val[0] == val[-1] and val[0] in "\"'":
-                    start, val = start + 1, val[1:-1]
-                if val:
-                    spans.append((start, start + len(val), ".env value", m.group(1)))
+        if m:
+            raw_val = m.group(2)
+            env_value_at = m.start(2) if raw_val else m.end()
+            if len(raw_val) >= 2 and raw_val[0] == raw_val[-1] and raw_val[0] in "\"'":
+                env_value_at += 1
+            if raw_val and not raw_val.startswith("#"):
+                val, start = raw_val, m.start(2)
+                if not (val.startswith(_REFERENCE) or _PLACEHOLDER.match(val.strip("\"'"))):
+                    if len(val) >= 2 and val[0] == val[-1] and val[0] in "\"'":
+                        start, val = start + 1, val[1:-1]
+                    if val:
+                        spans.append((start, start + len(val), ".env value", m.group(1)))
     m = _LINE_ASSIGN.match(line)
     if m:
         nn = _norm_name(m.group("name"))
@@ -128,8 +136,14 @@ def _spans_for_line(line: str, env_file: bool) -> list[tuple[int, int, str, str 
                 s, e = s + 1, e - 1
             spans.append((s, e, "secret value", m.group("name").strip("\"'")))
     for m in _CANDIDATE.finditer(line):
-        if _looks_random(m.group(0)):
-            spans.append((m.start(), m.end(), "possible secret (random-looking)", None))
+        start, end = m.start(), m.end()
+        if env_value_at is not None and start < env_value_at:
+            if end <= env_value_at:
+                continue
+            start = env_value_at
+        tok = line[start:end]
+        if len(tok) >= 32 and _looks_random(tok):
+            spans.append((start, end, "possible secret (random-looking)", None))
     spans.sort(key=lambda t: (t[0], -(t[1] - t[0])))
     merged: list[tuple[int, int, str, str | None]] = []
     for sp in spans:

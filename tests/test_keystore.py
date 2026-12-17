@@ -5,6 +5,7 @@ import sys
 import pytest
 
 from zib_vault import keystore as K
+from zib_vault.bridge import KeystoreBridge
 from zib_vault.confirm import CallbackConfirmer, ConfirmRequest, MacDialogConfirmer, NoConfirmer, TtyConfirmer, clean
 
 SECRET = "abacate abaixo abalar abacate abaixo abalar abacate abaixo abalar"
@@ -87,6 +88,30 @@ def test_keychain_backend_never_puts_secrets_in_argv():
     assert writes and all(K._encode(SECRET)[:5] in w[1] for w in writes)
     assert ks.forget("familia") and ks.names() == [] and ks.get("familia") is None
     assert not ks.forget("familia")
+
+
+def test_forgetting_the_last_key_removes_the_empty_index():
+    """An empty __zib_index__ ([]) must not stay in the keychain after the last key is forgotten.
+    list and status still work when that item is absent."""
+    r = FakeRunner()
+    ks = K.Keystore(K.MacKeychainBackend(runner=r))
+    ks.put("familia", K.KeyEntry(phrase=SECRET))
+    ks.put("casa", K.KeyEntry(phrase=SECRET))
+    assert K.INDEX_ACCOUNT in r.items
+    assert ks.forget("familia")
+    assert json.loads(K._decode(r.items[K.INDEX_ACCOUNT])) == ["casa"]
+    assert ks.names() == ["casa"]
+    assert ks.forget("casa")
+    assert K.INDEX_ACCOUNT not in r.items
+    assert ks.names() == []
+    assert not ks.forget("casa")
+    bridge = KeystoreBridge(ks, NoConfirmer(), None, mode="cli")
+    assert bridge.list_names() == {"keys": []}
+    status = bridge.status()
+    assert status["keystore"] == "macos" and status["zib_allow_open_applies"] is False
+    ks.put("outra", K.KeyEntry(phrase=SECRET))
+    assert json.loads(K._decode(r.items[K.INDEX_ACCOUNT])) == ["outra"]
+    assert bridge.list_names()["keys"][0]["key_name"] == "outra"
 
 
 def test_keychain_read_error_is_generic():
