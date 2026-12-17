@@ -2,10 +2,13 @@
 
 > **Estado:** experimental, só no código deste repositório; ainda não faz parte da versão publicada no PyPI.
 > O formato 2, a API v1 e o Worker **não mudam**: um cofre feito neste modo abre no site, no abridor offline e
-> com o `zib-vault` normal. A versão do pacote mantém-se `0.1.1`.
+> com o `zib-vault` normal. A versão do pacote é `0.2.0`.
 >
-> **Validação pendente:** os backends Porta-chaves do macOS e 1Password foram validados com comandos simulados
-> em Linux e aguardam teste num Mac real antes de qualquer release `0.2.0`.
+> **Python:** o `zib-vault` exige Python 3.10 ou mais recente. O macOS pode trazer o Python 3.9.6 de origem;
+> nesse caso é preciso um Python 3.10+ (por exemplo o do Homebrew ou um ambiente virtual).
+>
+> **Validação:** o backend Porta-chaves do macOS foi verificado num Mac real (`status`, `new-phrase`, `list`,
+> `create`, `open`, `snapshot` e `forget`). O backend 1Password (`op`) só foi testado com comandos simulados (mocks).
 >
 > **O Zib não substitui um testamento. Não guarde palavras-passe num cofre.**
 
@@ -123,5 +126,6 @@ Optional, experimental keystore mode: the recovery phrase and parts live in the 
 Creating a phrase, storing, opening, forgetting and bot snapshots need an out-of-band confirmation (native macOS dialog);
 without one they refuse and point to `zib-vault keystore …`. `ZIB_ALLOW_OPEN=1` does not apply. Paths are limited to folders
 the human allows. Bot snapshots mask secrets and add an encrypted manifest. Format 2, the API and the server are unchanged.
-The macOS Keychain and 1Password backends were validated with simulated commands on Linux and still await a test on a
-real Mac before any `0.2.0` release. The package version stays `0.1.1`.
+`zib-vault` requires Python 3.10 or newer (macOS may ship Python 3.9.6). The macOS Keychain backend was verified on a
+real Mac (`status`, `new-phrase`, `list`, `create`, `open`, `snapshot` and `forget`). The 1Password (`op`) backend was
+only tested with simulated commands (mocks). The package version is `0.2.0`.
