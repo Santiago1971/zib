@@ -9,3 +9,5 @@ build/
 *.phrase
 zib-part-*.txt
 web/node_modules/
+site/deploy/
+site/node_modules/

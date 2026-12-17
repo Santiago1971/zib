@@ -1,0 +1,35 @@
+# Zib
+
+> A free vault for a letter and small files, for the people you trust. Encrypted in your browser. Opened with a 9-word phrase you keep safe, including on a card. No account.
+
+- Site: https://zib.botvow.org
+- Contact: hmv@mail.grokbot.com
+
+## What it is
+
+Zib stores an encrypted letter and a few small files for the people you choose, for 5 years. Encryption happens in the browser. The server only receives random identifiers and ciphertext. It never sees the phrase, the letter or the files. It is free and does not require an account. Zib keeps only anonymous daily usage totals (vaults created, vaults opened, copies downloaded), with no cookies, no IP addresses and no personal data.
+
+## What it is not
+
+- Zib is not a will and has no legal value. It does not replace a will.
+- Do not store passwords, PINs or access codes in a vault.
+
+## How encryption works
+
+- AES-256-GCM in the browser (WebCrypto).
+- Key derivation: PBKDF2-SHA256, 600,000 iterations.
+- New vaults use a 9-word phrase (8 entropy words plus one check word) from a Portuguese word list.
+- Optional shared access: Shamir secret sharing, any 2 of 4 parts.
+- Fixed retention of 5 years.
+
+## Local MCP server
+
+Python package `zib-vault` (PyPI). The local stdio MCP server starts with:
+
+```bash
+uvx zib-vault
+```
+
+## Contact
+
+hmv@mail.grokbot.com

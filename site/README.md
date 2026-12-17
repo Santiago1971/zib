@@ -1,0 +1,35 @@
+# Sítio Zib (Worker + página)
+
+Esta pasta é o código completo do sítio [zib.botvow.org](https://zib.botvow.org): o Cloudflare Worker (`worker/worker.js`), a página estática (`public/`), o abridor offline (`offline/`) e os testes (`tests/`). Está publicada para a revisão de segurança independente e para quem quiser confirmar que o sítio faz o que diz.
+
+Não contém segredos: o segredo do Turnstile e o da prova de trabalho da API ficam fora do repositório, e o id do namespace KV aparece como `<ZIB_KV_NAMESPACE_ID>`. A chave pública (site key) do Turnstile no `index.html` é pública por natureza.
+
+## Testes
+
+Só precisam de Node.js 22 (sem dependências):
+
+```bash
+npm test --prefix site
+```
+
+Cobrem a cifra (AES-GCM, Shamir 2-de-4, formato 2, abertura do formato 1), as validações do Worker, a falha fechada sem segredos nem limites, os cabeçalhos de segurança (CSP, nosniff, X-Frame-Options, Referrer-Policy), o SRI, as três línguas, a API v1 com prova de trabalho, o abridor offline e os contadores agregados.
+
+## Confirmar que a produção serve este código
+
+```bash
+for f in zib-crypto.js wordlist.js app.js i18n.js; do
+  curl -s https://zib.botvow.org/$f | cmp - site/public/$f && echo "$f igual"
+done
+```
+
+O `index.html` servido tem `integrity` (SRI, sha384) para os ficheiros próprios; `node site/scripts/sri.mjs` recalcula-os.
+
+## Contadores agregados
+
+Desde 17/12/2026 o Worker guarda só totais por dia (UTC) numa chave `stats:AAAA-MM-DD`: cofres criados por língua da página (`created.pt|en|fr|outro`), pela API (`created.api`), com acesso repartido (`created.shares`), aberturas com frase ou partes (`opened.*`), cópias descarregadas (`copy`) e cliques no botão de imprimir o cartão (`print`). Sem cookies, sem IP, sem user-agent, sem id de cofre e sem hora exata. Ver `countEvents` em `worker/worker.js` e `tests/stats.test.mjs`.
+
+## Correr localmente
+
+```bash
+cd site && npm run dev   # http://localhost:8787, KV e limites em memória (ZIB_DEV=1 só aqui)
+```

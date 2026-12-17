@@ -1,0 +1,100 @@
+/* Kit de base comum — estrutura, tipografia, cabeçalho, seletor PT | EN | FR e rodapé.
+   Cada projeto muda só as variáveis em :root (ou num ficheiro de tema) e o logótipo.
+   Fontes: Libre Baskerville e Outfit, SIL OFL 1.1 (ver /fonts/OFL-*.txt). */
+
+@font-face{font-family:'Libre Baskerville';font-style:normal;font-weight:400 700;font-display:swap;src:url(../fonts/librebaskerville-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Libre Baskerville';font-style:normal;font-weight:400 700;font-display:swap;src:url(../fonts/librebaskerville-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Outfit';font-style:normal;font-weight:400 500;font-display:swap;src:url(../fonts/outfit-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Outfit';font-style:normal;font-weight:400 500;font-display:swap;src:url(../fonts/outfit-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+
+:root{
+  --ink:#1A1A1A;
+  --paper:#f6f1e8;
+  --sheet:#fbf7f0;
+  --line:rgba(26,26,26,.16);
+  --mute:#556070;
+  --accent:#E87018;
+  --accent-deep:#A34E0E;
+  --on-accent:#1A1A1A;
+  --font-display:"Libre Baskerville",Georgia,serif;
+  --font-ui:"Outfit","Segoe UI",system-ui,sans-serif;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:1.08rem/1.55 var(--font-display)}
+img{max-width:100%;height:auto}
+a{color:var(--accent-deep)}
+a:hover{color:var(--ink)}
+
+.skip{position:absolute;left:-999px;top:0;background:var(--ink);color:var(--paper);padding:.6rem 1rem;z-index:20}
+.skip:focus{left:.8rem;top:.8rem}
+
+.wrap{width:min(1040px,calc(100% - 2.4rem));margin:auto}
+.bar{background:var(--ink);color:var(--accent);border-bottom:3px solid var(--accent);text-align:center;font:500 .72rem var(--font-ui);letter-spacing:.14em;text-transform:uppercase;padding:.6rem}
+
+nav.site,nav.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;border-bottom:1px solid var(--line);padding:1rem 0}
+.brand{display:flex;gap:.6rem;align-items:center;text-decoration:none;color:inherit;font:500 1rem var(--font-ui);letter-spacing:.02em;text-transform:none;min-width:0}
+.brand img{width:2.75rem;height:2.75rem;border-radius:.5rem;background:#fff;flex:none;object-fit:cover}
+.navr{display:flex;gap:1.2rem;align-items:center;flex-shrink:0}
+.nav-tag{white-space:nowrap}
+
+.caps,.eyebrow,label.caps{font:500 .72rem var(--font-ui);letter-spacing:.15em;text-transform:uppercase}
+.brass,.eyebrow{color:var(--accent-deep)}
+.mute{color:var(--mute)}
+.small{font-size:.85rem;font-family:var(--font-ui)}
+
+.langs{display:flex;gap:.35rem;align-items:center;font:500 .78rem var(--font-ui);letter-spacing:.12em}
+.langs span{color:var(--mute)}
+.langs a{color:var(--ink);text-decoration:none;padding:.35rem .4rem;border-bottom:2px solid transparent}
+.langs a[aria-current="true"]{border-bottom-color:var(--accent);font-weight:500;color:var(--accent-deep)}
+.langs a:hover{border-bottom-color:var(--line)}
+
+h1,h2,h3{font-weight:400;line-height:1.2;margin:0 0 .8rem}
+h1{font-size:clamp(1.85rem,4.6vw,3rem);max-width:18em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem;margin:0 0 .4rem}
+
+.hero{display:grid;gap:2rem;padding:3rem 0;align-items:center}
+@media(min-width:800px){.hero{grid-template-columns:1fr auto}}
+.mark{width:9rem;height:9rem;border-radius:1.2rem;box-shadow:0 0 0 1px var(--line);background:#fff;object-fit:cover}
+@media(max-width:799px){.mark{display:none}}
+.lead{font-size:1.22rem;max-width:38rem}
+
+section{border-top:1px solid var(--line);padding:2.6rem 0}
+.grid3,.grid2{display:grid;gap:1rem}
+@media(min-width:760px){.grid3{grid-template-columns:repeat(3,1fr)}.grid2{grid-template-columns:1fr 1fr;gap:2rem}}
+
+.card,.box{background:var(--sheet);border:1px solid var(--line);padding:1.2rem}
+.card .tag,.card span.tag{font:500 .7rem var(--font-ui);letter-spacing:.15em;text-transform:uppercase;color:var(--accent-deep)}
+.card p{margin:.4rem 0 0}
+
+.steps{list-style:none;padding:0;margin:1.2rem 0 0;display:grid;gap:1rem}
+@media(min-width:760px){.steps{grid-template-columns:repeat(3,1fr)}}
+.steps li{background:var(--sheet);border:1px solid var(--line);padding:1.2rem 1.2rem 1.3rem}
+.step-n{display:block;font:500 .7rem var(--font-ui);letter-spacing:.15em;text-transform:uppercase;color:var(--accent-deep);margin-bottom:.5rem}
+
+.actions{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;margin-top:1.2rem}
+.btn{display:inline-block;background:var(--ink);color:var(--paper);border:1px solid var(--ink);padding:.75rem 1.4rem;font:500 .82rem var(--font-ui);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;cursor:pointer;margin:0}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:hover,.btn:focus-visible{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.btn.ghost:hover,.btn.ghost:focus-visible{background:var(--accent);color:var(--on-accent)}
+
+a:focus-visible,button:focus-visible,.langs a:focus-visible{
+  outline:3px solid var(--ink);outline-offset:2px
+}
+
+.notice{border:1px solid var(--accent-deep);border-left:4px solid var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--sheet));padding:.9rem 1rem;margin:0}
+
+footer.site{border-top:1px solid var(--line);padding:1.6rem 0 2.2rem;margin-top:0}
+.projects{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;align-items:center;margin:0 0 .9rem;padding:0;list-style:none;font:500 .82rem var(--font-ui);letter-spacing:.04em}
+.projects a{color:var(--ink);text-decoration:none;border-bottom:2px solid transparent;padding:.15rem 0}
+.projects a:hover{border-bottom-color:var(--line)}
+.projects a[aria-current="page"]{border-bottom-color:var(--accent);color:var(--accent-deep)}
+.foot-note{margin:.35rem 0 0}
+
+@media(max-width:420px){
+  .nav-tag{display:none}
+  .wrap{width:min(1040px,calc(100% - 1.6rem))}
+  nav.site,nav.top{padding:.85rem 0}
+}

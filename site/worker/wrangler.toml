@@ -1,0 +1,45 @@
+# Local / empacotamento — NÃO fazer deploy sem OK do responsável.
+name = "zib-vault"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[assets]
+directory = "../public"
+binding = "ASSETS"
+# O Worker corre primeiro em todos os pedidos, para pôr CSP/nosniff/X-Frame-Options também nos ficheiros estáticos.
+run_worker_first = true
+
+[[kv_namespaces]]
+binding = "ZIB_KV"
+id = "<ZIB_KV_NAMESPACE_ID>"   # wrangler kv namespace create ZIB_KV
+# Segredo: wrangler secret put TURNSTILE_SECRET
+# NUNCA pôr ZIB_DEV em [vars]: desliga a falha fechada. Para `wrangler dev`, usar .dev.vars (fora do git) com ZIB_DEV=1.
+
+# Rate Limiting (incluído no plano Workers Free). Não é um recurso a criar
+# no dashboard: o namespace_id é um inteiro que escolhemos, único na conta.
+# A janela só pode ser 10 ou 60 segundos (não há janela de 1 hora).
+# Limites aproximados e por localização Cloudflare, não globais.
+[[ratelimits]]
+name = "ZIB_RL_WRITE"
+namespace_id = "942001"
+
+  [ratelimits.simple]
+  limit = 5
+  period = 60
+
+[[ratelimits]]
+name = "ZIB_RL_READ"
+namespace_id = "942002"
+
+  [ratelimits.simple]
+  limit = 30
+  period = 60
+
+# API v1 (pacote zib-vault): mais apertado do que o sítio. Segredo: wrangler secret put ZIB_POW_SECRET
+[[ratelimits]]
+name = "ZIB_RL_API"
+namespace_id = "942003"
+
+  [ratelimits.simple]
+  limit = 2
+  period = 60

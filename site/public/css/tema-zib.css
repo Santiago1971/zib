@@ -1,0 +1,11 @@
+/* Tema Zib — tinta azul-noite e acento dourado da página atual. */
+:root{
+  --ink:#0F2A44;
+  --paper:#f6f1e8;
+  --sheet:#fbf7f0;
+  --line:rgba(15,42,68,.16);
+  --mute:#556070;
+  --accent:#E8B44C;
+  --accent-deep:#8D6510;
+  --on-accent:#0F2A44;
+}

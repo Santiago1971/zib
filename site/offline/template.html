@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="{{CSP}}">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abrir um cofre Zib sem o site</title>
+<style>{{CSS}}</style>
+</head>
+<body>
+<main>
+<p class="aviso"><b>Versão 1.0.</b> Isto não substitui um testamento e não tem valor legal.</p>
+<h1>Abrir um cofre Zib sem o site</h1>
+<p>Este ficheiro abre o <b>registo cifrado</b> de um cofre Zib diretamente no teu computador, sem ligação à internet e sem o servidor do Zib. Nada sai desta página: não há pedidos de rede.</p>
+<ol>
+<li>Escolhe o ficheiro do registo cifrado (um ficheiro <code>.json</code>).</li>
+<li>Escreve a frase de 9 palavras (cartões antigos: 8) ou duas das quatro partes de 13 palavras.</li>
+<li>Carrega em «Abrir».</li>
+</ol>
+<form id="f" autocomplete="off">
+<label for="ficheiro">Registo cifrado</label>
+<input type="file" id="ficheiro" accept=".json,.txt,application/json,text/plain">
+<fieldset>
+<legend>Como queres abrir?</legend>
+<label class="inline"><input type="radio" name="modo" value="frase" checked> Com a frase</label>
+<label class="inline"><input type="radio" name="modo" value="partes"> Com duas partes</label>
+</fieldset>
+<div id="boxFrase">
+<label for="frase">Frase do cofre</label>
+<textarea id="frase" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+</div>
+<div id="boxPartes" hidden>
+<label for="parte1">Parte 1 (13 palavras)</label>
+<textarea id="parte1" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+<label for="parte2">Parte 2 (13 palavras, de outra pessoa)</label>
+<textarea id="parte2" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+</div>
+<p><button type="submit" id="abrir">Abrir</button></p>
+</form>
+<div id="estado" role="status" aria-live="polite"></div>
+<div id="resultado" hidden></div>
+<p class="fim">Cópia offline do código de cifra do Zib (formatos 1 e 2), incorporado sem alterações.<br>
+SHA-256 de <code>zib-crypto.js</code>: <code id="hCrypto">…</code><br>
+SHA-256 de <code>wordlist.js</code>: <code id="hWords">…</code></p>
+</main>
+<script type="text/plain" id="src-wordlist">{{WORDLIST}}</script>
+<script type="text/plain" id="src-crypto">{{CRYPTO}}</script>
+<script type="module">{{APP}}</script>
+</body>
+</html>

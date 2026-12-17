@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="meta.title">Zib — Deixa à tua família o que ela precisa de saber</title>
+<meta name="description" data-i18n-attr="content:meta.desc" content="Cofre gratuito para instruções, contas, seguros e documentos. Cifrado no teu browser. Abre-se com um cartão.">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="180x180" href="/icon-180.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0F2A44">
+<link rel="canonical" href="https://zib.botvow.org/">
+<link rel="alternate" hreflang="pt-PT" href="https://zib.botvow.org/?lang=pt">
+<link rel="alternate" hreflang="en" href="https://zib.botvow.org/?lang=en">
+<link rel="alternate" hreflang="fr" href="https://zib.botvow.org/?lang=fr">
+<link rel="alternate" hreflang="x-default" href="https://zib.botvow.org/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Zib">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="pt_PT">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:url" content="https://zib.botvow.org/">
+<meta property="og:title" content="Zib — Leave your family what they need to know">
+<meta property="og:description" content="Free vault, encrypted in your browser. Opens with a phrase you keep on a card. No account.">
+<meta property="og:image" content="https://zib.botvow.org/og-en-v2.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Zib logo: a gold Z with a keyhole, and the words “Leave your family what they need to know.”">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Zib — Leave your family what they need to know">
+<meta name="twitter:description" content="Free vault, encrypted in your browser. Opens with a phrase you keep on a card. No account.">
+<meta name="twitter:image" content="https://zib.botvow.org/og-en-v2.png">
+<link rel="stylesheet" href="/css/base.css" integrity="sha384-2+2MqO0rDEi60/EdtWR3QWsyh0k0DWEpF7ZTuGygyruywmXIN45e+ftCbKZjghnD">
+<link rel="stylesheet" href="/css/tema-zib.css" integrity="sha384-7sgQw2aYF/03JdQI48ITaGj8Z04wWgBHjo6IQ5u2QvfjVpNG7E4VuzltCXjN2dXz">
+<link rel="stylesheet" href="/style.css" integrity="sha384-uQgqFLFiDPDCZ8A37dISK1N3m5mNCSZ4b+Xh9T3ISWWEYZrjGVdkHMclb6VkE5pa">
+<link rel="modulepreload" href="/zib-crypto.js" integrity="sha384-gy1eAtEKQokaup2jGYqMNCSgxqx14F83O9QGSYyN5vX3X9lMtQqUlSm/ADIIR9sS">
+<link rel="modulepreload" href="/i18n.js" integrity="sha384-QYSfdd1htgt7l3+OBGeUNKDkHQtW2nnwevv7pfsPAK42j/WBMiZ9KKoixYjvIJvl">
+<link rel="modulepreload" href="/wordlist.js" integrity="sha384-dodTQI5ywpm6wCoPqkZicNpbWZSwhVNH1db0xHGct4nKzGqRhqXYeiWNzHzkIavn">
+</head>
+<body>
+<header class="bar" data-i18n="banner">Versão 1.0. Guarda sempre outra cópia do que for importante.</header>
+<a class="skip" href="#conteudo" data-i18n="skip">Saltar para o conteúdo</a>
+<div class="wrap">
+<nav class="site">
+  <a class="brand" href="/" aria-label="Zib — início" data-i18n-attr="aria-label:nav.home">
+    <img src="/logo-128.png" alt="Logótipo Zib" width="44" height="44" data-i18n-attr="alt:nav.logoAlt">
+    Zib
+  </a>
+  <div class="navr">
+    <span class="mute caps nav-tag" data-i18n="nav.free">Gratuito</span>
+    <div class="langs" role="group" aria-label="Língua" data-i18n-attr="aria-label:nav.langs">
+      <a href="/?lang=pt" hreflang="pt-PT" lang="pt-PT" data-lang="pt" title="Português" aria-label="PT — Português" aria-current="true">PT</a>
+      <span aria-hidden="true">|</span>
+      <a href="/?lang=en" hreflang="en" lang="en" data-lang="en" title="English" aria-label="EN — English">EN</a>
+      <span aria-hidden="true">|</span>
+      <a href="/?lang=fr" hreflang="fr" lang="fr" data-lang="fr" title="Français" aria-label="FR — Français">FR</a>
+    </div>
+  </div>
+</nav>
+<main id="conteudo">
+
+<header id="topo" class="hero">
+  <div>
+    <p class="eyebrow" data-i18n="hero.eyebrow">Gratuito. Sem conta. Cifrado no teu browser.</p>
+    <h1 data-i18n="hero.h1">Deixa à tua família o que ela precisa de saber.</h1>
+    <p class="lead" data-i18n="hero.lead">Abre-se com um cartão.</p>
+    <p data-i18n="hero.p">Se te acontecer alguma coisa, onde está tudo? No Zib deixas onde estão as chaves, as contas, os seguros e o que fazer. É um cofre gratuito. Não é um chat.</p>
+    <p class="actions"><a class="btn" href="#guardar" data-i18n="cta">Guardar um cofre</a></p>
+    <p class="stored" data-i18n="hero.stored">Guardamos só o cofre cifrado e a sua data de validade. Nunca vemos a frase, a carta nem os ficheiros.</p>
+    <p class="stored" data-i18n="hero.stats">Guardamos apenas totais diários anónimos de utilização, sem cookies, sem IP e sem dados pessoais.</p>
+  </div>
+  <img class="mark" src="/icon-512.png" data-i18n-attr="alt:hero.markAlt" alt="Logótipo Zib: Z dourado com fechadura" width="512" height="512">
+</header>
+
+<section>
+  <h2 data-i18n="ex.h2">O que podes deixar</h2>
+  <div class="grid3">
+    <div class="card"><span class="tag" data-i18n="ex.tag">Exemplo</span><p data-i18n="ex.1">A chave da casa da avó está no vaso do patamar.</p></div>
+    <div class="card"><span class="tag" data-i18n="ex.tag">Exemplo</span><p data-i18n="ex.2">A apólice do seguro de vida está na pasta azul do escritório.</p></div>
+    <div class="card"><span class="tag" data-i18n="ex.tag">Exemplo</span><p data-i18n="ex.3">O caderno das contas está na primeira gaveta da cómoda.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2 data-i18n="how.h2">Como funciona</h2>
+  <ol class="steps">
+    <li><span class="step-n" data-i18n="how.n1">Passo 1</span><span data-i18n-html="how.1Html"><b>Escreves.</b> Começa por um modelo ou escreve à tua maneira.</span></li>
+    <li><span class="step-n" data-i18n="how.n2">Passo 2</span><span data-i18n-html="how.2Html"><b>Guardas.</b> Tudo é cifrado aqui, no teu browser, antes de sair. O Zib dá-te uma frase de 9 palavras (a última serve para verificar).</span></li>
+    <li><span class="step-n" data-i18n="how.n3">Passo 3</span><span data-i18n-html="how.3Html"><b>Entregas o cartão a quem confias.</b> Imprimes o cartão com a frase e as instruções.</span></li>
+  </ol>
+</section>
+
+<section id="guardar">
+  <h2 data-i18n="save.h2">Guardar um cofre</h2>
+  <div class="notice" data-i18n-html="save.noticeHtml"><b>Antes de começares.</b> O Zib não substitui um testamento nem tem valor legal. Nunca escrevas palavras-passe, PIN ou códigos de cartões. Escreve só <i>onde</i> estão as coisas.</div>
+  <p class="caps brass" id="modelo-label" data-i18n="save.template">Modelo</p>
+  <div class="chips" id="modelos" role="group" aria-labelledby="modelo-label"></div>
+  <label class="caps brass" for="carta" data-i18n="save.letter">A tua carta</label>
+  <textarea id="carta" maxlength="20000" data-i18n-attr="placeholder:save.letterPh" placeholder="O que a tua família precisa de saber."></textarea>
+  <div class="row">
+    <label class="file"><span data-i18n="save.doc">Juntar documento (PDF ou Word)</span><input type="file" id="docs" accept=".pdf,.doc,.docx" multiple></label>
+    <label class="file"><span data-i18n="save.img">Juntar imagem</span><input type="file" id="img" accept=".png,.jpg,.jpeg,.webp"></label>
+    <span class="mute small" id="ficheiros" aria-live="polite">Até 3 documentos e 1 imagem, 4 MB cada.</span>
+  </div>
+  <label class="check"><input type="checkbox" id="split"> <span data-i18n="save.split">Repartir também por 4 pessoas (precisam de estar 2 para abrir)</span></label>
+  <div id="turnstile" class="cf-turnstile" data-sitekey="0x4AAAAAAGYXdrbf2pxaoK5v" data-language="pt-PT"></div>
+  <button class="btn" id="btnGuardar" data-i18n="save.btn">Guardar</button>
+  <div id="resultado" class="result" hidden aria-live="polite"></div>
+</section>
+
+<section id="abrir">
+  <h2 data-i18n="open.h2">Abrir um cofre</h2>
+  <div class="grid2">
+    <div class="box"><label class="caps brass" for="frase" data-i18n="open.havePhrase">Tenho a frase</label>
+      <textarea id="frase" data-i18n-attr="placeholder:open.phrasePh" placeholder="As 9 palavras do cartão (os cartões mais antigos têm 8)."></textarea>
+      <button class="btn ghost" id="btnFrase" data-i18n="open.btn">Abrir</button></div>
+    <div class="box"><label class="caps brass" for="parte1" data-i18n="open.haveParts">Temos duas partes</label>
+      <textarea id="parte1" data-i18n-attr="placeholder:open.part1Ph;aria-label:open.part1Ph" placeholder="Parte de uma pessoa (13 palavras)."></textarea>
+      <textarea id="parte2" data-i18n-attr="placeholder:open.part2Ph;aria-label:open.part2Ph" placeholder="Parte de outra pessoa (13 palavras)."></textarea>
+      <button class="btn ghost" id="btnPartes" data-i18n="open.partsBtn">Abrir com duas partes</button></div>
+  </div>
+  <div id="aberto" class="result" hidden aria-live="polite"></div>
+</section>
+
+<section class="grid2">
+  <div><h2 data-i18n="card.h2">O cartão</h2>
+    <p data-i18n="card.p1">A frase é o acesso ao cofre. Imprime o cartão e entrega-o a uma pessoa da tua confiança. O cartão traz instruções para quem o encontrar.</p>
+    <p data-i18n="card.p2">Se escolheres repartir, cada uma das 4 pessoas recebe uma parte diferente. Uma parte sozinha não abre nada. Duas juntas abrem. Tu continuas a poder abrir só com a frase.</p>
+    <p class="wordlist-note" data-i18n="card.wordlist" hidden></p></div>
+  <div><h2 data-i18n="fits.h2">O que cabe no cofre</h2>
+    <p data-i18n="fits.p1">Uma carta, até três documentos (PDF ou Word) e uma imagem, com 4 MB cada.</p>
+    <p data-i18n="fits.p2">Fica guardado 5 anos. A data de validade aparece no cofre e no cartão.</p></div>
+</section>
+
+<section>
+  <h2 data-i18n="who.h2">Quem abre, e o que fica</h2>
+  <p data-i18n="who.p1">A carta e os ficheiros são cifrados no teu browser (AES-256-GCM), com uma chave que sai da tua frase. O servidor só recebe dados ilegíveis. Nunca vê a frase nem o que escreveste.</p>
+  <p data-i18n="who.p2">Quem abre é quem tiver a frase, ou duas das quatro partes. Não há conta nem início de sessão.</p>
+  <p data-i18n="who.p3">Ninguém consegue recuperar um cofre sem a frase ou duas partes, nem nós. Guarda bem o cartão.</p>
+</section>
+
+<section class="faq">
+  <h2 data-i18n="faq.h2">Perguntas frequentes</h2>
+  <h3 data-i18n="faq.q1">O Zib é pago?</h3><p data-i18n="faq.a1">Não. É gratuito.</p>
+  <h3 data-i18n="faq.q2">Quanto tempo fica guardado?</h3><p data-i18n="faq.a2">5 anos. A data de validade aparece no cofre e no cartão.</p>
+  <h3 data-i18n="faq.q3">E se perder a frase?</h3><p data-i18n="faq.a3">Se repartiste o acesso, duas das quatro pessoas abrem com as partes delas. Sem frase e sem partes, o cofre não se recupera.</p>
+  <h3 data-i18n="faq.q4">Posso guardar palavras-passe?</h3><p data-i18n="faq.a4">Não deves. Escreve onde estão as coisas, não os códigos.</p>
+  <h3 data-i18n="faq.q5">Substitui um testamento?</h3><p data-i18n="faq.a5">Não. O Zib é uma carta para a família, sem valor legal.</p>
+</section>
+
+<section class="close"><h2 data-i18n="close.h2">Deixa a primeira nota.</h2><p data-i18n="close.p">É gratuito. Sem conta.</p><a class="btn" href="#guardar" data-i18n="cta">Guardar um cofre</a></section>
+</main>
+<footer class="site">
+  <p class="caps brass" data-i18n="footer.projects">Projetos do mesmo dono</p>
+  <ul class="projects">
+    <li><a href="https://botvow.org/">BotVow</a>: <span class="proj-desc" data-i18n="footer.botvow">recibos assinados do que dois bots combinaram.</span></li>
+    <li><a href="https://estanoir.org/">Está no Ir</a>: <span class="proj-desc" data-i18n="footer.estanoir">o caderno das idas de 1 a 3 dias, com o programa feito em casa.</span></li>
+    <li><a href="https://zib.botvow.org/" aria-current="page">Zib</a>: <span class="proj-desc" data-i18n="footer.zib">cofre cifrado para a tua família encontrar tudo se te acontecer alguma coisa.</span></li>
+  </ul>
+  <p class="mute small foot-note" data-i18n="footer">Versão 1.0. Guarda sempre outra cópia do que for importante.</p>
+  <p class="mute small foot-note"><span data-i18n="footer.contact">Contacto:</span> <a href="mailto:hmv@mail.grokbot.com">hmv@mail.grokbot.com</a></p>
+</footer>
+</div>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script type="module" src="/app.js" integrity="sha384-LEboeoFyt+OS08+/5mSlUWwWndrKMqHDiTuxW5b6FO1mS5xGWyiVn8g1zkRLDv1Y"></script>
+</body></html>
