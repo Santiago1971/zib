@@ -2,7 +2,10 @@
 
 > **Estado:** experimental, só no código deste repositório; ainda não faz parte da versão publicada no PyPI.
 > O formato 2, a API v1 e o Worker **não mudam**: um cofre feito neste modo abre no site, no abridor offline e
-> com o `zib-vault` normal.
+> com o `zib-vault` normal. A versão do pacote mantém-se `0.1.1`.
+>
+> **Validação pendente:** os backends Porta-chaves do macOS e 1Password foram validados com comandos simulados
+> em Linux e aguardam teste num Mac real antes de qualquer release `0.2.0`.
 >
 > **O Zib não substitui um testamento. Não guarde palavras-passe num cofre.**
 
@@ -120,3 +123,5 @@ Optional, experimental keystore mode: the recovery phrase and parts live in the 
 Creating a phrase, storing, opening, forgetting and bot snapshots need an out-of-band confirmation (native macOS dialog);
 without one they refuse and point to `zib-vault keystore …`. `ZIB_ALLOW_OPEN=1` does not apply. Paths are limited to folders
 the human allows. Bot snapshots mask secrets and add an encrypted manifest. Format 2, the API and the server are unchanged.
+The macOS Keychain and 1Password backends were validated with simulated commands on Linux and still await a test on a
+real Mac before any `0.2.0` release. The package version stays `0.1.1`.
