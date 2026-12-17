@@ -10,7 +10,13 @@ from . import __version__
 
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "keystore":
+        from .keystore_cli import main as keystore_main
+        return keystore_main(argv[1:])
     if not argv or argv[0] in ("mcp", "serve"):
+        if "--keystore" in argv[1:]:
+            import os
+            os.environ["ZIB_KEYSTORE"] = "1"
         from .server import main as serve
         serve()
         return 0

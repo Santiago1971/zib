@@ -28,6 +28,8 @@ classifiers = [
 
 [project.optional-dependencies]
 test = ["pytest>=8", "hypothesis>=6"]
+# keystore mode (macOS Keychain / 1Password CLI): no extra Python packages; see docs/KEYSTORE.md
+keystore = []
 
 [project.urls]
 Homepage = "https://zib.botvow.org"
