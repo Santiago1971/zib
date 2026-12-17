@@ -74,6 +74,15 @@ zib-vault open --part-files ~/zib/partes/zib-part-1-of-4.txt ~/zib/partes/zib-pa
 
 Depois de passar a frase para papel e de entregar as partes a pessoas de confiança, apague os ficheiros de que já não precisa.
 
+## Modo «cofre do sistema» (opcional, experimental)
+
+Um extra opcional guarda a frase e as partes no Porta-chaves do macOS ou no 1Password, com um nome lógico, em vez de
+ficheiros. As ferramentas `zib_ks_*` só aparecem com `zib-vault mcp --keystore` (ou `ZIB_KEYSTORE=1`), nunca recebem
+nem devolvem a frase e pedem confirmação humana numa janela fora do chat para criar a frase, guardar, abrir, esquecer e
+fazer cópias de bots (com segredos mascarados). Sem essa janela, recusam e indicam o comando `zib-vault keystore …`.
+`ZIB_ALLOW_OPEN=1` não se aplica a este modo. O formato 2, a API e o servidor não mudam.
+Ainda não está na versão publicada no PyPI. Detalhes, comandos e limites em [`docs/KEYSTORE.md`](docs/KEYSTORE.md).
+
 ## Desenvolvimento
 
 ```bash

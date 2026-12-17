@@ -21,6 +21,7 @@ Está no âmbito, entre outros:
 - a cifra do formato 2 e a abertura dos cofres de formato 1: AES-256-GCM, PBKDF2-SHA-256, frase de 9 palavras (8 de entropia + 1 de verificação), Shamir 2-de-4, AAD, id de procura;
 - o código em `web/zib-crypto.js` (browser) e em `src/zib_vault/crypto.py` (pacote);
 - o código do sítio em `site/` (Worker, página, cabeçalhos de segurança, contadores agregados);
+- o modo «cofre do sistema» do pacote (`src/zib_vault/keystore.py`, `bridge.py`, `confirm.py`, `snapshot.py`, `ks_tools.py`): fuga da frase ou das partes para o agente, contornar a confirmação fora do chat ou as pastas permitidas, segredos que escapem à máscara das cópias de bots;
 - o servidor na medida em que trate identificadores, registos cifrados, validade ou a prova de trabalho da API.
 
 Fora do âmbito (não é vulnerabilidade do Zib):

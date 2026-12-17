@@ -119,6 +119,16 @@ async def zib_open_vault(out_dir: PathArg, ctx: Context, phrase_file: str | None
     return summary
 
 
+def keystore_enabled() -> bool:
+    """The optional keystore mode (zib_ks_* tools) is off unless the human turns it on."""
+    return os.environ.get("ZIB_KEYSTORE") == "1"
+
+
+if keystore_enabled():
+    from . import ks_tools
+    ks_tools.register(server)
+
+
 def main() -> None:
     server.run("stdio")
 
