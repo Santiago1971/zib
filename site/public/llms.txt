@@ -7,7 +7,7 @@
 
 ## What it is
 
-Zib stores an encrypted letter and a few small files for the people you choose, for 5 years. Encryption happens in the browser. The server only receives random identifiers and ciphertext. It never sees the phrase, the letter or the files. It is free and does not require an account.
+Zib stores an encrypted letter and a few small files for the people you choose, for 5 years. Encryption happens in the browser. The server only receives random identifiers and ciphertext. It never sees the phrase, the letter or the files. It is free and does not require an account. Zib keeps only anonymous daily usage totals (vaults created, vaults opened, copies downloaded), with no cookies, no IP addresses and no personal data.
 
 ## What it is not
 
