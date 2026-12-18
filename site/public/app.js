@@ -1,9 +1,12 @@
 import * as Z from './zib-crypto.js';
+import { makeCardUrl, parseCardHash, generateQr, qrToSvg, buildCardPdf } from './zib-card.js';
 import { LANGS, HTML_LANG, OG_LOCALE, DATE_LOCALE, TURNSTILE_LANG, STORAGE_KEY, MODELOS, detectLang, normLang, t as tr } from './i18n.js';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const MAX = 4 * 1024 * 1024;
 const ORIGIN = 'https://zib.botvow.org';
+const cardOrigin = () => /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(location.origin) ? location.origin : ORIGIN;
+const cardHost = () => (location.host && !/workers\.dev$/i.test(location.host)) ? location.host : 'zib.botvow.org';
 // Contadores agregados e anónimos: só o nome do evento, sem id do cofre, sem cookies. Nunca bloqueia nem mostra erros.
 const conta = (e) => { try { fetch('/api/count', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ e }), keepalive: true, credentials: 'omit' }).catch(() => {}); } catch { /* sem contagem */ } };
 
@@ -33,7 +36,7 @@ function applyLang() {
   document.querySelectorAll('.langs a[data-lang]').forEach(a => { if (a.dataset.lang === lang) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
   renderModelos(); showFiles();
   if (!busy) $('btnGuardar').textContent = t('save.btn');
-  if (lastSaved) renderSaved(); if (lastOpened) renderOpened();
+  if (lastSaved) renderSaved(); if (lastOpened) renderOpened(); else if (qrHint) renderQrHint();
   renderTurnstile();
 }
 function setLang(l) {
@@ -66,7 +69,7 @@ function renderModelos() {
     box.append(b);
   }
 }
-let docs = [], img = null, busy = false, lastSaved = null, lastOpened = null;
+let docs = [], img = null, busy = false, lastSaved = null, lastOpened = null, qrHint = null;
 const readFile = (f) => new Promise((ok, ko) => { if (f.size > MAX) return ko(new Error(t('err.tooBig', { name: f.name })));
   const r = new FileReader(); r.onload = () => ok({ nome: f.name, tipo: f.type || 'application/octet-stream', dados: r.result.split(',')[1] }); r.onerror = ko; r.readAsDataURL(f); });
 function showFiles() { const n = [...docs, ...(img ? [img] : [])].map(f => f.nome); $('ficheiros').textContent = n.length ? n.join(', ') : t('save.filesHint'); }
@@ -90,19 +93,49 @@ function inputMessage(e, context) {
 }
 
 // ---------- guardar ----------
+function qrBlock(kind, palavras) {
+  const url = makeCardUrl(kind, palavras, cardOrigin());
+  const svg = qrToSvg(generateQr(url), t('cardp.qrAlt', { host: cardHost() }));
+  return `<div class="cartao-qr">${svg}<p class="qr-cap">${esc(t('cardp.qrCaption'))}</p></div>`;
+}
 function cartao(titulo, palavras, validade) {
   const words = t('cardp.words');
-  return `<div class="cartao" id="cartao" lang="${HTML_LANG[lang]}"><p class="caps brass">Zib — ${esc(titulo)}</p><p class="phrase" lang="pt-PT">${esc(palavras)}</p>
-  <p class="small">${t('cardp.foundHtml', { host: esc(location.host || 'zib'), date: esc(fmt(validade)) })}</p>${words ? `<p class="small">${esc(words)}</p>` : ''}</div>`;
+  return `<div class="cartao" id="cartao" lang="${HTML_LANG[lang]}"><div class="cartao-corpo"><div class="cartao-texto"><p class="caps brass">Zib — ${esc(titulo)}</p><p class="phrase" lang="pt-PT">${esc(palavras)}</p>
+  <p class="small">${t('cardp.foundHtml', { host: esc(cardHost()), date: esc(fmt(validade)) })}</p>${words ? `<p class="small">${esc(words)}</p>` : ''}</div>${qrBlock('phrase', palavras)}</div></div>`;
+}
+function downloadCardPdf(kind, palavras, validade, partIndex = 0) {
+  const host = cardHost(), date = fmt(validade);
+  const isPart = kind === 'part';
+  const title = isPart ? t('cardp.partTitle', { n: partIndex }) : t('cardp.title');
+  const instructions = isPart ? t('cardp.partFound', { host, date }) : t('cardp.foundPlain', { host, date });
+  const pdf = buildCardPdf({
+    kind,
+    title,
+    words: palavras,
+    instructions,
+    wordsNote: t('cardp.words'),
+    qrCaption: t('cardp.qrCaption'),
+    pdfNote: isPart ? t('res.partPdfNote') : t('res.pdfNote'),
+    url: makeCardUrl(kind, palavras, cardOrigin()),
+    footerHost: host,
+  });
+  const name = isPart ? t('cardp.partPdfName', { n: partIndex }) : t('cardp.pdfName');
+  baixar(new Blob([pdf], { type: 'application/pdf' }), name);
 }
 function renderSaved() {
   const { phrase, shares, expiresAt } = lastSaved, out = $('resultado');
   out.hidden = false;
+  const sharesHtml = shares ? `<p>${esc(t('res.sharesIntro'))}</p><ol class="shares">${shares.map((s, i) => `<li class="share-card" lang="${HTML_LANG[lang]}"><div class="cartao-corpo"><div class="cartao-texto"><p class="caps brass">Zib — ${esc(t('cardp.partTitle', { n: i + 1 }))}</p><p class="share-words" lang="pt-PT">${esc(s)}</p><p class="small mute">${esc(t('cardp.partFound', { host: cardHost(), date: fmt(expiresAt) }))}</p><p class="share-actions"><button class="btn ghost" type="button" data-part-pdf="${i}">${esc(t('res.partPdf', { n: i + 1 }))}</button></p></div>${qrBlock('part', s)}</div></li>`).join('')}</ol>` : '';
   out.innerHTML = `<p class="caps brass">${esc(t('res.saved', { date: fmt(expiresAt) }))}</p>
     <p>${esc(t('res.phraseIntro'))}</p>${cartao(t('cardp.title'), phrase, expiresAt)}
-    <p><button class="btn" id="imprimir">${esc(t('res.print'))}</button></p>
-    ${shares ? `<p>${esc(t('res.sharesIntro'))}</p><ol class="shares" lang="pt-PT">${shares.map(s => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}`;
+    <div class="card-actions"><button class="btn" type="button" id="baixarPdf">${esc(t('res.pdf'))}</button><button class="btn ghost" type="button" id="imprimir">${esc(t('res.print'))}</button></div>
+    <p class="small mute pdf-note">${esc(t('res.pdfNote'))}</p>
+    ${sharesHtml}`;
+  $('baixarPdf').onclick = () => downloadCardPdf('phrase', phrase, expiresAt);
   $('imprimir').onclick = () => { conta('print'); window.print(); };
+  out.querySelectorAll('button[data-part-pdf]').forEach(btn => {
+    btn.onclick = () => { const i = +btn.dataset.partPdf; downloadCardPdf('part', shares[i], expiresAt, i + 1); };
+  });
 }
 $('btnGuardar').onclick = async () => {
   const carta = $('carta').value.trim();
@@ -141,7 +174,7 @@ function renderOpened() {
 }
 const msg = (out, text, cls = '') => { out.innerHTML = `<p class="${cls}">${esc(text)}</p>`; };
 async function abrir(getKey, which) {
-  const out = $('aberto'); out.hidden = false; lastOpened = null; msg(out, t('open.checking'), 'mute');
+  const out = $('aberto'); out.hidden = false; lastOpened = null; qrHint = null; msg(out, t('open.checking'), 'mute');
   let key;
   try { key = await getKey(); }               // valida vocabulário e verificação antes de qualquer pedido
   catch (e) { msg(out, inputMessage(e, which), 'aviso-erro'); return; }
@@ -183,4 +216,61 @@ $('btnPartes').onclick = () => abrir(() => {
   return Z.lookupFromShares([$('parte1').value, $('parte2').value]);
 }, 'partes');
 
+
+// ---------- abertura por código QR (fragmento #, nunca query string) ----------
+function renderQrHint() {
+  if (!qrHint) return;
+  const out = $('aberto');
+  out.hidden = false;
+  if (qrHint === 'phrase') msg(out, t('open.fromQrPhrase'), 'mute');
+  else if (qrHint === 'part1') msg(out, t('open.fromQrPart1'), 'mute');
+  else if (qrHint === 'part2') msg(out, t('open.fromQrPart2'), 'mute');
+  else if (qrHint === 'same') msg(out, t('in.samePart'), 'aviso-erro');
+}
+function handleCardHash() {
+  const parsed = parseCardHash(location.hash);
+  if (!parsed) return;
+  try { history.replaceState(null, '', location.pathname + location.search); } catch { /* sem histórico */ }
+  lastOpened = null;
+  if (parsed.kind === 'phrase') {
+    $('frase').value = parsed.words;
+    qrHint = 'phrase';
+    renderQrHint();
+    $('abrir')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('btnFrase')?.focus({ preventScroll: true });
+    return;
+  }
+  const p1 = $('parte1').value.trim(), p2 = $('parte2').value.trim();
+  if (!p1) {
+    $('parte1').value = parsed.words;
+    qrHint = 'part1';
+    renderQrHint();
+    $('abrir')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('parte2')?.focus({ preventScroll: true });
+  } else if (!p2) {
+    const same = Z.normalize(p1).join(' ') === Z.normalize(parsed.words).join(' ');
+    if (same) {
+      qrHint = 'same';
+      renderQrHint();
+      $('abrir')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      $('parte2')?.focus({ preventScroll: true });
+    } else {
+      $('parte2').value = parsed.words;
+      qrHint = 'part2';
+      renderQrHint();
+      $('abrir')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      $('btnPartes')?.focus({ preventScroll: true });
+    }
+  } else {
+    $('parte1').value = parsed.words;
+    $('parte2').value = '';
+    qrHint = 'part1';
+    renderQrHint();
+    $('abrir')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('parte2')?.focus({ preventScroll: true });
+  }
+}
+window.addEventListener('hashchange', handleCardHash);
+
 applyLang();
+handleCardHash();
