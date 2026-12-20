@@ -2,6 +2,18 @@ import test from 'node:test'; import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as Z from '../public/zib-crypto.js';
 import worker, { countEvents, statsKey, STATS_DAILY_CAP, STATS_EVENTS } from '../worker/worker.js';
+const HUMAN_UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
+function pageEnv() {
+  const t = testEnv();
+  t.env.ASSETS = { fetch: async (req) => {
+    const p = new URL(req.url).pathname;
+    if (p === '/' || p === '/index.html') return new Response('<!DOCTYPE html><html></html>', { headers: { 'content-type': 'text/html; charset=utf-8' } });
+    if (p === '/app.js') return new Response('//', { headers: { 'content-type': 'text/javascript; charset=utf-8' } });
+    return new Response('404', { status: 404 });
+  } };
+  return t;
+}
+const pageGet = (path, h = {}, method = 'GET') => new Request('http://x' + path, { method, headers: { accept: 'text/html', 'user-agent': HUMAN_UA, ...h } });
 // Contadores agregados (17/12/2026): só totais por dia, sem id de cofre, IP, user-agent, cookies ou hora exata.
 const IT = 1000;
 const content = { carta: 'Carta de teste.', ficheiros: [] };
@@ -97,6 +109,43 @@ test('contadores: em produção correm depois da resposta (ctx.waitUntil)', asyn
   assert.equal(r.status, 204); assert.equal(pend.length, 1);
   await Promise.all(pend);
   assert.equal(stats(store).print, 1);
+});
+test('contadores: visitas humanas à página principal por língua', async () => {
+  const { env, store } = pageEnv();
+  assert.equal((await worker.fetch(pageGet('/', { 'accept-language': 'pt-PT' }), env)).status, 200);
+  assert.equal((await worker.fetch(pageGet('/', { 'accept-language': 'en-US' }), env)).status, 200);
+  assert.equal((await worker.fetch(pageGet('/?lang=fr'), env)).status, 200);
+  const s = stats(store);
+  assert.deepEqual({ views: s.views, pt: s['views.pt'], en: s['views.en'], fr: s['views.fr'] },
+    { views: 3, pt: 1, en: 1, fr: 1 });
+});
+test('contadores: bots, prefetch, HEAD, Accept sem HTML, /app.js e 404 não contam visitas', async () => {
+  const { env, store } = pageEnv();
+  for (const ua of ['curl/8.0', 'Wget/1.21', 'python-requests/2.31', 'Googlebot/2.1', 'Twitterbot/1.0',
+    'facebookexternalhit/1.1', 'Slackbot-LinkExpanding 1.0', 'UptimeRobot/2.0', ''])
+    assert.equal((await worker.fetch(pageGet('/', { 'user-agent': ua }), env)).status, 200);
+  assert.equal((await worker.fetch(pageGet('/', {}, 'HEAD'), env)).status, 200);
+  assert.equal((await worker.fetch(pageGet('/', { 'sec-purpose': 'prefetch' }), env)).status, 200);
+  assert.equal((await worker.fetch(pageGet('/', { purpose: 'prefetch' }), env)).status, 200);
+  assert.equal((await worker.fetch(pageGet('/', { accept: '*/*' }), env)).status, 200);
+  assert.equal((await worker.fetch(pageGet('/app.js'), env)).status, 200);
+  assert.equal((await worker.fetch(pageGet('/nao-existe'), env)).status, 404);
+  const s = stats(store);
+  assert.equal(s.views, undefined); assert.equal(s['views.pt'], undefined);
+});
+test('contadores: visitas usam ctx.waitUntil, mantêm CSP sem set-cookie e o KV em falha não impede HTTP 200', async () => {
+  const { env, store } = pageEnv();
+  const pend = [];
+  const r = await worker.fetch(pageGet('/', { 'accept-language': 'pt-PT' }), env, { waitUntil: (p) => pend.push(p) });
+  assert.equal(r.status, 200); assert.equal(pend.length, 1);
+  assert.equal(r.headers.get('content-security-policy')?.includes("default-src 'none'"), true);
+  assert.equal(r.headers.get('set-cookie'), null);
+  await Promise.all(pend);
+  assert.equal(stats(store).views, 1); assert.equal(stats(store)['views.pt'], 1);
+  const kv = env.ZIB_KV;
+  env.ZIB_KV = { get: async k => { if (k.startsWith('stats:')) throw new Error('kv'); return kv.get(k); },
+    put: async (k, v, o) => { if (k.startsWith('stats:')) throw new Error('kv'); return kv.put(k, v, o); } };
+  assert.equal((await worker.fetch(pageGet('/', { 'accept-language': 'en-US' }), env)).status, 200);
 });
 test('página: conta cópia e impressão, envia a língua e diz só frase/partes; sem cookies nem id do cofre no contador', () => {
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');

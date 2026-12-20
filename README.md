@@ -2,13 +2,17 @@
 
 <!-- mcp-name: io.github.Santiago1971/zib -->
 
-> **Beta.** O Zib é recente e ainda está em revisão. Guarde as suas próprias cópias de tudo o que for importante.
+[![Zib MCP server on Glama](https://glama.ai/mcp/servers/Santiago1971/zib/badge)](https://glama.ai/mcp/servers/Santiago1971/zib)
+
+> O Zib é recente e ainda está em revisão. Guarde as suas próprias cópias de tudo o que for importante.
 >
 > **O Zib não substitui um testamento** e não tem valor legal. **Não guarde palavras-passe**, PINs nem códigos de acesso num cofre.
 
 O [Zib](https://zib.botvow.org) guarda, durante 5 anos, uma carta cifrada e alguns ficheiros pequenos
 para as pessoas que escolher. Este pacote permite a um agente de IA (por MCP) ou a si (pela linha de comandos)
 criar, guardar e abrir cofres Zib. É gratuito e não precisa de conta.
+
+![Zib 2-of-4 family PDF demo](docs/demo-zib-2de4.gif)
 
 ## Como o protege
 
@@ -104,7 +108,7 @@ MIT. Ver [LICENSE](https://github.com/Santiago1971/zib/blob/main/LICENSE).
 
 ## English summary
 
-**Zib (beta)** keeps an encrypted letter and a few small files for the people you choose, for 5 years.
+**Zib** keeps an encrypted letter and a few small files for the people you choose, for 5 years.
 `zib-vault` is its MCP server (stdio) and command-line tool. Everything is encrypted locally (AES-256-GCM,
 PBKDF2-SHA256); the server only sees random ids and ciphertext. The recovery phrase and the Shamir parts stay
 out of the chat: tools read and write them as `0600` files and never return them. Opening a vault requires the

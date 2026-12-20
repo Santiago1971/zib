@@ -2,19 +2,19 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.Santiago1971/zib",
   "title": "Zib",
-  "description": "Encrypted letters and files for people you choose (beta). Local encryption; phrase stays off chat.",
+  "description": "Encrypted letters and files for people you choose. Local encryption; phrase stays off chat.",
   "websiteUrl": "https://zib.botvow.org",
   "repository": {
     "url": "https://github.com/Santiago1971/zib",
     "source": "github"
   },
-  "version": "0.2.0",
+  "version": "0.2.1",
   "packages": [
     {
       "registryType": "pypi",
       "registryBaseUrl": "https://pypi.org",
       "identifier": "zib-vault",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"
