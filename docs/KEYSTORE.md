@@ -2,7 +2,7 @@
 
 > **Estado:** experimental, só no código deste repositório; ainda não faz parte da versão publicada no PyPI.
 > O formato 2, a API v1 e o Worker **não mudam**: um cofre feito neste modo abre no site, no abridor offline e
-> com o `zib-vault` normal. A versão do pacote é `0.2.0`.
+> com o `zib-vault` normal. A versão do pacote é `0.2.1`.
 >
 > **Python:** o `zib-vault` exige Python 3.10 ou mais recente. O macOS pode trazer o Python 3.9.6 de origem;
 > nesse caso é preciso um Python 3.10+ (por exemplo o do Homebrew ou um ambiente virtual).
@@ -128,4 +128,4 @@ without one they refuse and point to `zib-vault keystore …`. `ZIB_ALLOW_OPEN=1
 the human allows. Bot snapshots mask secrets and add an encrypted manifest. Format 2, the API and the server are unchanged.
 `zib-vault` requires Python 3.10 or newer (macOS may ship Python 3.9.6). The macOS Keychain backend was verified on a
 real Mac (`status`, `new-phrase`, `list`, `create`, `open`, `snapshot` and `forget`). The 1Password (`op`) backend was
-only tested with simulated commands (mocks). The package version is `0.2.0`.
+only tested with simulated commands (mocks). The package version is `0.2.1`.

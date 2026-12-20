@@ -294,7 +294,7 @@ const V_RE = /^[A-Za-z0-9._-]{1,16}$/;
 // O IP só serve, como já servia, de chave efémera do Rate Limiting (não fica gravado).
 // Aproximados: leitura-e-escrita sem atomicidade no KV (pedidos simultâneos podem perder uma contagem).
 // Teto diário de escritas de contadores, para nunca gastarem as 1 000 escritas/dia do KV grátis de que os cofres precisam.
-export const STATS_EVENTS = ['created.pt', 'created.en', 'created.fr', 'created.outro', 'created.api', 'created.shares',
+export const STATS_EVENTS = ['views', 'views.pt', 'views.en', 'views.fr', 'created.pt', 'created.en', 'created.fr', 'created.outro', 'created.api', 'created.shares',
   'opened.frase', 'opened.partes', 'opened.outro', 'copy', 'print'];
 export const STATS_CLIENT_EVENTS = ['copy', 'print'];   // os únicos que a página pode pedir em POST /api/count
 export const STATS_DAILY_CAP = 300;
@@ -316,6 +316,20 @@ export async function countEvents(env, events, now = Date.now()) {
 async function later(ctx, p) { if (ctx?.waitUntil) ctx.waitUntil(p); else await p; }
 const createdEvents = (ids, langEvent) => [langEvent, ...(ids.length === 2 ? ['created.shares'] : [])];
 const siteLangEvent = (l) => (l === 'pt' || l === 'en' || l === 'fr' ? 'created.' + l : 'created.outro');
+const BOT_UA_RE = /bot|crawler|spider|slurp|curl|wget|python|httpx|aiohttp|requests|urllib|go-http-client|node|undici|fetch|axios|java\/|ruby|php|perl|libwww|postman|insomnia|headless|playwright|puppeteer|selenium|phantomjs|lighthouse|pagespeed|gtmetrix|pingdom|monitor|uptime|statuscake|checkly|datadog|newrelic|preview|facebookexternalhit|facebot|twitterbot|slack|discord|telegram|whatsapp|linkedin|yandex|baidu|semrush|ahrefs|mj12|petal|bytespider|anthropic|perplexity|ia_archiver|archive\.org|embedly|quora|outbrain|pinterest|vkshare|w3c_validator|feedfetcher|scrapy|httpclient|okhttp|cfnetwork/i;
+const PREFETCH_RE = /prefetch|prerender|preview/i;
+export function isHumanPageView(req, url, res) {
+  if (req.method !== 'GET' || !res?.ok) return false;
+  if (url.pathname !== '/' && url.pathname !== '/index.html') return false;
+  const accept = req.headers.get('accept') || '';
+  if (!accept.toLowerCase().includes('text/html')) return false;
+  const ua = (req.headers.get('user-agent') || '').trim();
+  if (!ua || BOT_UA_RE.test(ua)) return false;
+  for (const h of ['purpose', 'sec-purpose', 'x-purpose', 'x-moz']) {
+    if (PREFETCH_RE.test(req.headers.get(h) || '')) return false;
+  }
+  return true;
+}
 
 // Grava um cofre de formato 2 já autorizado (Turnstile no sítio, prova de trabalho na API v1). Mesmas validações nos dois.
 async function storeVault(env, ids, record, maxBytes) {
@@ -393,7 +407,12 @@ async function handle(req, env, ctx) {
     return done();
   }
   if (url.pathname.startsWith('/api/')) return err(404, 'no_route', 'Não existe.');
-  return serveAsset(req, env, url);
+  const res = await serveAsset(req, env, url);
+  if (isHumanPageView(req, url, res)) {
+    const lang = notFoundLang(url, req.headers.get('accept-language'));
+    await later(ctx, countEvents(env, ['views', 'views.' + lang]));
+  }
+  return res;
 }
 
 export default {
