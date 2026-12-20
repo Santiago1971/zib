@@ -102,10 +102,20 @@ def test_input_errors_have_the_browser_codes():
     with pytest.raises(Z.ZibInputError) as e:
         Z.lookup_from_shares([s.shares[0], v1["shares"][1]], 1000)
     assert e.value.code == "mistura"
-    sw = s.shares[0].split(); sw[5] = next(w for w in Z.WORDS if w != sw[5])
-    with pytest.raises(Z.ZibInputError) as e:
-        Z.words_to_share(" ".join(sw))
-    assert e.value.code in ("verificacao", "parte")
+    # Format-2 parts carry 7 check bits, so one word change is accepted about 1/128 of the time.
+    # Keep substituting until the part is rejected, then assert the browser error code.
+    sw = s.shares[0].split()
+    orig, err = sw[5], None
+    for w in Z.WORDS:
+        if w == orig:
+            continue
+        sw[5] = w
+        try:
+            Z.words_to_share(" ".join(sw))
+        except Z.ZibInputError as e:
+            err = e
+            break
+    assert err is not None and err.code in ("verificacao", "parte")
     with pytest.raises(Z.ZibInputError):
         Z.lookup_from_shares([s.shares[0], s.shares[0]], 1000)
     with pytest.raises(ValueError):
