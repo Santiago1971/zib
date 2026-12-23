@@ -22,6 +22,7 @@ Zib is a zero-knowledge vault: the server stores only random identifiers, cipher
 ## Website
 
 - [Zib](https://zib.botvow.org/): create and open a vault in the browser. Interface in Portuguese (Portugal), English and French.
+- [Family emergency vault guide](https://zib.botvow.org/guia): printable checklist for digital inheritance. What to include, what never to store, and how 2-of-4 sharing works.
 - [Offline opener](https://zib.botvow.org/zib-abrir-offline.html): one HTML file that opens an encrypted vault record with no network and no server. It embeds the same AES-GCM and Shamir code as the site. It contains no vault data.
 - [MCP discovery](https://zib.botvow.org/.well-known/mcp.json): static JSON describing the local MCP server.
 

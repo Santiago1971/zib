@@ -42,6 +42,8 @@ textarea,input[type=email]{width:100%;background:var(--sheet);border:1px solid v
 .aviso-erro{color:#8a1c1c}
 .wordlist-note{font-size:.95rem;color:var(--mute)}
 .offline-help{margin:1rem 0 .25rem}
+.nav-guia{color:var(--ink);text-decoration:none;border-bottom:2px solid transparent;font:500 .82rem var(--font-ui);letter-spacing:.08em;text-transform:uppercase;padding:.2rem 0}
+.nav-guia:hover{border-bottom-color:var(--line)}
 #demo .notice{margin-bottom:1rem}
 #demoPainel .demo-parts{list-style:none;padding:0;margin:.8rem 0;display:grid;gap:.7rem}
 #demoPainel .demo-part{border:1px solid var(--line);background:#fff;padding:.8rem}

@@ -159,6 +159,20 @@ export const HEAD_I18N = {
     shortDesc: 'Un coffre gratuit, chiffré dans votre navigateur. Il s’ouvre avec une carte.',
     ogAlt: 'Logo Zib\u00a0: un Z doré avec une serrure, et le texte «\u00a0Laissez à vos proches ce qu’ils doivent savoir.\u00a0»' },
 };
+export const GUIDE_I18N = {
+  pt: { html: 'pt-PT', og: 'pt_PT', img: 'og-image-pt.png',
+    title: 'O que guardar num cofre familiar de emergência — Zib',
+    desc: 'Guia prático e imprimível: o que incluir num cofre familiar de emergência para a herança digital, o que nunca guardar, e como partilhar o acesso 2 de 4. Gratuito, sem conta.',
+    ogAlt: 'Guia Zib: lista imprimível do que guardar num cofre familiar de emergência.' },
+  en: { html: 'en-GB', og: 'en_GB', img: 'og-image-en.png',
+    title: 'What to keep in a family emergency vault — Zib',
+    desc: 'A practical printable guide: what to include in a family emergency vault for digital inheritance, what never to store, and how to share 2-of-4 access. Free, no account.',
+    ogAlt: 'Zib guide: a printable checklist of what to keep in a family emergency vault.' },
+  fr: { html: 'fr-FR', og: 'fr_FR', img: 'og-image-fr.png',
+    title: 'Que garder dans un coffre familial d’urgence — Zib',
+    desc: 'Guide pratique et imprimable\u00a0: que mettre dans un coffre familial d’urgence pour l’héritage numérique, ce qu’il ne faut jamais garder, et comment partager l’accès 2 parmi 4. Gratuit, sans compte.',
+    ogAlt: 'Guide Zib\u00a0: liste imprimable de ce qu’il faut garder dans un coffre familial d’urgence.' },
+};
 const escAttr = (v) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 export function localizeHead(html, lang, origin) {
   const h = HEAD_I18N[lang]; if (!h) return html;
@@ -176,6 +190,28 @@ export function localizeHead(html, lang, origin) {
     (s) => s.replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${origin}/?lang=${lang}$2`),
   ];
   return steps.reduce((acc, f) => f(acc), html);
+}
+export function localizeGuideHead(html, lang, origin) {
+  const h = GUIDE_I18N[lang]; if (!h) return html;
+  const others = Object.keys(GUIDE_I18N).filter(l => l !== lang);
+  let alt = 0;
+  const meta = (attr, name, val) => (s) => s.replace(new RegExp(`(<meta ${attr}="${name}"[^>]*?content=")[^"]*(")`), `$1${escAttr(val)}$2`);
+  const steps = [
+    (s) => s.replace(/<html lang="[^"]*">/, `<html lang="${h.html}">`),
+    (s) => s.replace(/(<title[^>]*>)[^<]*(<\/title>)/, `$1${escAttr(h.title)}$2`),
+    meta('name', 'description', h.desc), meta('property', 'og:title', h.title), meta('property', 'og:description', h.desc),
+    meta('property', 'og:locale', h.og), meta('property', 'og:url', `${origin}/guia?lang=${lang}`), meta('property', 'og:image:alt', h.ogAlt),
+    meta('property', 'og:image', `${origin}/${h.img}`), meta('name', 'twitter:image', `${origin}/${h.img}`),
+    meta('name', 'twitter:title', h.title), meta('name', 'twitter:description', h.desc),
+    (s) => s.replace(/(<meta property="og:locale:alternate" content=")[^"]*(")/g, (_, a, b) => a + GUIDE_I18N[others[alt++]].og + b),
+    (s) => s.replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${origin}/guia?lang=${lang}$2`),
+  ];
+  return steps.reduce((acc, f) => f(acc), html);
+}
+export function assetPath(pathname) {
+  if (pathname === '/') return '/index.html';
+  if (pathname === '/guia') return '/guia.html';
+  return pathname;
 }
 
 // Endereço canónico do site (29/11/2026). O workers.dev continua a servir tudo sem redirecionar (clientes antigos
@@ -259,13 +295,15 @@ const ASSETS_MAP = null; // substituído pelo scripts/build.mjs no pacote de dep
 
 async function serveAsset(req, env, url) {
   let res;
+  const mapped = assetPath(url.pathname);
   if (ASSETS_MAP) {
-    const a = ASSETS_MAP[url.pathname === '/' ? '/index.html' : url.pathname];
+    const a = ASSETS_MAP[mapped];
     if (!a) return notFoundPage(req, url);
     const body = a.b64 ? Uint8Array.from(atob(a.b64), c => c.charCodeAt(0)) : a.b;
     res = new Response(body, { headers: { 'content-type': a.t, 'cache-control': a.b64 ? 'public, max-age=86400' : 'no-cache' } });
   } else {
-    res = env.ASSETS ? await env.ASSETS.fetch(req) : new Response('Not found', { status: 404 });
+    const assetReq = mapped === url.pathname ? req : new Request(new URL(mapped + url.search, url.origin), req);
+    res = env.ASSETS ? await env.ASSETS.fetch(assetReq) : new Response('Not found', { status: 404 });
     if (res.status === 404) return notFoundPage(req, url);
   }
   if (res.ok && url.pathname === '/zib-abrir-offline.html') {
@@ -276,9 +314,19 @@ async function serveAsset(req, env, url) {
   }
   const lang = url.searchParams.get('lang');
   const home = url.pathname === '/' || url.pathname === '/index.html';
+  const guide = url.pathname === '/guia' || url.pathname === '/guia.html';
   if (res.ok && home && HEAD_I18N[lang]) {
     const html = localizeHead(await res.text(), lang, CANONICAL_ORIGIN);
     res = new Response(html, { status: res.status, headers: res.headers });
+  }
+  if (res.ok && guide && GUIDE_I18N[lang]) {
+    const html = localizeGuideHead(await res.text(), lang, CANONICAL_ORIGIN);
+    res = new Response(html, { status: res.status, headers: res.headers });
+  }
+  if (res.ok && guide) {
+    const headers = new Headers(res.headers);
+    headers.set('content-type', 'text/html; charset=utf-8');
+    res = new Response(req.method === 'HEAD' ? null : res.body, { status: res.status, headers });
   }
   // Parâmetro de versão dos posts (?v=2): a og:url segue o URL pedido (só o v), para as redes sociais não
   // reaproveitarem a cópia em cache da pré-visualização de / (08/12/2026). O canonical não muda.
