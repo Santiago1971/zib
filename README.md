@@ -12,6 +12,12 @@ O [Zib](https://zib.botvow.org) guarda, durante 5 anos, uma carta cifrada e algu
 para as pessoas que escolher. Este pacote permite a um agente de IA (por MCP) ou a si (pela linha de comandos)
 criar, guardar e abrir cofres Zib. É gratuito e não precisa de conta.
 
+## Demonstração
+
+Criar um cofre no browser e descarregar o cartão PDF de recuperação com QR.
+
+![Demo do Zib: criar um cofre cifrado no browser e descarregar o cartão PDF de recuperação com QR](docs/demo-zib-web-pdf-qr.gif)
+
 ![Zib 2-of-4 family PDF demo](docs/demo-zib-2de4.gif)
 
 ## Como o protege
