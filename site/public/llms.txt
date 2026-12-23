@@ -1,34 +1,64 @@
 # Zib
 
-> A free vault for a letter and small files, for the people you trust. Encrypted in your browser. Opened with a 9-word phrase you keep safe, including on a card. No account.
+> A free vault for a letter and small files, for the people you trust. Encrypted in the browser with AES-256-GCM. Opened with a 9-word phrase, or with any 2 of 4 Shamir parts. No account. Free with no end date.
 
-- Site: https://zib.botvow.org
-- Contact: hmv@mail.grokbot.com
+Base URL: https://zib.botvow.org/
 
-## What it is
-
-Zib stores an encrypted letter and a few small files for the people you choose, for 5 years. Encryption happens in the browser. The server only receives random identifiers and ciphertext. It never sees the phrase, the letter or the files. It is free and does not require an account. Zib keeps only anonymous daily usage totals (vaults created, vaults opened, copies downloaded), with no cookies, no IP addresses and no personal data.
+Zib is a zero-knowledge vault: the server stores only random identifiers, ciphertext and an expiry date. It never receives the phrase, the letter or the files. Retention is fixed at 5 years. There is no account, no login and no paid plan.
 
 ## What it is not
 
 - Zib is not a will and has no legal value. It does not replace a will.
-- Do not store passwords, PINs or access codes in a vault.
+- Do not store passwords, PINs or access codes in a vault. Write where things are, not the codes.
 
 ## How encryption works
 
-- AES-256-GCM in the browser (WebCrypto).
-- Key derivation: PBKDF2-SHA256, 600,000 iterations.
+- AES-256-GCM in the browser (WebCrypto) and in the local CLI / MCP server.
+- Key derivation: PBKDF2-SHA256, 600,000 iterations, random salt per wrap.
 - New vaults use a 9-word phrase (8 entropy words plus one check word) from a Portuguese word list.
-- Optional shared access: Shamir secret sharing, any 2 of 4 parts.
-- Fixed retention of 5 years.
+- Optional shared access: Shamir secret sharing, any 2 of 4 parts. One part alone opens nothing.
+- The recovery phrase and the parts stay with the people who hold them. Nobody, including the operator, can recover a vault without the phrase or two parts.
 
-## Local MCP server
+## Website
 
-Python package `zib-vault` (PyPI). The local stdio MCP server starts with:
+- [Zib](https://zib.botvow.org/): create and open a vault in the browser. Interface in Portuguese (Portugal), English and French.
+- [Offline opener](https://zib.botvow.org/zib-abrir-offline.html): one HTML file that opens an encrypted vault record with no network and no server. It embeds the same AES-GCM and Shamir code as the site. It contains no vault data.
+- [MCP discovery](https://zib.botvow.org/.well-known/mcp.json): static JSON describing the local MCP server.
+
+## Local MCP server and CLI
+
+Python package `zib-vault` on PyPI. Official MCP registry name: `io.github.Santiago1971/zib`. Transport: stdio.
 
 ```bash
 uvx zib-vault
 ```
+
+The same package is also a CLI (`zib-vault new-phrase`, `create`, `store`, `info`, `open`). Tools take file paths. They never ask a human to paste the recovery phrase into a chat.
+
+Default MCP tools:
+
+- `zib_new_phrase`: write a new 9-word phrase to a new file (mode 0600). The phrase is never returned.
+- `zib_create_vault`: encrypt a letter and optional attachments locally. With `split=true`, also write 4 part files.
+- `zib_store_vault`: upload an encrypted vault after solving the API proof of work.
+- `zib_vault_info`: check whether a vault exists and when it expires. Does not decrypt.
+- `zib_open_vault`: decrypt into a local folder after the human confirms.
+
+Optional keystore tools (`zib_ks_*`) appear only when the human starts the server with `ZIB_KEYSTORE=1` or `zib-vault mcp --keystore`. Those tools take a `key_name`, never a phrase.
+
+## HTTP API v1
+
+No account. Writes use a proof of work instead of a captcha.
+
+- `GET /api/v1/challenge`: issue a signed challenge (about 23 leading zero bits, 10 minute lifetime).
+- `POST /api/v1/vault`: store a format-2 encrypted record. Headers: `x-zib-pow-challenge`, `x-zib-pow-nonce`. Maximum record size 5 MiB.
+- `GET /api/v1/vault/{id}`: fetch the encrypted record by the 40-hex lookup id derived from the phrase or from two parts.
+
+The site itself uses `POST /api/vault` with Turnstile. Agents should use API v1.
+
+## Source
+
+- [Repository](https://github.com/Santiago1971/zib): site, Worker, browser encryption, CLI and MCP server. License: MIT.
+- [PyPI](https://pypi.org/project/zib-vault/): `zib-vault` package.
 
 ## Contact
 

@@ -1,0 +1,49 @@
+{
+  "name": "io.github.Santiago1971/zib",
+  "title": "Zib",
+  "description": "Local MCP server and CLI for Zib: encrypted letters and small files for people you choose. Encryption stays on the computer; the recovery phrase stays out of the chat.",
+  "website": "https://zib.botvow.org",
+  "repository": "https://github.com/Santiago1971/zib",
+  "package": {
+    "registry": "pypi",
+    "name": "zib-vault"
+  },
+  "command": "uvx zib-vault",
+  "transport": "stdio",
+  "tools": [
+    {
+      "name": "zib_new_phrase",
+      "description": "Generate a new 9-word recovery phrase and write it to a new file (mode 0600). The phrase is never returned."
+    },
+    {
+      "name": "zib_create_vault",
+      "description": "Encrypt a letter and optional attachments locally. Writes the encrypted vault to a file; nothing is uploaded yet. With split=true also writes 4 part files (any 2 open the vault)."
+    },
+    {
+      "name": "zib_store_vault",
+      "description": "Upload a vault file made by zib_create_vault. Solves the server proof of work. Only ids and ciphertext leave the computer."
+    },
+    {
+      "name": "zib_vault_info",
+      "description": "Using a phrase file or two part files, check whether a vault exists and when it expires. Does not decrypt."
+    },
+    {
+      "name": "zib_open_vault",
+      "description": "Decrypt a vault into a local folder with a phrase file or two part files. Asks the human to confirm. Returns file paths only unless include_letter is set."
+    }
+  ],
+  "optionalKeystoreTools": {
+    "enabledWhen": "ZIB_KEYSTORE=1 or zib-vault mcp --keystore",
+    "tools": [
+      { "name": "zib_ks_status", "description": "Which system keystore is in use and the allowed folders. Returns no secrets." },
+      { "name": "zib_ks_list", "description": "List key_names saved by Zib in the system keystore." },
+      { "name": "zib_ks_new_phrase", "description": "Generate a 9-word phrase and save it in the system keystore under key_name. Never returns the phrase." },
+      { "name": "zib_ks_create_vault", "description": "Encrypt a letter with the phrase saved under key_name. Nothing is uploaded." },
+      { "name": "zib_ks_store_vault", "description": "Upload a keystore vault after the human confirms outside the chat." },
+      { "name": "zib_ks_vault_info", "description": "Check whether the vault for key_name exists and when it expires. Does not decrypt." },
+      { "name": "zib_ks_open_vault", "description": "Decrypt the vault for key_name into files after the human confirms outside the chat." },
+      { "name": "zib_ks_forget", "description": "Delete the phrase and/or parts of key_name from the system keystore after confirmation." },
+      { "name": "zib_ks_snapshot_bot", "description": "Seal a masked copy of a bot's rule and config files under key_name." }
+    ]
+  }
+}

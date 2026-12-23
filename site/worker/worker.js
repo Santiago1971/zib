@@ -268,6 +268,12 @@ async function serveAsset(req, env, url) {
     res = env.ASSETS ? await env.ASSETS.fetch(req) : new Response('Not found', { status: 404 });
     if (res.status === 404) return notFoundPage(req, url);
   }
+  if (res.ok && url.pathname === '/zib-abrir-offline.html') {
+    const headers = new Headers(res.headers);
+    headers.set('content-type', 'text/html; charset=utf-8');
+    headers.set('content-disposition', 'attachment; filename="zib-abrir-offline.html"');
+    res = new Response(req.method === 'HEAD' ? null : res.body, { status: res.status, headers });
+  }
   const lang = url.searchParams.get('lang');
   const home = url.pathname === '/' || url.pathname === '/index.html';
   if (res.ok && home && HEAD_I18N[lang]) {

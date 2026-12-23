@@ -1,11 +1,13 @@
 // Junta a página e o Worker num só ficheiro: deploy/worker.js. Atualiza antes o SRI em public/index.html.
-import fs from 'node:fs'; import { applySri } from './sri.mjs';
+import fs from 'node:fs'; import { execFileSync } from 'node:child_process'; import { applySri } from './sri.mjs';
+execFileSync(process.execPath, ['scripts/make-offline.mjs'], { stdio: 'inherit' });
 fs.writeFileSync('public/index.html', applySri(fs.readFileSync('public/index.html', 'utf8')));
 const files = { '/index.html':'text/html; charset=utf-8', '/style.css':'text/css; charset=utf-8', '/css/base.css':'text/css; charset=utf-8', '/css/tema-zib.css':'text/css; charset=utf-8', '/app.js':'text/javascript; charset=utf-8',
-  '/zib-crypto.js':'text/javascript; charset=utf-8', '/i18n.js':'text/javascript; charset=utf-8', '/wordlist.js':'text/javascript; charset=utf-8', '/zib-card.js':'text/javascript; charset=utf-8', '/zib-verify.js':'text/javascript; charset=utf-8', '/selo.svg':'image/svg+xml',
+  '/zib-crypto.js':'text/javascript; charset=utf-8', '/i18n.js':'text/javascript; charset=utf-8', '/wordlist.js':'text/javascript; charset=utf-8', '/zib-card.js':'text/javascript; charset=utf-8', '/zib-verify.js':'text/javascript; charset=utf-8', '/zib-demo.js':'text/javascript; charset=utf-8', '/selo.svg':'image/svg+xml',
   '/fonts/OFL-LibreBaskerville.txt':'text/plain; charset=utf-8', '/fonts/OFL-Outfit.txt':'text/plain; charset=utf-8',
   '/llms.txt':'text/plain; charset=utf-8', '/sitemap.xml':'application/xml; charset=utf-8',
-  '/robots.txt':'text/plain; charset=utf-8', '/zib-ld.json':'application/ld+json; charset=utf-8' };
+  '/robots.txt':'text/plain; charset=utf-8', '/zib-ld.json':'application/ld+json; charset=utf-8',
+  '/.well-known/mcp.json':'application/json; charset=utf-8', '/zib-abrir-offline.html':'text/html; charset=utf-8' };
 const bin = { '/favicon-32.png':'image/png', '/icon-180.png':'image/png', '/icon-512.png':'image/png', '/apple-touch-icon.png':'image/png',
   '/logo-128.png':'image/png', '/og-image.png':'image/png', '/og-image-pt.png':'image/png', '/og-image-en.png':'image/png', '/og-en-v2.png':'image/png', '/og-image-fr.png':'image/png', '/favicon.ico':'image/x-icon',
   '/fonts/librebaskerville-latin.woff2':'font/woff2', '/fonts/librebaskerville-latin-ext.woff2':'font/woff2',
