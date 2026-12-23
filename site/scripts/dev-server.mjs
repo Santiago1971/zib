@@ -23,7 +23,8 @@ function memoryLimiter(limit, periodS) {
   };
 }
 const types = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.svg':'image/svg+xml',
-  '.png':'image/png', '.ico':'image/x-icon', '.woff2':'font/woff2', '.txt':'text/plain; charset=utf-8', '.xml':'application/xml; charset=utf-8' };
+  '.png':'image/png', '.ico':'image/x-icon', '.woff2':'font/woff2', '.txt':'text/plain; charset=utf-8', '.xml':'application/xml; charset=utf-8',
+  '.json':'application/ld+json; charset=utf-8' };
 const ASSETS = { async fetch(req) {
   const u = new URL(req.url);
   let p = path.join(root, decodeURIComponent(u.pathname)); if (p.endsWith('/')) p += 'index.html';

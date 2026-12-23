@@ -36,7 +36,11 @@ function applyLang() {
   document.querySelectorAll('.langs a[data-lang]').forEach(a => { if (a.dataset.lang === lang) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
   renderModelos(); showFiles();
   if (!busy) $('btnGuardar').textContent = t('save.btn');
-  if (lastSaved) renderSaved(); if (lastOpened) renderOpened(); else if (qrHint) renderQrHint();
+  if (lastSaveError && !$('avisoGuardar').hidden) $('avisoGuardar').textContent = lastSaveError();
+  if (lastSaved) renderSaved(false);
+  if (lastOpened) renderOpened(false);
+  else if (qrHint) renderQrHint();
+  else if (lastOpenError) { const out = $('aberto'); out.hidden = false; msg(out, lastOpenError(), 'aviso-erro'); }
   renderTurnstile();
 }
 function setLang(l) {
@@ -69,12 +73,27 @@ function renderModelos() {
     box.append(b);
   }
 }
-let docs = [], img = null, busy = false, lastSaved = null, lastOpened = null, qrHint = null;
-const readFile = (f) => new Promise((ok, ko) => { if (f.size > MAX) return ko(new Error(t('err.tooBig', { name: f.name })));
+let docs = [], img = null, busy = false, lastSaved = null, lastOpened = null, qrHint = null, lastSaveError = null, lastOpenError = null;
+const fileErr = (key, params) => Object.assign(new Error(key), { zibKey: key, zibParams: params });
+const readFile = (f) => new Promise((ok, ko) => { if (f.size > MAX) return ko(fileErr('err.tooBig', { name: f.name }));
   const r = new FileReader(); r.onload = () => ok({ nome: f.name, tipo: f.type || 'application/octet-stream', dados: r.result.split(',')[1] }); r.onerror = ko; r.readAsDataURL(f); });
 function showFiles() { const n = [...docs, ...(img ? [img] : [])].map(f => f.nome); $('ficheiros').textContent = n.length ? n.join(', ') : t('save.filesHint'); }
-$('docs').onchange = async (e) => { try { for (const f of e.target.files) { if (docs.length >= 3) throw new Error(t('err.maxDocs')); docs.push(await readFile(f)); } } catch (x) { alert(x.message); } e.target.value = ''; showFiles(); };
-$('img').onchange = async (e) => { try { if (e.target.files[0]) img = await readFile(e.target.files[0]); } catch (x) { alert(x.message); } e.target.value = ''; showFiles(); };
+function showSaveError(makeText) {
+  lastSaveError = typeof makeText === 'function' ? makeText : () => makeText;
+  const el = $('avisoGuardar');
+  el.hidden = false;
+  el.textContent = lastSaveError();
+  el.focus({ preventScroll: false });
+}
+function clearSaveError() { lastSaveError = null; const el = $('avisoGuardar'); el.hidden = true; el.textContent = ''; }
+function saveErrorText(x) {
+  if (x?.zibKey === 'err.tooBig') return t('err.tooBig', x.zibParams);
+  if (x?.zibKey === 'err.maxDocs') return t('err.maxDocs');
+  return x?.message || t('err.notSaved');
+}
+function focusResult(el) { if (!el) return; el.hidden = false; el.focus({ preventScroll: true }); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+$('docs').onchange = async (e) => { try { for (const f of e.target.files) { if (docs.length >= 3) throw fileErr('err.maxDocs'); docs.push(await readFile(f)); } clearSaveError(); } catch (x) { showSaveError(() => saveErrorText(x)); } e.target.value = ''; showFiles(); };
+$('img').onchange = async (e) => { try { if (e.target.files[0]) img = await readFile(e.target.files[0]); clearSaveError(); } catch (x) { showSaveError(() => saveErrorText(x)); } e.target.value = ''; showFiles(); };
 
 // ---------- mensagens ----------
 // Erros do Worker chegam com `code`; erros de entrada da cifra com ZibInputError.code. Tudo é traduzido aqui.
@@ -122,7 +141,7 @@ function downloadCardPdf(kind, palavras, validade, partIndex = 0) {
   const name = isPart ? t('cardp.partPdfName', { n: partIndex }) : t('cardp.pdfName');
   baixar(new Blob([pdf], { type: 'application/pdf' }), name);
 }
-function renderSaved() {
+function renderSaved(focus = true) {
   const { phrase, shares, expiresAt } = lastSaved, out = $('resultado');
   out.hidden = false;
   const sharesHtml = shares ? `<p>${esc(t('res.sharesIntro'))}</p><ol class="shares">${shares.map((s, i) => `<li class="share-card" lang="${HTML_LANG[lang]}"><div class="cartao-corpo"><div class="cartao-texto"><p class="caps brass">Zib — ${esc(t('cardp.partTitle', { n: i + 1 }))}</p><p class="share-words" lang="pt-PT">${esc(s)}</p><p class="small mute">${esc(t('cardp.partFound', { host: cardHost(), date: fmt(expiresAt) }))}</p><p class="share-actions"><button class="btn ghost" type="button" data-part-pdf="${i}">${esc(t('res.partPdf', { n: i + 1 }))}</button></p></div>${qrBlock('part', s)}</div></li>`).join('')}</ol>` : '';
@@ -136,10 +155,12 @@ function renderSaved() {
   out.querySelectorAll('button[data-part-pdf]').forEach(btn => {
     btn.onclick = () => { const i = +btn.dataset.partPdf; downloadCardPdf('part', shares[i], expiresAt, i + 1); };
   });
+  if (focus) focusResult(out);
 }
 $('btnGuardar').onclick = async () => {
   const carta = $('carta').value.trim();
-  if (!carta && !docs.length && !img) { alert(t('err.empty')); return; }
+  if (!carta && !docs.length && !img) { showSaveError(() => t('err.empty')); return; }
+  clearSaveError();
   busy = true; $('btnGuardar').disabled = true; $('btnGuardar').textContent = t('save.busy');
   try {
     const phrase = await Z.newPhrase();
@@ -147,20 +168,21 @@ $('btnGuardar').onclick = async () => {
     const turnstile = window.turnstile?.getResponse?.() || '';
     let r; try { r = await (await fetch('/api/vault', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ids, record, turnstile, lang }) })).json(); }
     catch { r = { ok: false, code: 'generic' }; }
-    if (!r.ok) throw new Error(apiError(r));
+    if (!r.ok) { const fail = new Error('save'); fail.api = r; throw fail; }
     $('carta').value = ''; docs = []; img = null; showFiles();
-    lastSaved = { phrase, shares, expiresAt: record.expiresAt }; renderSaved();
-  } catch (e) { alert(e.message || t('err.notSaved')); }
+    lastSaved = { phrase, shares, expiresAt: record.expiresAt }; lastOpenError = null; renderSaved(true);
+  } catch (e) { showSaveError(() => e.api ? apiError(e.api) : (e.message || t('err.notSaved'))); }
   finally { window.turnstile?.reset?.(); busy = false; $('btnGuardar').disabled = false; $('btnGuardar').textContent = t('save.btn'); }
 };
 
 // ---------- abrir ----------
-function renderOpened() {
+function renderOpened(focus = true) {
   const { c, expiresAt, record } = lastOpened, out = $('aberto');
   out.innerHTML = `<p class="caps brass">${esc(t('open.opened', { date: fmt(expiresAt) }))}</p>
     <pre class="carta-aberta">${esc(c.carta || '')}</pre>
     <ul>${c.ficheiros.map((f, i) => `<li><a href="#" data-i="${i}">${esc(f.nome)}</a></li>`).join('')}</ul>
     <button class="btn ghost" id="copia">${esc(t('open.copy'))}</button>`;
+  out.hidden = false;
   out.querySelectorAll('a[data-i]').forEach(a => a.onclick = (e) => { e.preventDefault(); const f = c.ficheiros[+a.dataset.i]; baixar(new Blob([Z.b64.dec(f.dados)], { type: f.tipo }), f.nome); });
   // Cópia: carta em claro + registo cifrado da API (nunca a frase). Um zip, para o browser não bloquear o segundo ficheiro.
   $('copia').onclick = () => {
@@ -171,20 +193,28 @@ function renderOpened() {
       { nome: 'zib-registo.json', dados: enc.encode(JSON.stringify(record)) },
     ])], { type: 'application/zip' }), 'zib-copia.zip');
   };
+  if (focus) focusResult(out);
 }
 const msg = (out, text, cls = '') => { out.innerHTML = `<p class="${cls}">${esc(text)}</p>`; };
+function showOpenError(makeText) {
+  lastOpenError = makeText;
+  const out = $('aberto');
+  out.hidden = false;
+  msg(out, makeText(), 'aviso-erro');
+  focusResult(out);
+}
 async function abrir(getKey, which) {
-  const out = $('aberto'); out.hidden = false; lastOpened = null; qrHint = null; msg(out, t('open.checking'), 'mute');
+  const out = $('aberto'); out.hidden = false; lastOpened = null; qrHint = null; lastOpenError = null; msg(out, t('open.checking'), 'mute');
   let key;
   try { key = await getKey(); }               // valida vocabulário e verificação antes de qualquer pedido
-  catch (e) { msg(out, inputMessage(e, which), 'aviso-erro'); return; }
+  catch (e) { showOpenError(() => inputMessage(e, which)); return; }
   msg(out, t('open.opening'), 'mute');
   try {
     let r; try { r = await (await fetch('/api/vault/' + key.id + '?via=' + (which === 'partes' ? 'p' : 'f'))).json(); } catch { r = { ok: false, code: 'generic' }; }
-    if (!r.ok) { msg(out, r.code === 'not_found' ? t('open.notFound') : apiError(r)); return; }
+    if (!r.ok) { showOpenError(() => r.code === 'not_found' ? t('open.notFound') : apiError(r)); return; }
     const c = await Z.openRecord(r.record, key, which);
-    lastOpened = { c, expiresAt: r.record.expiresAt, record: r.record }; renderOpened();
-  } catch (e) { msg(out, e.name === 'OperationError' ? t('open.wrongKey') : t('open.failed')); }
+    lastOpened = { c, expiresAt: r.record.expiresAt, record: r.record }; lastOpenError = null; renderOpened();
+  } catch (e) { showOpenError(() => e.name === 'OperationError' ? t('open.wrongKey') : t('open.failed')); }
 }
 function baixar(blob, nome) { const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(u), 6e4); }
 // ZIP sem compressão (só para juntar ficheiros na cópia). CRC-32 e cabeçalhos locais.
@@ -231,7 +261,7 @@ function handleCardHash() {
   const parsed = parseCardHash(location.hash);
   if (!parsed) return;
   try { history.replaceState(null, '', location.pathname + location.search); } catch { /* sem histórico */ }
-  lastOpened = null;
+  lastOpened = null; lastOpenError = null;
   if (parsed.kind === 'phrase') {
     $('frase').value = parsed.words;
     qrHint = 'phrase';

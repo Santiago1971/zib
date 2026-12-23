@@ -155,7 +155,7 @@ test('PDF 1.4 vetorial: cabeçalho, xref exata, acentos PT/EN/FR sem corrupção
           host,
         ];
         for (const blob of drawn) {
-          for (const tok of String(blob).split(' ')) {
+          for (const tok of String(blob).split(/\s+/)) {
             if (!tok) continue;
             for (const ch of tok) {
               if (ch !== '?') assert.ok(encodeWinAnsi(ch) !== '?', `acento substituído (${l}/${kind}): ${ch}`);

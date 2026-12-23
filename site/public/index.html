@@ -31,13 +31,14 @@
 <meta name="twitter:title" content="Zib — Leave your family what they need to know">
 <meta name="twitter:description" content="Free vault, encrypted in your browser. Opens with a phrase you keep on a card. No account.">
 <meta name="twitter:image" content="https://zib.botvow.org/og-en-v2.png">
+<script type="application/ld+json" src="/zib-ld.json"></script>
 <link rel="stylesheet" href="/css/base.css" integrity="sha384-2+2MqO0rDEi60/EdtWR3QWsyh0k0DWEpF7ZTuGygyruywmXIN45e+ftCbKZjghnD">
 <link rel="stylesheet" href="/css/tema-zib.css" integrity="sha384-7sgQw2aYF/03JdQI48ITaGj8Z04wWgBHjo6IQ5u2QvfjVpNG7E4VuzltCXjN2dXz">
-<link rel="stylesheet" href="/style.css" integrity="sha384-+OMycPXiYecHNjWpb03NeKD+9CxIm2ApF7LpQE5yM2OPUkVcaVaqchRqCp0uzi0E">
+<link rel="stylesheet" href="/style.css" integrity="sha384-LD2P//uIR7yT32BsHVJ5d5vZpdv2XM4XoWlNiImII96lbV0WIunuZiOwQ/8czyzn">
 <link rel="modulepreload" href="/zib-crypto.js" integrity="sha384-gy1eAtEKQokaup2jGYqMNCSgxqx14F83O9QGSYyN5vX3X9lMtQqUlSm/ADIIR9sS">
-<link rel="modulepreload" href="/i18n.js" integrity="sha384-3kTdDeLvewhpHmPq9gQ9HarG5Wc8TuvFUMa8ikiriErUzz4/cd9SwOVmO9nQAV0h">
+<link rel="modulepreload" href="/i18n.js" integrity="sha384-EJ9F5D+vPwEloMeTWCa9GuypoHTikFICaADdYtfuTsWPxdd0mYF5wz67wmaX6QvC">
 <link rel="modulepreload" href="/wordlist.js" integrity="sha384-dodTQI5ywpm6wCoPqkZicNpbWZSwhVNH1db0xHGct4nKzGqRhqXYeiWNzHzkIavn">
-<link rel="modulepreload" href="/zib-card.js" integrity="sha384-umf6JNLkH8/2GN+Za6WrypYxkasKDXCsH1tO9T5fJlSTZ9i8aTZStv/9FCjqVc2P">
+<link rel="modulepreload" href="/zib-card.js" integrity="sha384-6q3a6Mp2OFmVUR1QOuzSfLREMmy6hTJAOmczWycIh55D6TZvfRiJ8kddiNNopNGv">
 </head>
 <body>
 <header class="bar" data-i18n="banner">Versão 1.0. Guarda sempre outra cópia do que for importante.</header>
@@ -107,21 +108,23 @@
   <label class="check"><input type="checkbox" id="split"> <span data-i18n="save.split">Repartir também por 4 pessoas (precisam de estar 2 para abrir)</span></label>
   <div id="turnstile" class="cf-turnstile" data-sitekey="0x4AAAAAAGYXdrbf2pxaoK5v" data-language="pt-PT"></div>
   <button class="btn" id="btnGuardar" data-i18n="save.btn">Guardar</button>
-  <div id="resultado" class="result" hidden aria-live="polite"></div>
+  <div id="avisoGuardar" class="aviso-erro" role="alert" hidden tabindex="-1"></div>
+  <div id="resultado" class="result" hidden aria-live="polite" tabindex="-1"></div>
 </section>
 
 <section id="abrir">
   <h2 data-i18n="open.h2">Abrir um cofre</h2>
+  <p class="lead open-hint" data-i18n="open.hint">Tens o cartão impresso? Escreve as 9 palavras pela ordem, ou lê o código QR com o telemóvel.</p>
   <div class="grid2">
     <div class="box"><label class="caps brass" for="frase" data-i18n="open.havePhrase">Tenho a frase</label>
-      <textarea id="frase" data-i18n-attr="placeholder:open.phrasePh" placeholder="As 9 palavras do cartão (os cartões mais antigos têm 8)."></textarea>
+      <textarea id="frase" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" data-i18n-attr="placeholder:open.phrasePh" placeholder="As 9 palavras do cartão (os cartões mais antigos têm 8)."></textarea>
       <button class="btn ghost" id="btnFrase" data-i18n="open.btn">Abrir</button></div>
     <div class="box"><label class="caps brass" for="parte1" data-i18n="open.haveParts">Temos duas partes</label>
-      <textarea id="parte1" data-i18n-attr="placeholder:open.part1Ph;aria-label:open.part1Ph" placeholder="Parte de uma pessoa (13 palavras)."></textarea>
-      <textarea id="parte2" data-i18n-attr="placeholder:open.part2Ph;aria-label:open.part2Ph" placeholder="Parte de outra pessoa (13 palavras)."></textarea>
+      <textarea id="parte1" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" data-i18n-attr="placeholder:open.part1Ph;aria-label:open.part1Ph" placeholder="Parte de uma pessoa (13 palavras)."></textarea>
+      <textarea id="parte2" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" data-i18n-attr="placeholder:open.part2Ph;aria-label:open.part2Ph" placeholder="Parte de outra pessoa (13 palavras)."></textarea>
       <button class="btn ghost" id="btnPartes" data-i18n="open.partsBtn">Abrir com duas partes</button></div>
   </div>
-  <div id="aberto" class="result" hidden aria-live="polite"></div>
+  <div id="aberto" class="result" hidden aria-live="polite" tabindex="-1"></div>
 </section>
 
 <section class="grid2">
@@ -164,5 +167,5 @@
 </footer>
 </div>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-<script type="module" src="/app.js" integrity="sha384-EwQr33e8mOk62nHmsdvManG5nzi7KZ0YIPxSZ5KC5b2tWcbYh81rVjm+XItMoN37"></script>
+<script type="module" src="/app.js" integrity="sha384-WUTuvC2hiDjdj2XmMgoxkPHrNWzYGg35aflUaQYP6Pv8ZshZm2VHqJQEQaBnLPs8"></script>
 </body></html>
