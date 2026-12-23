@@ -27,6 +27,16 @@ textarea,input[type=email]{width:100%;background:var(--sheet);border:1px solid v
 .open-hint{margin:.2rem 0 1.1rem;max-width:40rem}
 #avisoGuardar{margin:.8rem 0 0}
 .share-actions{margin:.55rem 0 0}.share-actions .btn{margin-top:0}
+.dist-folhas{border:1px solid var(--line);background:var(--sheet);padding:.9rem 1rem;margin:0 0 1rem;max-width:40rem}
+.dist-folhas ol{margin:.4rem 0 .6rem;padding-left:1.3rem}
+.dist-folhas li{margin:.25rem 0}
+.teste-guardar{border:1px solid var(--line);background:#fff;padding:1rem;margin:1rem 0;max-width:40rem}
+.teste-guardar h3{margin:.1rem 0 .5rem;font-size:1.15rem}
+.teste-folhas{display:flex;flex-wrap:wrap;gap:.55rem 1rem;margin:.4rem 0 .8rem}
+.teste-folhas label{display:flex;gap:.35rem;align-items:center}
+.teste-guardar textarea{min-height:5.2rem}
+.teste-ok{color:#1d5a32}
+#testeEstado{margin:.8rem 0 0}
 @media (max-width:560px){.cartao-corpo{flex-direction:column}.cartao-qr{width:9.5rem;align-self:center}}
 .carta-aberta{white-space:pre-wrap;font:inherit}
 .aviso-erro{color:#8a1c1c}

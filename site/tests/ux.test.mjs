@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process';
 import * as Z from '../public/zib-crypto.js';
 import { LANGS, STRINGS, t } from '../public/i18n.js';
 import { makeCardUrl, buildCardPdf } from '../public/zib-card.js';
+import { openSavedPhrase, openSavedShares } from '../public/zib-verify.js';
 
 const html = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
 const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
@@ -118,4 +119,94 @@ test('SEO: JSON-LD gratuito e open-source, robots.txt com Sitemap, sem termos pr
       assert.ok(!NEW_COPY_FORBIDDEN.test(STRINGS[l][k]), `${l}.${k}`);
     }
   }
+});
+
+const IT = 1000;
+const letter = 'A chave da casa da avó está no vaso do patamar.';
+const NEW_KEYS = [
+  'card.p3', 'dist.h', 'dist.1', 'dist.2', 'dist.3', 'dist.4', 'dist.note',
+  'test.h', 'test.lead', 'test.partsFirst', 'test.partsLead', 'test.pick', 'test.sheet',
+  'test.partsBtn', 'test.pasteSummary', 'test.part1Ph', 'test.part2Ph', 'test.pasteBtn',
+  'test.phraseLead', 'test.phrasePh', 'test.phraseBtn', 'test.checking',
+  'test.okPhrase', 'test.okParts', 'test.needTwo',
+];
+const sealFast = async (split) => {
+  const phrase = await Z.newPhrase();
+  return { phrase, ...(await Z.sealVault(phrase, { carta: letter, ficheiros: [] }, { split, iterations: IT, idIterations: IT })) };
+};
+
+test('Testar antes de guardar: 2 partes válidas abrem; partes iguais ou inválidas falham; a frase simples também se valida', async () => {
+  const split = await sealFast(true);
+  for (const [i, j] of [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]]) {
+    const opened = await openSavedShares(split.record, split.shares[i], split.shares[j], IT);
+    assert.equal(opened.carta, letter, `par ${i + 1}+${j + 1}`);
+  }
+  await assert.rejects(() => openSavedShares(split.record, split.shares[0], split.shares[0], IT), /pessoas diferentes/);
+  await assert.rejects(() => openSavedShares(split.record, split.shares[1], 'abacate '.repeat(13).trim(), IT));
+  const broken = split.shares[2].split(' '); broken[4] = broken[4] === 'mestre' ? 'abelha' : 'mestre';
+  await assert.rejects(() => openSavedShares(split.record, split.shares[0], broken.join(' '), IT));
+
+  const plain = await sealFast(false);
+  const openedPhrase = await openSavedPhrase(plain.record, plain.phrase, IT);
+  assert.equal(openedPhrase.carta, letter);
+  await assert.rejects(() => openSavedPhrase(plain.record, plain.phrase.split(' ').slice(0, 8).join(' '), IT), (e) => e?.name === 'ZibInputError' && e.code === 'contagem' && e.n === 8);
+  const badPhrase = plain.phrase.split(' '); badPhrase[0] = badPhrase[0] === 'abacate' ? 'abelha' : 'abacate';
+  await assert.rejects(() => openSavedPhrase(plain.record, badPhrase.join(' '), IT));
+  const other = await Z.newPhrase();
+  await assert.rejects(() => openSavedPhrase(plain.record, other, IT));
+});
+
+test('Testar antes de guardar: a página confirma no browser, sem novo pedido, e limpa os campos depois do sucesso', () => {
+  assert.match(app, /from '\.\/zib-verify\.js'/);
+  assert.match(app, /openSavedPhrase\(lastSaved\.record/);
+  assert.match(app, /openSavedShares\(lastSaved\.record/);
+  assert.match(app, /id="testeEstado" role="alert" aria-live="polite"/);
+  assert.match(app, /\$\('testeFrase'\)\.value = ''/);
+  assert.match(app, /\$\('testeParte1'\)\.value = ''/);
+  assert.match(app, /\$\('testeParte2'\)\.value = ''/);
+  assert.match(app, /lastSaved = \{ phrase, shares, expiresAt: record\.expiresAt, record/);
+  const verify = fs.readFileSync(new URL('../public/zib-verify.js', import.meta.url), 'utf8');
+  assert.match(verify, /lookupFromPhrase/);
+  assert.match(verify, /lookupFromShares/);
+  assert.match(verify, /openRecord/);
+  assert.ok(!/fetch\s*\(/.test(verify), 'a verificação local não pode ir ao servidor');
+  assert.ok(!/fetch\s*\(/.test(app.slice(app.indexOf('async function runSaveTest'), app.indexOf('function bindSaveTest'))), 'o teste no ecrã de confirmação não pode ir ao servidor');
+});
+
+test('Como distribuir as 4 folhas: bloco presente e com paridade PT-PT / EN / FR', () => {
+  assert.match(html, /id="distFolhas"/);
+  assert.match(html, /data-i18n="dist.h"/);
+  assert.match(html, /data-i18n="card.p3"/);
+  assert.match(app, /distHtml\(\)/);
+  assert.match(app, /t\('test\.h'\)/);
+  const titles = {
+    pt: 'Como distribuir as 4 folhas pela família',
+    en: 'How to share the 4 sheets with the family',
+    fr: 'Comment répartir les 4 feuilles dans la famille',
+  };
+  for (const l of LANGS) {
+    assert.equal(STRINGS[l]['dist.h'], titles[l], l);
+    for (const k of ['dist.1', 'dist.2', 'dist.3', 'dist.4', 'dist.note', 'card.p3']) {
+      assert.ok(STRINGS[l][k].trim().length > 20, `${l}.${k}`);
+    }
+    assert.match(STRINGS[l]['dist.note'], /2/);
+    assert.match(STRINGS[l]['dist.note'], /1/);
+    assert.notEqual(STRINGS.en['dist.h'], STRINGS.pt['dist.h']);
+    assert.notEqual(STRINGS.fr['dist.h'], STRINGS.en['dist.h']);
+  }
+  assert.match(STRINGS.pt['dist.h'], /tu|família|folhas/);
+  assert.match(STRINGS.pt['test.lead'], /imprimires|arquivares/);
+  assert.match(STRINGS.pt['dist.1'], /envelope|pasta/);
+});
+
+test('textos novos: sem termos proibidos em PT-PT, EN e FR', () => {
+  const extra = /\bcripto\b|\bIA\b|\bbots?\b/i;
+  for (const l of LANGS) {
+    for (const k of NEW_KEYS) {
+      const s = STRINGS[l][k];
+      assert.ok(!FORBIDDEN.test(s) && !NEW_COPY_FORBIDDEN.test(s) && !extra.test(s), `${l}.${k}: ${s}`);
+    }
+  }
+  const verify = fs.readFileSync(new URL('../public/zib-verify.js', import.meta.url), 'utf8');
+  for (const blob of [html, app, verify, css]) assert.ok(!FORBIDDEN.test(blob), 'termo proibido no sítio');
 });
