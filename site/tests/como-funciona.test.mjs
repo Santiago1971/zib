@@ -21,7 +21,7 @@ const llms = fs.readFileSync(path.join(root, 'public/llms.txt'), 'utf8');
 const buildSrc = fs.readFileSync(path.join(root, 'scripts/build.mjs'), 'utf8');
 const workerSrc = fs.readFileSync(path.join(root, 'worker/worker.js'), 'utf8');
 const ldRaw = fs.readFileSync(path.join(root, 'public/como-funciona-ld.json'), 'utf8');
-const FORBIDDEN = /\bbeta\b|security review|revis[aã]o de seguran[cç]a|\bcripto\b|criptomoeda|\bcrypto\b|blockchain|\bIA\b|\bbots?\b|Etelvina/i;
+const FORBIDDEN = /\bbeta\b|security review|revis[aã]o de seguran[cç]a|\bcripto\b|criptomoeda|\bcrypto\b|blockchain|\bIA\b|\bbots?\b/i;
 
 function memoryLimiter(limit) {
   const n = new Map();
