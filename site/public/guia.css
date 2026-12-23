@@ -1,0 +1,33 @@
+/* Guia imprimível Zib — ecrã e impressão. Sem estilos inline (CSP). */
+.guia-hero{padding:2.4rem 0 1.4rem}
+.guia-hero h1{max-width:22em}
+.print-actions{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;margin:1.2rem 0 0}
+.print-hint{margin:.55rem 0 0}
+.guia-check{list-style:none;padding:0;margin:.8rem 0 0}
+.guia-check li{border:1px solid var(--line);background:var(--sheet);padding:.85rem 1rem;margin:0 0 .65rem}
+.guia-check label{display:flex;gap:.65rem;align-items:flex-start;cursor:pointer}
+.guia-check input{margin:.3rem 0 0;width:1.1rem;height:1.1rem;flex:none;accent-color:var(--ink)}
+.fill{margin:.45rem 0 0 1.75rem;font-family:var(--font-ui);font-size:.92rem;color:var(--mute)}
+.line{display:inline-block;min-width:12rem;width:min(28rem,70%);border-bottom:1px solid var(--ink);height:1.1rem;vertical-align:baseline}
+.never-list,.share-list{margin:.6rem 0 0;padding-left:1.3rem}
+.never-list li,.share-list li{margin:.35rem 0}
+.next-links{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1rem}
+.guia-nav{display:flex;gap:1rem;align-items:center}
+.guia-nav a{color:var(--ink);text-decoration:none;border-bottom:2px solid transparent;font:500 .82rem var(--font-ui);letter-spacing:.08em;text-transform:uppercase;padding:.2rem 0}
+.guia-nav a[aria-current="page"]{border-bottom-color:var(--accent);color:var(--accent-deep)}
+.guia-nav a:hover{border-bottom-color:var(--line)}
+.faq h3{margin-top:1.2rem}
+
+@media print{
+  html,body{background:#fff !important;color:#000 !important}
+  .bar,.skip,nav.site,footer.site,.print-actions,.print-hint,.langs,.guia-nav,.no-print{display:none !important}
+  .wrap{width:100%;margin:0}
+  a{color:#000 !important;text-decoration:none}
+  .notice,.guia-check li,.card,.box{background:#fff !important;border-color:#000 !important;color:#000 !important}
+  .mute,.fill,.eyebrow,.brass,.caps{color:#000 !important}
+  .line{border-bottom-color:#000}
+  h1,h2,h3,p,li,label{color:#000 !important}
+  section{border-top-color:#000;padding:1.1rem 0;break-inside:avoid}
+  .guia-check li{break-inside:avoid}
+  input[type=checkbox]{accent-color:#000}
+}

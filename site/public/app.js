@@ -36,6 +36,12 @@ function applyLang() {
   document.querySelectorAll('meta[property="og:locale:alternate"]').forEach((m, i) => m.setAttribute('content', LANGS.filter(l => l !== lang).map(l => OG_LOCALE[l])[i]));
   document.querySelector('link[rel="canonical"]')?.setAttribute('href', `${ORIGIN}/?lang=${lang}`);
   document.querySelectorAll('.langs a[data-lang]').forEach(a => { if (a.dataset.lang === lang) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+  document.querySelectorAll('a[data-keep-lang]').forEach(a => {
+    const href = a.getAttribute('href') || '/';
+    const hash = href.includes('#') ? href.slice(href.indexOf('#')) : '';
+    const path = href.split('#')[0].split('?')[0] || '/';
+    a.setAttribute('href', path + '?lang=' + lang + hash);
+  });
   renderModelos(); showFiles(); syncSplitHelp();
   if (!busy) $('btnGuardar').textContent = t('save.btn');
   if (lastSaveError && !$('avisoGuardar').hidden) $('avisoGuardar').textContent = lastSaveError();
@@ -387,7 +393,11 @@ function handleCardHash() {
     $('parte2')?.focus({ preventScroll: true });
   }
 }
+function handleDemoHash() {
+  if (location.hash === '#demo') startDemo();
+}
 window.addEventListener('hashchange', handleCardHash);
+window.addEventListener('hashchange', handleDemoHash);
 
 // ---------- demonstração local (cofre fictício 2-de-4; zero pedidos à API) ----------
 function renderDemo(focus = true) {
@@ -471,8 +481,9 @@ function exitDemo() {
   $('guardar')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   $('carta')?.focus({ preventScroll: true });
 }
-$('btnDemo').onclick = () => startDemo();
+$('btnDemo').onclick = () => { if (location.hash !== '#demo') location.hash = 'demo'; else startDemo(); };
 $('btnDemoSair').onclick = () => exitDemo();
 
 applyLang();
 handleCardHash();
+handleDemoHash();

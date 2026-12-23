@@ -261,7 +261,7 @@ test('cabeçalhos: o pacote de deploy (ASSETS_MAP) também leva os cabeçalhos',
   execSync('node scripts/build.mjs', { cwd: new URL('..', import.meta.url).pathname, stdio: 'ignore' });
   const mod = await import(new URL('../deploy/worker.js?t=' + Date.now(), import.meta.url).href);
   const env = testEnv().env;
-  for (const p of ['/', '/style.css', '/app.js', '/og-image.png', '/fonts/outfit-latin.woff2', '/llms.txt', '/sitemap.xml', '/robots.txt', '/zib-ld.json', '/.well-known/mcp.json', '/zib-abrir-offline.html', '/zib-demo.js']) {
+  for (const p of ['/', '/guia', '/guia.html', '/guia.css', '/guia.js', '/style.css', '/app.js', '/og-image.png', '/fonts/outfit-latin.woff2', '/llms.txt', '/sitemap.xml', '/robots.txt', '/zib-ld.json', '/guia-ld.json', '/.well-known/mcp.json', '/zib-abrir-offline.html', '/zib-demo.js']) {
     const r = await mod.default.fetch(new Request('http://x' + p), env);
     assert.equal(r.status, 200, p); assertSecurityHeaders(r, 'bundle ' + p);
   }
@@ -276,7 +276,9 @@ test('cabeçalhos: o pacote de deploy (ASSETS_MAP) também leva os cabeçalhos',
   assert.match(offline.headers.get('content-disposition') || '', /zib-abrir-offline\.html/);
   const sm = await mod.default.fetch(new Request('http://x/sitemap.xml'), env);
   assert.equal(sm.headers.get('content-type'), 'application/xml; charset=utf-8');
-  assert.match(await sm.text(), /https:\/\/zib\.botvow\.org\/llms\.txt/);
+  const smText = await sm.text();
+  assert.match(smText, /https:\/\/zib\.botvow\.org\/llms\.txt/);
+  assert.match(smText, /https:\/\/zib\.botvow\.org\/guia/);
   const robots = await mod.default.fetch(new Request('http://x/robots.txt'), env);
   assert.equal(robots.headers.get('content-type'), 'text/plain; charset=utf-8');
   assert.match(await robots.text(), /Sitemap: https:\/\/zib\.botvow\.org\/sitemap\.xml/);
