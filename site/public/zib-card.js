@@ -416,12 +416,12 @@ export function buildCardPdf({
   const isPart = kind === 'part';
   const wordsSize = isPart ? 14 : 16;
   const wordsLead = isPart ? 20 : 23;
-  const instrSize = 10;
-  const instrLead = 14.5;
-  const noteSize = 8.8;
-  const noteLead = 12.5;
-  const capSize = 8;
-  const capLead = 10.5;
+  const instrSize = 11;
+  const instrLead = 15.5;
+  const noteSize = 9.2;
+  const noteLead = 13;
+  const capSize = 8.5;
+  const capLead = 11;
 
   const wordsLines = wrapText(words, leftW, wordsSize, true);
   const instrLines = wrapText(instructions, leftW, instrSize, false);
@@ -443,12 +443,22 @@ export function buildCardPdf({
   const cardY = cardTop - cardH;
 
   const ops = [];
-  // Fundo quente do cartão (#FBF7F0) + moldura dupla (azul-noite #0F2A44 e dourado #8D6510)
-  ops.push('0.984 0.969 0.941 rg');
+  // Marcas de corte pretas, fora do cartão, para impressão a preto e branco e recorte seguro.
+  const crop = 10, gapCrop = 4;
+  ops.push('0 0 0 RG 0.6 w');
+  for (const [x, y, dx, dy] of [
+    [cardX, cardY + cardH, -1, 1], [cardX + cardW, cardY + cardH, 1, 1],
+    [cardX, cardY, -1, -1], [cardX + cardW, cardY, 1, -1],
+  ]) {
+    ops.push(`${f2(x + dx * gapCrop)} ${f2(y)} m ${f2(x + dx * (gapCrop + crop))} ${f2(y)} l S`);
+    ops.push(`${f2(x)} ${f2(y + dy * gapCrop)} m ${f2(x)} ${f2(y + dy * (gapCrop + crop))} l S`);
+  }
+  // Fundo branco + moldura preta: lê-se bem em impressão a preto e branco.
+  ops.push('1 1 1 rg');
   ops.push(`${f2(cardX)} ${f2(cardY)} ${f2(cardW)} ${f2(cardH)} re f`);
-  ops.push('0.059 0.165 0.267 RG 2 w');
+  ops.push('0 0 0 RG 2 w');
   ops.push(`${f2(cardX)} ${f2(cardY)} ${f2(cardW)} ${f2(cardH)} re S`);
-  ops.push('0.553 0.396 0.063 RG 0.8 w');
+  ops.push('0 0 0 RG 0.8 w');
   ops.push(`${f2(cardX + 6)} ${f2(cardY + 6)} ${f2(cardW - 12)} ${f2(cardH - 12)} re S`);
 
   const drawText = (font, size, x, y, str, rgb) => {
@@ -457,23 +467,23 @@ export function buildCardPdf({
 
   // Coluna esquerda: cabeçalho, palavras, separador, instruções
   let cy = cardTop - padTop - 9;
-  drawText('F2', 9.5, leftX, cy, `ZIB — ${String(title || '').toUpperCase()}`, '0.553 0.396 0.063');
+  drawText('F2', 9.5, leftX, cy, `ZIB — ${String(title || '').toUpperCase()}`, '0 0 0');
   cy -= 24;
   for (const line of wordsLines) {
-    drawText('F2', wordsSize, leftX, cy, line, '0.059 0.165 0.267');
+    drawText('F2', wordsSize, leftX, cy, line, '0 0 0');
     cy -= wordsLead;
   }
   cy += 6;
-  ops.push(`0.553 0.396 0.063 RG 0.6 w ${f2(leftX)} ${f2(cy)} m ${f2(leftX + leftW)} ${f2(cy)} l S`);
+  ops.push(`0 0 0 RG 0.6 w ${f2(leftX)} ${f2(cy)} m ${f2(leftX + leftW)} ${f2(cy)} l S`);
   cy -= 15;
   for (const line of instrLines) {
-    drawText('F1', instrSize, leftX, cy, line, '0.059 0.165 0.267');
+    drawText('F1', instrSize, leftX, cy, line, '0 0 0');
     cy -= instrLead;
   }
   if (wordsNoteLines.length) {
     cy -= 5;
     for (const line of wordsNoteLines) {
-      drawText('F1', noteSize, leftX, cy, line, '0.333 0.376 0.439');
+      drawText('F1', noteSize, leftX, cy, line, '0 0 0');
       cy -= noteLead;
     }
   }
@@ -507,7 +517,7 @@ export function buildCardPdf({
   for (const line of capLines) {
     const lw = measureText(line, capSize, false);
     const lx = qrBoxX + Math.max(0, (qrBoxSize - lw) / 2);
-    drawText('F1', capSize, lx, capY, line, '0.333 0.376 0.439');
+    drawText('F1', capSize, lx, capY, line, '0 0 0');
     capY -= capLead;
   }
 
@@ -516,11 +526,11 @@ export function buildCardPdf({
     const noteLines = wrapText(pdfNote, cardW, 9.5, false);
     let ny = cardY - 26;
     for (const line of noteLines) {
-      drawText('F1', 9.5, cardX, ny, line, '0.333 0.376 0.439');
+      drawText('F1', 9.5, cardX, ny, line, '0 0 0');
       ny -= 14;
     }
     ny -= 6;
-    drawText('F1', 8.5, cardX, ny, footerHost, '0.553 0.396 0.063');
+    drawText('F1', 8.5, cardX, ny, footerHost, '0 0 0');
   }
 
   const stream = ops.join('\n') + '\n';

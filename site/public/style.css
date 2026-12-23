@@ -11,7 +11,7 @@ textarea,input[type=email]{width:100%;background:var(--sheet);border:1px solid v
 #btnGuardar,.box .btn,.result .btn{margin-top:.8rem}
 .phrase{font-size:1.35rem;margin:.5rem 0}.shares{list-style:none;padding:0;margin:.8rem 0 0;display:grid;gap:.9rem}.close{text-align:center}
 .projects{flex-direction:column;align-items:flex-start;gap:.35rem}.projects .proj-desc{font:400 .82rem/1.45 var(--font-ui);letter-spacing:0;color:var(--mute)}
-@media print{body *{visibility:hidden}#cartao,#cartao *{visibility:visible}#cartao{position:absolute;left:0;top:0}}
+@media print{body *{visibility:hidden}#cartao,#cartao *{visibility:visible}#cartao{position:absolute;left:0;top:0;background:#fff;color:#000;border-color:#000;outline-color:#000}#cartao .brass,#cartao .caps,#cartao .qr-cap{color:#000}}
 .cartao{border:2px solid var(--ink);outline:1px solid var(--brass);outline-offset:-6px;padding:1.25rem;max-width:36rem;background:#fff;margin-top:1rem}
 .cartao-corpo{display:flex;gap:1.1rem;align-items:flex-start;justify-content:space-between}
 .cartao-texto{flex:1 1 auto;min-width:0}
@@ -23,6 +23,9 @@ textarea,input[type=email]{width:100%;background:var(--sheet);border:1px solid v
 .pdf-note{margin:.65rem 0 0;max-width:36rem}
 .share-card{border:1px solid var(--line);background:#fff;padding:1rem;max-width:36rem}
 .share-words{font-size:1.05rem;line-height:1.45;font-weight:600;margin:.35rem 0 .5rem;color:var(--ink)}
+.share-card .small,.cartao .small{white-space:pre-line}
+.open-hint{margin:.2rem 0 1.1rem;max-width:40rem}
+#avisoGuardar{margin:.8rem 0 0}
 .share-actions{margin:.55rem 0 0}.share-actions .btn{margin-top:0}
 @media (max-width:560px){.cartao-corpo{flex-direction:column}.cartao-qr{width:9.5rem;align-self:center}}
 .carta-aberta{white-space:pre-wrap;font:inherit}

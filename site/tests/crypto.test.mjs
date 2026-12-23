@@ -261,7 +261,7 @@ test('cabeçalhos: o pacote de deploy (ASSETS_MAP) também leva os cabeçalhos',
   execSync('node scripts/build.mjs', { cwd: new URL('..', import.meta.url).pathname, stdio: 'ignore' });
   const mod = await import(new URL('../deploy/worker.js?t=' + Date.now(), import.meta.url).href);
   const env = testEnv().env;
-  for (const p of ['/', '/style.css', '/app.js', '/og-image.png', '/fonts/outfit-latin.woff2', '/llms.txt', '/sitemap.xml']) {
+  for (const p of ['/', '/style.css', '/app.js', '/og-image.png', '/fonts/outfit-latin.woff2', '/llms.txt', '/sitemap.xml', '/robots.txt', '/zib-ld.json']) {
     const r = await mod.default.fetch(new Request('http://x' + p), env);
     assert.equal(r.status, 200, p); assertSecurityHeaders(r, 'bundle ' + p);
   }
@@ -271,6 +271,14 @@ test('cabeçalhos: o pacote de deploy (ASSETS_MAP) também leva os cabeçalhos',
   const sm = await mod.default.fetch(new Request('http://x/sitemap.xml'), env);
   assert.equal(sm.headers.get('content-type'), 'application/xml; charset=utf-8');
   assert.match(await sm.text(), /https:\/\/zib\.botvow\.org\/llms\.txt/);
+  const robots = await mod.default.fetch(new Request('http://x/robots.txt'), env);
+  assert.equal(robots.headers.get('content-type'), 'text/plain; charset=utf-8');
+  assert.match(await robots.text(), /Sitemap: https:\/\/zib\.botvow\.org\/sitemap\.xml/);
+  const ld = await mod.default.fetch(new Request('http://x/zib-ld.json'), env);
+  assert.equal(ld.headers.get('content-type'), 'application/ld+json; charset=utf-8');
+  const ldj = JSON.parse(await ld.text());
+  assert.equal(ldj.offers.price, '0');
+  assert.equal(ldj.isAccessibleForFree, true);
   const html = await (await mod.default.fetch(new Request('http://x/'), env)).text();
   assert.ok(html.includes('Versão 1.0.'));
   assert.ok(html.includes('<meta property="og:title" content="Zib — Leave your family what they need to know">'));

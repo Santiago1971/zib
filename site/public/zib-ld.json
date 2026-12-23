@@ -1,0 +1,20 @@
+{
+  "@context": "https://schema.org",
+  "@type": ["WebApplication", "SoftwareApplication"],
+  "name": "Zib",
+  "url": "https://zib.botvow.org/",
+  "image": "https://zib.botvow.org/og-en-v2.png",
+  "description": "Free vault for a letter and small files, for the people you trust. Encrypted in your browser. Opened with a card. No account.",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript. Requires HTML5.",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "EUR",
+    "availability": "https://schema.org/InStock"
+  },
+  "license": "https://opensource.org/licenses/MIT",
+  "inLanguage": ["pt-PT", "en-GB", "fr-FR"]
+}
