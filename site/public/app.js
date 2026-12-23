@@ -1,5 +1,5 @@
 import * as Z from './zib-crypto.js';
-import { openSavedPhrase, openSavedShares } from './zib-verify.js';
+import { openSavedPhrase, openSavedShares, verifyOneShare } from './zib-verify.js';
 import { createDemoVault, openDemoWithShares, demoLetter } from './zib-demo.js';
 import { makeCardUrl, parseCardHash, generateQr, qrToSvg, buildCardPdf } from './zib-card.js';
 import { LANGS, HTML_LANG, OG_LOCALE, DATE_LOCALE, TURNSTILE_LANG, STORAGE_KEY, MODELOS, detectLang, normLang, t as tr } from './i18n.js';
@@ -51,6 +51,7 @@ function applyLang() {
   if (lastOpened) renderOpened(false);
   else if (qrHint) renderQrHint();
   else if (lastOpenError) { const out = $('aberto'); out.hidden = false; msg(out, lastOpenError(), 'aviso-erro'); }
+  if (lastShareCheck) renderShareCheck(false);
   renderTurnstile();
 }
 function setLang(l) {
@@ -84,7 +85,7 @@ function renderModelos() {
   }
 }
 let docs = [], img = null, busy = false, lastSaved = null, lastOpened = null, qrHint = null, lastSaveError = null, lastOpenError = null;
-let lastDemo = null, demoBusy = false;
+let lastDemo = null, demoBusy = false, lastShareCheck = null;
 const fileErr = (key, params) => Object.assign(new Error(key), { zibKey: key, zibParams: params });
 const readFile = (f) => new Promise((ok, ko) => { if (f.size > MAX) return ko(fileErr('err.tooBig', { name: f.name }));
   const r = new FileReader(); r.onload = () => ok({ nome: f.name, tipo: f.type || 'application/octet-stream', dados: r.result.split(',')[1] }); r.onerror = ko; r.readAsDataURL(f); });
@@ -483,6 +484,43 @@ function exitDemo() {
 }
 $('btnDemo').onclick = () => { if (location.hash !== '#demo') location.hash = 'demo'; else startDemo(); };
 $('btnDemoSair').onclick = () => exitDemo();
+
+// ---------- verificar 1 parte sozinha (local, sem abrir o cofre, sem rede) ----------
+function shareCheckMessage(result) {
+  if (result?.ok) return t('shareCheck.ok', { n: result.index });
+  if (result?.code === 'checking') return t('shareCheck.checking');
+  if (result?.code === 'empty') return t('shareCheck.empty');
+  if (result?.code === 'phrase') return t('shareCheck.phrase');
+  if (result?.code === 'palavra') return t('shareCheck.badWord', { word: result.word || '' });
+  return t('shareCheck.incomplete');
+}
+function renderShareCheck(focus = true) {
+  const out = $('parteSozinhaResultado');
+  if (!out || !lastShareCheck) return;
+  out.hidden = false;
+  out.innerHTML = `<p class="${lastShareCheck.ok ? 'share-check-ok' : 'aviso-erro'}">${esc(shareCheckMessage(lastShareCheck))}</p>`;
+  if (focus) { out.focus({ preventScroll: true }); out.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+}
+async function runShareCheck() {
+  const details = $('verificarParte');
+  if (details) details.open = true;
+  lastShareCheck = { ok: false, code: 'checking' };
+  const out = $('parteSozinhaResultado');
+  if (out) { out.hidden = false; out.innerHTML = `<p class="mute">${esc(t('shareCheck.checking'))}</p>`; }
+  const result = await verifyOneShare($('parteSozinha')?.value || '');
+  lastShareCheck = result;
+  if (result.ok && $('limparAposOk')?.checked && $('parteSozinha')) $('parteSozinha').value = '';
+  renderShareCheck(true);
+}
+function clearShareCheck() {
+  lastShareCheck = null;
+  if ($('parteSozinha')) $('parteSozinha').value = '';
+  const out = $('parteSozinhaResultado');
+  if (out) { out.hidden = true; out.replaceChildren(); }
+  $('parteSozinha')?.focus({ preventScroll: true });
+}
+$('btnVerificarParte') && ($('btnVerificarParte').onclick = () => runShareCheck());
+$('btnLimparParte') && ($('btnLimparParte').onclick = () => clearShareCheck());
 
 applyLang();
 handleCardHash();

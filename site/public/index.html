@@ -34,12 +34,12 @@
 <script type="application/ld+json" src="/zib-ld.json"></script>
 <link rel="stylesheet" href="/css/base.css" integrity="sha384-2+2MqO0rDEi60/EdtWR3QWsyh0k0DWEpF7ZTuGygyruywmXIN45e+ftCbKZjghnD">
 <link rel="stylesheet" href="/css/tema-zib.css" integrity="sha384-7sgQw2aYF/03JdQI48ITaGj8Z04wWgBHjo6IQ5u2QvfjVpNG7E4VuzltCXjN2dXz">
-<link rel="stylesheet" href="/style.css" integrity="sha384-Nwh8F+MRM/gYQOKHYzQtedubqH+hEy1QhgFlxkzOFjfMnkW1E1rKMHKBskeUmGnF">
+<link rel="stylesheet" href="/style.css" integrity="sha384-u2om5A2uqDlaCnnNBKCNmBnl/PXD5I7MdkbRkSJWo1ETQfal+maG92I2l8AfadX3">
 <link rel="modulepreload" href="/zib-crypto.js" integrity="sha384-gy1eAtEKQokaup2jGYqMNCSgxqx14F83O9QGSYyN5vX3X9lMtQqUlSm/ADIIR9sS">
-<link rel="modulepreload" href="/i18n.js" integrity="sha384-Ykx7BU0182EtMorSwpABYY59omBmdsNULNTsT0O4mTAZ1J8KO92DKsB0OprLM2TK">
+<link rel="modulepreload" href="/i18n.js" integrity="sha384-3KkltV/p9kO7Hk9orP3DnK4UIbSqYC1K8LNNTRsu6hbYdIcNP2+UvmereYQFNlqq">
 <link rel="modulepreload" href="/wordlist.js" integrity="sha384-dodTQI5ywpm6wCoPqkZicNpbWZSwhVNH1db0xHGct4nKzGqRhqXYeiWNzHzkIavn">
 <link rel="modulepreload" href="/zib-card.js" integrity="sha384-6q3a6Mp2OFmVUR1QOuzSfLREMmy6hTJAOmczWycIh55D6TZvfRiJ8kddiNNopNGv">
-<link rel="modulepreload" href="/zib-verify.js" integrity="sha384-vztmGhUSqqCHnEX9Iq+NbM8KCbeMUuAYs1Glsp1ft4JSoNWshRRdPDg/yt+ihCYa">
+<link rel="modulepreload" href="/zib-verify.js" integrity="sha384-G3w6H89FUZeuJ2oQ1HcnBlEWFp0quNP3LKsDlJcCqtxvfkzURBHJFh4jxPJhb5Yr">
 <link rel="modulepreload" href="/zib-demo.js" integrity="sha384-rjur7bSofyDAb3gkOJD13OdnpYFsQfaaQHQ6FcF5UZntkk89pFsBmarEcES+ib5b">
 </head>
 <body>
@@ -146,6 +146,18 @@
       <button class="btn ghost" id="btnPartes" data-i18n="open.partsBtn">Abrir com duas partes</button></div>
   </div>
   <div id="aberto" class="result" hidden aria-live="polite" tabindex="-1"></div>
+  <details class="verificar-parte" id="verificarParte">
+    <summary data-i18n="shareCheck.h">Verificar uma parte sozinha</summary>
+    <p data-i18n="shareCheck.lead">Tens 1 das 4 folhas? Confirma aqui se essa parte continua legível e íntegra. Não precisas de juntar outra parte, o cofre não é aberto e nada é enviado pela rede.</p>
+    <label class="caps brass" for="parteSozinha" data-i18n="shareCheck.label">A tua parte (13 palavras)</label>
+    <textarea id="parteSozinha" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" data-i18n-attr="placeholder:shareCheck.ph" placeholder="As 13 palavras da folha, ou o texto lido do código QR."></textarea>
+    <div class="share-check-actions">
+      <button class="btn ghost" type="button" id="btnVerificarParte" data-i18n="shareCheck.btn">Verificar</button>
+      <button class="btn ghost" type="button" id="btnLimparParte" data-i18n="shareCheck.clear">Limpar</button>
+    </div>
+    <label class="check"><input type="checkbox" id="limparAposOk" checked> <span data-i18n="shareCheck.clearAfter">Limpar o campo depois de uma verificação bem-sucedida</span></label>
+    <div id="parteSozinhaResultado" class="result" hidden role="alert" aria-live="polite" tabindex="-1"></div>
+  </details>
   <p class="offline-help"><a href="/zib-abrir-offline.html" download="zib-abrir-offline.html" data-i18n="open.offline">Descarregar o abridor offline (um ficheiro HTML)</a></p>
   <p class="mute small" data-i18n="open.offlineHelp">Se um dia o sítio não estiver disponível, abre a cópia cifrada com este ficheiro, sem internet e sem servidor. O ficheiro não traz dados do teu cofre.</p>
 </section>
@@ -192,5 +204,5 @@
 </footer>
 </div>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-<script type="module" src="/app.js" integrity="sha384-EGY/o0S3OzEuP3b+pL2/1xt4dWFyB5soVQz4jlMt9CRO1og+SIcZcxWBSZXDZnr0"></script>
+<script type="module" src="/app.js" integrity="sha384-ELmXPaC5JpZXd7uhWsnTc6HkSlEu4AQES/1ypMLbRMWW2NKv0sNP39j0jqHUBXqM"></script>
 </body></html>
