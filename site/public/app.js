@@ -499,7 +499,7 @@ function renderShareCheck(focus = true) {
   if (!out || !lastShareCheck) return;
   out.hidden = false;
   out.innerHTML = `<p class="${lastShareCheck.ok ? 'share-check-ok' : 'aviso-erro'}">${esc(shareCheckMessage(lastShareCheck))}</p>`;
-  if (focus) focusResult(out);
+  if (focus) { out.focus({ preventScroll: true }); out.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
 }
 async function runShareCheck() {
   const details = $('verificarParte');

@@ -42,7 +42,7 @@ textarea,input[type=email]{width:100%;background:var(--sheet);border:1px solid v
 .aviso-erro{color:#8a1c1c}
 .wordlist-note{font-size:.95rem;color:var(--mute)}
 .offline-help{margin:1rem 0 .25rem}
-.verificar-parte{border:1px solid var(--line);background:var(--sheet);padding:.9rem 1rem;margin:1.2rem 0 0;max-width:40rem}
+.verificar-parte{border:1px solid var(--line);background:var(--sheet);padding:.9rem 1rem;margin:1.2rem 0 0}
 .verificar-parte summary{cursor:pointer;font:500 .95rem var(--font-ui);color:var(--ink)}
 .verificar-parte summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .verificar-parte p{margin:.7rem 0 .4rem}
