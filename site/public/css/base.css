@@ -34,9 +34,9 @@ a:hover{color:var(--ink)}
 .bar{background:var(--ink);color:var(--accent);border-bottom:3px solid var(--accent);text-align:center;font:500 .72rem var(--font-ui);letter-spacing:.14em;text-transform:uppercase;padding:.6rem}
 
 nav.site,nav.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;border-bottom:1px solid var(--line);padding:1rem 0}
-.brand{display:flex;gap:.6rem;align-items:center;text-decoration:none;color:inherit;font:500 1rem var(--font-ui);letter-spacing:.02em;text-transform:none;min-width:0}
+.brand{display:flex;gap:.6rem;align-items:center;text-decoration:none;color:inherit;font:500 1rem var(--font-ui);letter-spacing:.02em;text-transform:none;min-width:0;flex:none}
 .brand img{width:2.75rem;height:2.75rem;border-radius:.5rem;background:#fff;flex:none;object-fit:cover}
-.navr{display:flex;gap:1.2rem;align-items:center;flex-shrink:0}
+.navr{display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap;justify-content:flex-end;min-width:0}
 .nav-tag{white-space:nowrap}
 
 .caps,.eyebrow,label.caps{font:500 .72rem var(--font-ui);letter-spacing:.15em;text-transform:uppercase}
@@ -93,6 +93,10 @@ footer.site{border-top:1px solid var(--line);padding:1.6rem 0 2.2rem;margin-top:
 .projects a[aria-current="page"]{border-bottom-color:var(--accent);color:var(--accent-deep)}
 .foot-note{margin:.35rem 0 0}
 
+@media(max-width:720px){
+  nav.site,nav.top{flex-wrap:wrap;align-items:flex-start;row-gap:.7rem}
+  .navr{width:100%;justify-content:flex-start;gap:.7rem 1rem}
+}
 @media(max-width:420px){
   .nav-tag{display:none}
   .wrap{width:min(1040px,calc(100% - 1.6rem))}

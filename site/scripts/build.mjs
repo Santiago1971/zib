@@ -3,12 +3,14 @@ import fs from 'node:fs'; import { execFileSync } from 'node:child_process'; imp
 execFileSync(process.execPath, ['scripts/make-offline.mjs'], { stdio: 'inherit' });
 fs.writeFileSync('public/index.html', applySri(fs.readFileSync('public/index.html', 'utf8')));
 fs.writeFileSync('public/guia.html', applySri(fs.readFileSync('public/guia.html', 'utf8'), 'guia'));
-const files = { '/index.html':'text/html; charset=utf-8', '/guia.html':'text/html; charset=utf-8', '/style.css':'text/css; charset=utf-8', '/guia.css':'text/css; charset=utf-8', '/css/base.css':'text/css; charset=utf-8', '/css/tema-zib.css':'text/css; charset=utf-8', '/app.js':'text/javascript; charset=utf-8',
+fs.writeFileSync('public/como-funciona.html', applySri(fs.readFileSync('public/como-funciona.html', 'utf8'), 'como'));
+const files = { '/index.html':'text/html; charset=utf-8', '/guia.html':'text/html; charset=utf-8', '/como-funciona.html':'text/html; charset=utf-8', '/style.css':'text/css; charset=utf-8', '/guia.css':'text/css; charset=utf-8', '/como-funciona.css':'text/css; charset=utf-8', '/css/base.css':'text/css; charset=utf-8', '/css/tema-zib.css':'text/css; charset=utf-8', '/app.js':'text/javascript; charset=utf-8',
   '/zib-crypto.js':'text/javascript; charset=utf-8', '/i18n.js':'text/javascript; charset=utf-8', '/wordlist.js':'text/javascript; charset=utf-8', '/zib-card.js':'text/javascript; charset=utf-8', '/zib-verify.js':'text/javascript; charset=utf-8', '/zib-demo.js':'text/javascript; charset=utf-8',
-  '/guia.js':'text/javascript; charset=utf-8', '/guia-i18n.js':'text/javascript; charset=utf-8', '/selo.svg':'image/svg+xml',
+  '/guia.js':'text/javascript; charset=utf-8', '/guia-i18n.js':'text/javascript; charset=utf-8',
+  '/como-funciona.js':'text/javascript; charset=utf-8', '/como-funciona-i18n.js':'text/javascript; charset=utf-8', '/selo.svg':'image/svg+xml',
   '/fonts/OFL-LibreBaskerville.txt':'text/plain; charset=utf-8', '/fonts/OFL-Outfit.txt':'text/plain; charset=utf-8',
   '/llms.txt':'text/plain; charset=utf-8', '/sitemap.xml':'application/xml; charset=utf-8',
-  '/robots.txt':'text/plain; charset=utf-8', '/zib-ld.json':'application/ld+json; charset=utf-8', '/guia-ld.json':'application/ld+json; charset=utf-8',
+  '/robots.txt':'text/plain; charset=utf-8', '/zib-ld.json':'application/ld+json; charset=utf-8', '/guia-ld.json':'application/ld+json; charset=utf-8', '/como-funciona-ld.json':'application/ld+json; charset=utf-8',
   '/.well-known/mcp.json':'application/json; charset=utf-8', '/zib-abrir-offline.html':'text/html; charset=utf-8' };
 const bin = { '/favicon-32.png':'image/png', '/icon-180.png':'image/png', '/icon-512.png':'image/png', '/apple-touch-icon.png':'image/png',
   '/logo-128.png':'image/png', '/og-image.png':'image/png', '/og-image-pt.png':'image/png', '/og-image-en.png':'image/png', '/og-en-v2.png':'image/png', '/og-image-fr.png':'image/png', '/favicon.ico':'image/x-icon',
