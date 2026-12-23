@@ -1,0 +1,47 @@
+/* Lista imprimível A4 Zib — ecrã e impressão numa folha. Sem estilos inline (CSP). */
+.check-hero{padding:1.6rem 0 1rem}
+.check-hero h1{max-width:22em}
+.print-actions{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;margin:1rem 0 0}
+.print-hint{margin:.45rem 0 0}
+.check-nav{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center}
+.check-nav a{color:var(--ink);text-decoration:none;border-bottom:2px solid transparent;font:500 .82rem var(--font-ui);letter-spacing:.08em;text-transform:uppercase;padding:.2rem 0}
+.check-nav a[aria-current="page"]{border-bottom-color:var(--accent);color:var(--accent-deep)}
+.check-nav a:hover{border-bottom-color:var(--line)}
+.sheet-grid{display:grid;gap:1rem;margin:.8rem 0 0}
+@media(min-width:800px){.sheet-grid{grid-template-columns:1fr 1fr;gap:1rem 1.4rem}}
+.check-block h3{margin:.2rem 0 .35rem}
+.check-list{list-style:none;padding:0;margin:.4rem 0 0}
+.check-list li{display:flex;flex-wrap:wrap;gap:.35rem .55rem;align-items:baseline;border-bottom:1px solid var(--line);padding:.38rem 0}
+.tick{font:500 1.05rem/1 var(--font-ui);flex:none}
+.fill{font-family:var(--font-ui);font-size:.88rem;color:var(--mute);margin-left:auto}
+.line{display:inline-block;min-width:7rem;width:min(12rem,42vw);border-bottom:1px solid var(--ink);height:.95rem;vertical-align:baseline}
+.never-box{border:2px solid var(--ink);background:var(--sheet);padding:1rem 1.1rem;margin:.4rem 0 0}
+.never-box h2{margin-bottom:.45rem}
+.next-links{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:.8rem}
+.print-urls{display:none}
+
+@media print{
+  @page{size:A4;margin:8mm 9mm}
+  html,body{background:#fff !important;color:#000 !important;font-size:8.3pt;line-height:1.22}
+  .bar,.skip,nav.site,footer.site,.print-actions,.print-hint,.langs,.check-nav,.no-print{display:none !important}
+  .wrap{width:100%;margin:0}
+  a{color:#000 !important;text-decoration:none}
+  .notice,.never-box,.card,.box{background:#fff !important;border-color:#000 !important;color:#000 !important}
+  .mute,.fill,.eyebrow,.brass,.caps{color:#000 !important}
+  .line{border-bottom-color:#000}
+  h1,h2,h3,p,li,label{color:#000 !important}
+  h1{font-size:13pt;margin:0 0 .25rem;max-width:none}
+  h2{font-size:9.4pt;margin:0 0 .2rem}
+  h3{font-size:8.6pt;margin:0 0 .12rem}
+  p{margin:.12rem 0}
+  .check-hero{padding:0 0 .25rem}
+  .lead{font-size:8.3pt;max-width:none}
+  .notice,.never-box{padding:.28rem .4rem;margin:.2rem 0}
+  section{border-top:1px solid #000;padding:.28rem 0;break-inside:avoid}
+  .sheet-grid{grid-template-columns:1fr 1fr;gap:.2rem .55rem;margin:.15rem 0 0}
+  .check-list li{border-bottom-color:#000;padding:.08rem 0;break-inside:avoid}
+  .tick{font-size:9.5pt}
+  .fill{font-size:7.6pt;margin-left:.3rem}
+  .line{min-width:4.2rem;width:5.4rem;height:.7rem}
+  .print-urls{display:block;font-size:7.4pt;margin:.15rem 0 0}
+}
