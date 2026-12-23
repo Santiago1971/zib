@@ -173,6 +173,20 @@ export const GUIDE_I18N = {
     desc: 'Guide pratique et imprimable\u00a0: que mettre dans un coffre familial d’urgence pour l’héritage numérique, ce qu’il ne faut jamais garder, et comment partager l’accès 2 parmi 4. Gratuit, sans compte.',
     ogAlt: 'Guide Zib\u00a0: liste imprimable de ce qu’il faut garder dans un coffre familial d’urgence.' },
 };
+export const HOW_I18N = {
+  pt: { html: 'pt-PT', og: 'pt_PT', img: 'og-image-pt.png',
+    title: 'Como funciona o Zib — verifica tu próprio',
+    desc: 'Passo a passo para confirmares, em modo avião ou com file://, que a frase, a carta e os ficheiros não saem do teu dispositivo. AES-GCM no browser, partilha 2 de 4, 5 anos, gratuito.',
+    ogAlt: 'Página Zib: como verificar que nada sai do navegador.' },
+  en: { html: 'en-GB', og: 'en_GB', img: 'og-image-en.png',
+    title: 'How Zib works — check it yourself',
+    desc: 'A step-by-step check, in aeroplane mode or with file://, that the phrase, the letter and the files never leave your device. AES-GCM in the browser, 2-of-4 sharing, 5 years, free.',
+    ogAlt: 'Zib page: how to check that nothing leaves the browser.' },
+  fr: { html: 'fr-FR', og: 'fr_FR', img: 'og-image-fr.png',
+    title: 'Comment fonctionne Zib — vérifiez vous-même',
+    desc: 'Marche à suivre pour confirmer, en mode avion ou avec file://, que la phrase, la lettre et les fichiers ne quittent pas votre appareil. AES-GCM dans le navigateur, partage 2 parmi 4, 5 ans, gratuit.',
+    ogAlt: 'Page Zib\u00a0: comment vérifier que rien ne quitte le navigateur.' },
+};
 const escAttr = (v) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 export function localizeHead(html, lang, origin) {
   const h = HEAD_I18N[lang]; if (!h) return html;
@@ -208,9 +222,27 @@ export function localizeGuideHead(html, lang, origin) {
   ];
   return steps.reduce((acc, f) => f(acc), html);
 }
+export function localizeHowHead(html, lang, origin) {
+  const h = HOW_I18N[lang]; if (!h) return html;
+  const others = Object.keys(HOW_I18N).filter(l => l !== lang);
+  let alt = 0;
+  const meta = (attr, name, val) => (s) => s.replace(new RegExp(`(<meta ${attr}="${name}"[^>]*?content=")[^"]*(")`), `$1${escAttr(val)}$2`);
+  const steps = [
+    (s) => s.replace(/<html lang="[^"]*">/, `<html lang="${h.html}">`),
+    (s) => s.replace(/(<title[^>]*>)[^<]*(<\/title>)/, `$1${escAttr(h.title)}$2`),
+    meta('name', 'description', h.desc), meta('property', 'og:title', h.title), meta('property', 'og:description', h.desc),
+    meta('property', 'og:locale', h.og), meta('property', 'og:url', `${origin}/como-funciona?lang=${lang}`), meta('property', 'og:image:alt', h.ogAlt),
+    meta('property', 'og:image', `${origin}/${h.img}`), meta('name', 'twitter:image', `${origin}/${h.img}`),
+    meta('name', 'twitter:title', h.title), meta('name', 'twitter:description', h.desc),
+    (s) => s.replace(/(<meta property="og:locale:alternate" content=")[^"]*(")/g, (_, a, b) => a + HOW_I18N[others[alt++]].og + b),
+    (s) => s.replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${origin}/como-funciona?lang=${lang}$2`),
+  ];
+  return steps.reduce((acc, f) => f(acc), html);
+}
 export function assetPath(pathname) {
   if (pathname === '/') return '/index.html';
   if (pathname === '/guia') return '/guia.html';
+  if (pathname === '/como-funciona') return '/como-funciona.html';
   return pathname;
 }
 
@@ -315,6 +347,7 @@ async function serveAsset(req, env, url) {
   const lang = url.searchParams.get('lang');
   const home = url.pathname === '/' || url.pathname === '/index.html';
   const guide = url.pathname === '/guia' || url.pathname === '/guia.html';
+  const how = url.pathname === '/como-funciona' || url.pathname === '/como-funciona.html';
   if (res.ok && home && HEAD_I18N[lang]) {
     const html = localizeHead(await res.text(), lang, CANONICAL_ORIGIN);
     res = new Response(html, { status: res.status, headers: res.headers });
@@ -323,7 +356,11 @@ async function serveAsset(req, env, url) {
     const html = localizeGuideHead(await res.text(), lang, CANONICAL_ORIGIN);
     res = new Response(html, { status: res.status, headers: res.headers });
   }
-  if (res.ok && guide) {
+  if (res.ok && how && HOW_I18N[lang]) {
+    const html = localizeHowHead(await res.text(), lang, CANONICAL_ORIGIN);
+    res = new Response(html, { status: res.status, headers: res.headers });
+  }
+  if (res.ok && (guide || how)) {
     const headers = new Headers(res.headers);
     headers.set('content-type', 'text/html; charset=utf-8');
     res = new Response(req.method === 'HEAD' ? null : res.body, { status: res.status, headers });

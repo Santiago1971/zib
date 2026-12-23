@@ -52,7 +52,7 @@ textarea,input[type=email]{width:100%;background:var(--sheet);border:1px solid v
 .verificar-parte .check{margin:.8rem 0 0}
 #parteSozinhaResultado{margin-top:.9rem}
 .share-check-ok{color:#1d5a32}
-.nav-guia{color:var(--ink);text-decoration:none;border-bottom:2px solid transparent;font:500 .82rem var(--font-ui);letter-spacing:.08em;text-transform:uppercase;padding:.2rem 0}
+.nav-guia{color:var(--ink);text-decoration:none;border-bottom:2px solid transparent;font:500 .82rem var(--font-ui);letter-spacing:.08em;text-transform:uppercase;padding:.2rem 0;white-space:nowrap}
 .nav-guia:hover{border-bottom-color:var(--line)}
 #demo .notice{margin-bottom:1rem}
 #demoPainel .demo-parts{list-style:none;padding:0;margin:.8rem 0;display:grid;gap:.7rem}

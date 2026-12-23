@@ -44,6 +44,20 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://zib.botvow.org/guia"/>
   </url>
   <url>
+    <loc>https://zib.botvow.org/como-funciona</loc>
+    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://zib.botvow.org/como-funciona?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://zib.botvow.org/como-funciona?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://zib.botvow.org/como-funciona?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zib.botvow.org/como-funciona"/>
+  </url>
+  <url>
+    <loc>https://zib.botvow.org/como-funciona.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://zib.botvow.org/como-funciona?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://zib.botvow.org/como-funciona?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://zib.botvow.org/como-funciona?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zib.botvow.org/como-funciona"/>
+  </url>
+  <url>
     <loc>https://zib.botvow.org/llms.txt</loc>
   </url>
   <url>

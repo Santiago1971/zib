@@ -1,0 +1,26 @@
+/* Página de transparência Zib — ecrã e impressão. Sem estilos inline (CSP). */
+.how-hero{padding:2.4rem 0 1.4rem}
+.how-hero h1{max-width:22em}
+.print-actions{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;margin:1.2rem 0 0}
+.print-hint{margin:.55rem 0 0}
+.how-steps{margin:.8rem 0 0;padding-left:1.3rem}
+.how-steps li{margin:.55rem 0}
+.how-nav{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center}
+.how-nav a{color:var(--ink);text-decoration:none;border-bottom:2px solid transparent;font:500 .82rem var(--font-ui);letter-spacing:.08em;text-transform:uppercase;padding:.2rem 0}
+.how-nav a[aria-current="page"]{border-bottom-color:var(--accent);color:var(--accent-deep)}
+.how-nav a:hover{border-bottom-color:var(--line)}
+.next-links{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1rem}
+.faq h3{margin-top:1.2rem}
+.arch-block{margin:1.2rem 0 0}
+.arch-block h3{margin-bottom:.4rem}
+
+@media print{
+  html,body{background:#fff !important;color:#000 !important}
+  .bar,.skip,nav.site,footer.site,.print-actions,.print-hint,.langs,.how-nav,.no-print{display:none !important}
+  .wrap{width:100%;margin:0}
+  a{color:#000 !important;text-decoration:none}
+  .notice,.card,.box{background:#fff !important;border-color:#000 !important;color:#000 !important}
+  .mute,.eyebrow,.brass,.caps{color:#000 !important}
+  h1,h2,h3,p,li,label{color:#000 !important}
+  section{border-top-color:#000;padding:1.1rem 0;break-inside:avoid}
+}
