@@ -14,21 +14,32 @@ test('abrir-zib.html: autónomo, sem rede, CSP restrita', () => {
   const csp = /Content-Security-Policy" content="([^"]+)"/.exec(HTML)[1];
   for (const d of ["default-src 'none'", "connect-src 'none'", "form-action 'none'", "base-uri 'none'", "img-src 'none'"]) assert.ok(csp.includes(d), d);
   assert.ok(!/unsafe-inline|unsafe-eval|https?:/.test(csp));
-  const own = HTML.replace(fs.readFileSync(path.join(root, 'public/zib-crypto.js'), 'utf8'), '').replace(fs.readFileSync(path.join(root, 'public/wordlist.js'), 'utf8'), '');
+  const strip = (html) => ['zib-crypto.js', 'wordlist.js', 'zib-verify.js'].reduce((s, f) => s.replace(fs.readFileSync(path.join(root, 'public', f), 'utf8'), ''), html)
+    .replace(fs.readFileSync(path.join(root, 'offline/i18n.js'), 'utf8'), '');
+  const own = strip(HTML);
   assert.ok(!/fetch\(|XMLHttpRequest|WebSocket|sendBeacon|EventSource|<link|<img|src=|href=/i.test(own), 'sem pedidos nem recursos externos');
   assert.ok(!/https?:\/\//.test(own), 'sem endereços');
+  assert.ok(!/\{\{[A-Z]+\}\}/.test(HTML), 'sem marcadores por preencher');
 });
-test('abrir-zib.html: incorpora zib-crypto.js e wordlist.js sem alterações', () => {
-  for (const f of ['zib-crypto.js', 'wordlist.js']) assert.ok(HTML.includes(fs.readFileSync(path.join(root, 'public', f), 'utf8')), f);
+test('abrir-zib.html: incorpora zib-crypto.js, wordlist.js e zib-verify.js sem alterações', () => {
+  for (const f of ['zib-crypto.js', 'wordlist.js', 'zib-verify.js']) assert.ok(HTML.includes(fs.readFileSync(path.join(root, 'public', f), 'utf8')), f);
+  assert.ok(HTML.includes(fs.readFileSync(path.join(root, 'offline/i18n.js'), 'utf8')), 'i18n.js');
 });
 test('zib-abrir-offline.html público é o mesmo abridor autónomo', () => {
   const pub = fs.readFileSync(path.join(root, 'public/zib-abrir-offline.html'), 'utf8');
   assert.equal(pub, HTML);
-  assert.ok(!/https?:\/\//.test(pub.replace(fs.readFileSync(path.join(root, 'public/zib-crypto.js'), 'utf8'), '').replace(fs.readFileSync(path.join(root, 'public/wordlist.js'), 'utf8'), '')));
+  const strip = (html) => ['zib-crypto.js', 'wordlist.js', 'zib-verify.js'].reduce((s, f) => s.replace(fs.readFileSync(path.join(root, 'public', f), 'utf8'), ''), html);
+  assert.ok(!/https?:\/\//.test(strip(pub)));
 });
 
 let chromium = null;
-try { chromium = createRequire(process.env.ZIB_PLAYWRIGHT_DIR || './node_modules/')('playwright-core').chromium; } catch { /* sem playwright */ }
+try {
+  const hint = process.env.ZIB_PLAYWRIGHT_DIR;
+  const from = hint
+    ? (hint.endsWith('.json') ? hint : path.join(hint, 'package.json'))
+    : path.join(root, 'package.json');
+  chromium = createRequire(from)('playwright-core').chromium;
+} catch { /* sem playwright */ }
 const CHROME = '/usr/bin/google-chrome';
 const browserTest = (chromium && fs.existsSync(CHROME)) ? test : test.skip;
 
@@ -50,9 +61,10 @@ browserTest('abrir-zib.html abre cofres de formato 1 e 2 em file://, sem pedidos
   page.on('pageerror', (e) => erros.push(String(e)));
   page.on('console', (m) => { if (/Content Security Policy|Refused/i.test(m.text())) erros.push(m.text()); });
   await page.goto('file://' + path.join(root, 'offline/abrir-zib.html'));
-  await page.waitForFunction(() => document.getElementById('hCrypto').textContent.length === 64);
+  await page.waitForFunction(() => document.getElementById('hVerify').textContent.length === 64);
   assert.equal(await page.textContent('#hCrypto'), sha(fs.readFileSync(path.join(root, 'public/zib-crypto.js'), 'utf8')));
   assert.equal(await page.textContent('#hWords'), sha(fs.readFileSync(path.join(root, 'public/wordlist.js'), 'utf8')));
+  assert.equal(await page.textContent('#hVerify'), sha(fs.readFileSync(path.join(root, 'public/zib-verify.js'), 'utf8')));
 
   const abrir = async (file, modo, campos) => {
     await page.setInputFiles('#ficheiro', file);
@@ -85,6 +97,32 @@ browserTest('abrir-zib.html abre cofres de formato 1 e 2 em file://, sem pedidos
     [f1, 'frase', { frase: outra }, /formato 1, mas as palavras escritas são de formato 2/],
     [naoZib, 'frase', { frase: p2 }, /não é um registo/],
   ]) { const r = await abrir(file, modo, campos); assert.ok(!r.ok); assert.match(r.estado, esperado); }
+
+  await page.click('#verificarParte summary');
+  await page.fill('#parteSozinha', s2.shares[2]);
+  await page.click('#btnVerificarParte');
+  await page.waitForFunction(() => /Parte 3 de 4/.test(document.getElementById('parteSozinhaResultado').textContent));
+  assert.match(await page.textContent('#parteSozinhaResultado'), /Limiar 2 de 4/);
+  assert.match(await page.textContent('#parteSozinhaResultado'), /Formato 2/);
+  assert.equal(await page.inputValue('#parteSozinha'), '');
+  assert.equal(await page.evaluate(() => document.activeElement && document.activeElement.id), 'parteSozinhaResultado');
+  await page.fill('#parteSozinha', s2.shares[2].split(' ').slice(0, 12).join(' '));
+  await page.click('#btnVerificarParte');
+  await page.waitForFunction(() => /incompleta/.test(document.getElementById('parteSozinhaResultado').textContent));
+  await page.click('#btnLimparParte');
+  assert.equal(await page.inputValue('#parteSozinha'), '');
+  assert.equal(await page.isVisible('#parteSozinhaResultado'), false);
+
+  await page.click('button[data-lang=en]');
+  assert.equal(await page.textContent('#verificarParte summary'), 'Check a single share');
+  await page.fill('#parteSozinha', s2.shares[0]);
+  await page.click('#btnVerificarParte');
+  await page.waitForFunction(() => /Part 1 of 4/.test(document.getElementById('parteSozinhaResultado').textContent));
+  await page.click('button[data-lang=fr]');
+  assert.equal(await page.textContent('#verificarParte summary'), 'Vérifier une part seule');
+  assert.match(await page.textContent('#parteSozinhaResultado'), /Part 1 sur 4/);
+  await page.click('button[data-lang=pt]');
+
   const fora = pedidos.filter(u => !/^(file|blob|data):/.test(u));
   assert.deepEqual(fora, [], 'nenhum pedido de rede');
   assert.deepEqual(erros, []);

@@ -2,8 +2,12 @@ body{margin:0;background:#f6f3ec;color:#1e1b16;font:17px/1.5 system-ui,-apple-sy
 main{max-width:40rem;margin:0 auto;padding:1.5rem 1rem 3rem}
 h1{font-size:1.6rem;margin:.5rem 0 1rem}
 .aviso{background:#fff3cd;border:1px solid #d9b94a;padding:.6rem .8rem;border-radius:.4rem;font-size:.95rem}
+.langs{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 1rem}
+.langs button{background:#fff;color:#1e1b16;padding:.35rem .7rem;font-size:.9rem}
+.langs button[aria-pressed=true]{background:#1e1b16;color:#fff}
 label{display:block;margin:.9rem 0 .25rem;font-weight:600}
 label.inline{display:inline-block;margin-right:1.2rem;font-weight:400}
+label.check{display:block;margin:.8rem 0 0;font-weight:400}
 fieldset{border:0;padding:0;margin:.8rem 0 0}legend{font-weight:600}
 textarea,input[type=file]{width:100%;box-sizing:border-box;font:inherit;padding:.5rem;border:1px solid #9a927f;border-radius:.4rem;background:#fff}
 button{font:inherit;padding:.6rem 1.2rem;border-radius:.4rem;border:1px solid #1e1b16;background:#1e1b16;color:#fff;cursor:pointer}
@@ -11,4 +15,12 @@ button:disabled{opacity:.5}button.sec{background:#fff;color:#1e1b16}
 button.link{background:none;border:0;color:#0b57a4;text-decoration:underline;padding:0}
 pre.carta{white-space:pre-wrap;word-wrap:break-word;background:#fff;border:1px solid #cfc8b6;border-radius:.4rem;padding:.8rem}
 #estado{margin:.8rem 0;min-height:1.4em}.erro{color:#a1180d;font-weight:600}.ok{font-weight:600}
+.verificar-parte{border:1px solid #cfc8b6;background:#fff;padding:.9rem 1rem;margin:1.4rem 0 0;border-radius:.4rem}
+.verificar-parte summary{cursor:pointer;font-weight:600}
+.verificar-parte summary:focus-visible{outline:3px solid #1e1b16;outline-offset:2px}
+.verificar-parte p{margin:.7rem 0 .4rem}
+.share-check-actions{display:flex;flex-wrap:wrap;gap:.65rem;align-items:center;margin-top:.6rem}
+#parteSozinhaResultado{margin-top:.9rem;padding:.7rem .8rem;border:1px solid #cfc8b6;border-radius:.4rem;background:#f6f3ec}
+#parteSozinhaResultado:focus{outline:3px solid #1e1b16;outline-offset:2px}
+.share-check-ok{color:#1d5a32;font-weight:600}
 .fim{margin-top:2rem;font-size:.8rem;color:#5b5546;word-break:break-all}
