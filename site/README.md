@@ -12,7 +12,7 @@ Só precisam de Node.js 22 (sem dependências):
 npm test --prefix site
 ```
 
-Cobrem a cifra (AES-GCM, Shamir 2-de-4, formato 2, abertura do formato 1), as validações do Worker, a falha fechada sem segredos nem limites, os cabeçalhos de segurança (CSP, nosniff, X-Frame-Options, Referrer-Policy), o SRI, as três línguas, a API v1 com prova de trabalho, o abridor offline e os contadores agregados.
+Cobrem a cifra (AES-GCM, Shamir 2-de-4, formato 2, abertura do formato 1), as validações do Worker, a falha fechada sem segredos nem limites, os cabeçalhos de segurança (CSP, nosniff, X-Frame-Options, Referrer-Policy), o SRI, as três línguas, a API v1 com prova de trabalho, o abridor offline, a demonstração local, `llms.txt`, o manifesto MCP e os contadores agregados.
 
 ## Confirmar que a produção serve este código
 
@@ -29,6 +29,8 @@ O `index.html` servido tem `integrity` (SRI, sha384) para os ficheiros próprios
 Desde 17/12/2026 o Worker guarda só totais por dia (UTC) numa chave `stats:AAAA-MM-DD`: cofres criados por língua da página (`created.pt|en|fr|outro`), pela API (`created.api`), com acesso repartido (`created.shares`), aberturas com frase ou partes (`opened.*`), cópias descarregadas (`copy`) e cliques no botão de imprimir o cartão (`print`). Sem cookies, sem IP, sem user-agent, sem id de cofre e sem hora exata. Ver `countEvents` em `worker/worker.js` e `tests/stats.test.mjs`.
 
 ## Correr localmente
+
+O abridor offline descarregável (`/zib-abrir-offline.html`) é gerado por `node scripts/make-offline.mjs` e também pelo `build.mjs`. `llms.txt` e `/.well-known/mcp.json` descrevem o sítio e o servidor MCP para agentes.
 
 ```bash
 cd site && npm run dev   # http://localhost:8787, KV e limites em memória (ZIB_DEV=1 só aqui)

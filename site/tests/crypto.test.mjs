@@ -261,13 +261,19 @@ test('cabeçalhos: o pacote de deploy (ASSETS_MAP) também leva os cabeçalhos',
   execSync('node scripts/build.mjs', { cwd: new URL('..', import.meta.url).pathname, stdio: 'ignore' });
   const mod = await import(new URL('../deploy/worker.js?t=' + Date.now(), import.meta.url).href);
   const env = testEnv().env;
-  for (const p of ['/', '/style.css', '/app.js', '/og-image.png', '/fonts/outfit-latin.woff2', '/llms.txt', '/sitemap.xml', '/robots.txt', '/zib-ld.json']) {
+  for (const p of ['/', '/style.css', '/app.js', '/og-image.png', '/fonts/outfit-latin.woff2', '/llms.txt', '/sitemap.xml', '/robots.txt', '/zib-ld.json', '/.well-known/mcp.json', '/zib-abrir-offline.html', '/zib-demo.js']) {
     const r = await mod.default.fetch(new Request('http://x' + p), env);
     assert.equal(r.status, 200, p); assertSecurityHeaders(r, 'bundle ' + p);
   }
   const llms = await mod.default.fetch(new Request('http://x/llms.txt'), env);
   assert.equal(llms.headers.get('content-type'), 'text/plain; charset=utf-8');
   assert.match(await llms.text(), /uvx zib-vault/);
+  const mcp = await mod.default.fetch(new Request('http://x/.well-known/mcp.json'), env);
+  assert.equal(mcp.headers.get('content-type'), 'application/json; charset=utf-8');
+  assert.equal(JSON.parse(await mcp.text()).name, 'io.github.Santiago1971/zib');
+  const offline = await mod.default.fetch(new Request('http://x/zib-abrir-offline.html'), env);
+  assert.equal(offline.headers.get('content-type'), 'text/html; charset=utf-8');
+  assert.match(offline.headers.get('content-disposition') || '', /zib-abrir-offline\.html/);
   const sm = await mod.default.fetch(new Request('http://x/sitemap.xml'), env);
   assert.equal(sm.headers.get('content-type'), 'application/xml; charset=utf-8');
   assert.match(await sm.text(), /https:\/\/zib\.botvow\.org\/llms\.txt/);

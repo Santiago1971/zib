@@ -21,6 +21,11 @@ test('abrir-zib.html: autónomo, sem rede, CSP restrita', () => {
 test('abrir-zib.html: incorpora zib-crypto.js e wordlist.js sem alterações', () => {
   for (const f of ['zib-crypto.js', 'wordlist.js']) assert.ok(HTML.includes(fs.readFileSync(path.join(root, 'public', f), 'utf8')), f);
 });
+test('zib-abrir-offline.html público é o mesmo abridor autónomo', () => {
+  const pub = fs.readFileSync(path.join(root, 'public/zib-abrir-offline.html'), 'utf8');
+  assert.equal(pub, HTML);
+  assert.ok(!/https?:\/\//.test(pub.replace(fs.readFileSync(path.join(root, 'public/zib-crypto.js'), 'utf8'), '').replace(fs.readFileSync(path.join(root, 'public/wordlist.js'), 'utf8'), '')));
+});
 
 let chromium = null;
 try { chromium = createRequire(process.env.ZIB_PLAYWRIGHT_DIR || './node_modules/')('playwright-core').chromium; } catch { /* sem playwright */ }

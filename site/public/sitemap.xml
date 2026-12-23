@@ -32,4 +32,10 @@
   <url>
     <loc>https://zib.botvow.org/llms.txt</loc>
   </url>
+  <url>
+    <loc>https://zib.botvow.org/.well-known/mcp.json</loc>
+  </url>
+  <url>
+    <loc>https://zib.botvow.org/zib-abrir-offline.html</loc>
+  </url>
 </urlset>

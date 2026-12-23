@@ -3,7 +3,7 @@
 // O script do Turnstile (challenges.cloudflare.com) não leva SRI: a Cloudflare muda-o sem versão fixa.
 import fs from 'node:fs'; import crypto from 'node:crypto'; import path from 'node:path';
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-export const SRI_FILES = ['/css/base.css', '/css/tema-zib.css', '/style.css', '/app.js', '/zib-crypto.js', '/i18n.js', '/wordlist.js', '/zib-card.js', '/zib-verify.js'];
+export const SRI_FILES = ['/css/base.css', '/css/tema-zib.css', '/style.css', '/app.js', '/zib-crypto.js', '/i18n.js', '/wordlist.js', '/zib-card.js', '/zib-verify.js', '/zib-demo.js'];
 export const sriOf = (rel) => 'sha384-' + crypto.createHash('sha384').update(fs.readFileSync(path.join(root, 'public', rel))).digest('base64');
 export function applySri(html) {
   for (const f of SRI_FILES) {

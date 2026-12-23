@@ -1,5 +1,6 @@
 import * as Z from './zib-crypto.js';
 import { openSavedPhrase, openSavedShares } from './zib-verify.js';
+import { createDemoVault, openDemoWithShares, demoLetter } from './zib-demo.js';
 import { makeCardUrl, parseCardHash, generateQr, qrToSvg, buildCardPdf } from './zib-card.js';
 import { LANGS, HTML_LANG, OG_LOCALE, DATE_LOCALE, TURNSTILE_LANG, STORAGE_KEY, MODELOS, detectLang, normLang, t as tr } from './i18n.js';
 const $ = (id) => document.getElementById(id);
@@ -39,6 +40,8 @@ function applyLang() {
   if (!busy) $('btnGuardar').textContent = t('save.btn');
   if (lastSaveError && !$('avisoGuardar').hidden) $('avisoGuardar').textContent = lastSaveError();
   if (lastSaved) renderSaved(false);
+  if (lastDemo) renderDemo(false);
+  if (!demoBusy) $('btnDemo').textContent = t('demo.btn');
   if (lastOpened) renderOpened(false);
   else if (qrHint) renderQrHint();
   else if (lastOpenError) { const out = $('aberto'); out.hidden = false; msg(out, lastOpenError(), 'aviso-erro'); }
@@ -75,6 +78,7 @@ function renderModelos() {
   }
 }
 let docs = [], img = null, busy = false, lastSaved = null, lastOpened = null, qrHint = null, lastSaveError = null, lastOpenError = null;
+let lastDemo = null, demoBusy = false;
 const fileErr = (key, params) => Object.assign(new Error(key), { zibKey: key, zibParams: params });
 const readFile = (f) => new Promise((ok, ko) => { if (f.size > MAX) return ko(fileErr('err.tooBig', { name: f.name }));
   const r = new FileReader(); r.onload = () => ok({ nome: f.name, tipo: f.type || 'application/octet-stream', dados: r.result.split(',')[1] }); r.onerror = ko; r.readAsDataURL(f); });
@@ -229,6 +233,8 @@ function renderSaved(focus = true) {
     <p>${esc(t('res.phraseIntro'))}</p>${cartao(t('cardp.title'), phrase, expiresAt)}
     <div class="card-actions"><button class="btn" type="button" id="baixarPdf">${esc(t('res.pdf'))}</button><button class="btn ghost" type="button" id="imprimir">${esc(t('res.print'))}</button></div>
     <p class="small mute pdf-note">${esc(t('res.pdfNote'))}</p>
+    <p class="offline-help"><a href="/zib-abrir-offline.html" download="zib-abrir-offline.html">${esc(t('res.offline'))}</a></p>
+    <p class="small mute">${esc(t('res.offlineHelp'))}</p>
     ${sharesHtml}`;
   $('baixarPdf').onclick = () => downloadCardPdf('phrase', phrase, expiresAt);
   $('imprimir').onclick = () => { conta('print'); window.print(); };
@@ -382,6 +388,91 @@ function handleCardHash() {
   }
 }
 window.addEventListener('hashchange', handleCardHash);
+
+// ---------- demonstração local (cofre fictício 2-de-4; zero pedidos à API) ----------
+function renderDemo(focus = true) {
+  const sec = $('demo'), out = $('demoPainel');
+  if (!sec || !out) return;
+  sec.hidden = !lastDemo;
+  if (!lastDemo) { out.replaceChildren(); return; }
+  if (lastDemo.busy) {
+    out.innerHTML = `<p class="mute">${esc(t('demo.busy'))}</p>`;
+  } else if (lastDemo.error) {
+    out.innerHTML = `<p class="aviso-erro">${esc(t('demo.failed'))}</p>`;
+  } else {
+    const shares = lastDemo.shares || [];
+    const opened = lastDemo.opened;
+    const status = lastDemo.status;
+    out.innerHTML = `<p>${esc(t('demo.partsIntro'))}</p>
+      <ol class="demo-parts">${shares.map((s, i) => `<li class="demo-part"><p class="caps brass">${esc(t('demo.partN', { n: i + 1 }))}</p><p class="demo-words" lang="pt-PT">${esc(s)}</p></li>`).join('')}</ol>
+      <fieldset class="demo-pick"><legend>${esc(t('demo.pick'))}</legend>
+        ${[1, 2, 3, 4].map(n => `<label><input type="checkbox" name="demoParte" value="${n - 1}"> ${esc(t('demo.partN', { n }))}</label>`).join('')}
+      </fieldset>
+      <button class="btn" type="button" id="btnDemoAbrir">${esc(t('demo.try'))}</button>
+      <p id="demoEstado" role="alert" aria-live="polite" tabindex="-1"${status ? '' : ' hidden'} class="${status ? esc(status.cls) : ''}">${status ? esc(status.text()) : ''}</p>
+      ${opened ? `<pre class="carta-aberta" id="demoCarta">${esc(opened.carta || '')}</pre>` : ''}`;
+    if (lastDemo.picked) {
+      out.querySelectorAll('input[name="demoParte"]').forEach(el => { el.checked = lastDemo.picked.includes(+el.value); });
+    }
+    $('btnDemoAbrir').onclick = () => runDemoOpen();
+  }
+  if (focus) focusResult(out);
+}
+async function startDemo() {
+  if (demoBusy) return;
+  demoBusy = true; $('btnDemo').disabled = true; $('btnDemo').textContent = t('demo.busy');
+  lastDemo = { busy: true }; renderDemo(true);
+  try {
+    const created = await createDemoVault(demoLetter(lang));
+    lastDemo = { ...created, opened: null, status: null, busy: false, picked: [] };
+    renderDemo(true);
+  } catch {
+    lastDemo = { busy: false, error: true };
+    renderDemo(true);
+  } finally {
+    demoBusy = false; $('btnDemo').disabled = false; $('btnDemo').textContent = t('demo.btn');
+  }
+}
+async function runDemoOpen() {
+  if (!lastDemo?.record || !lastDemo.shares) return;
+  const picked = [...document.querySelectorAll('#demoPainel input[name="demoParte"]:checked')].map(el => +el.value);
+  lastDemo.picked = picked;
+  const estado = $('demoEstado');
+  if (picked.length === 1) {
+    lastDemo.opened = null;
+    lastDemo.status = { cls: 'aviso-erro', text: () => t('demo.oneFails') };
+    renderDemo(false);
+    const el = $('demoEstado'); if (el) { el.hidden = false; el.focus({ preventScroll: true }); }
+    return;
+  }
+  if (picked.length !== 2) {
+    lastDemo.opened = null;
+    lastDemo.status = { cls: 'aviso-erro', text: () => t('demo.needPick') };
+    renderDemo(false);
+    return;
+  }
+  if (estado) { estado.hidden = false; estado.className = 'mute'; estado.textContent = t('demo.checking'); }
+  try {
+    const opened = await openDemoWithShares(lastDemo.record, [lastDemo.shares[picked[0]], lastDemo.shares[picked[1]]]);
+    lastDemo.opened = opened;
+    lastDemo.status = { cls: 'teste-ok', text: () => t('demo.opened') };
+    renderDemo(false);
+  } catch (e) {
+    lastDemo.opened = null;
+    lastDemo.status = { cls: 'aviso-erro', text: () => e?.code === 'one' ? t('demo.oneFails') : t('demo.failed') };
+    renderDemo(false);
+  }
+}
+function exitDemo() {
+  lastDemo = null; demoBusy = false;
+  const sec = $('demo'); if (sec) sec.hidden = true;
+  $('demoPainel')?.replaceChildren();
+  $('btnDemo').disabled = false; $('btnDemo').textContent = t('demo.btn');
+  $('guardar')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('carta')?.focus({ preventScroll: true });
+}
+$('btnDemo').onclick = () => startDemo();
+$('btnDemoSair').onclick = () => exitDemo();
 
 applyLang();
 handleCardHash();

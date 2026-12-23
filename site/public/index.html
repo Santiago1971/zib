@@ -34,12 +34,13 @@
 <script type="application/ld+json" src="/zib-ld.json"></script>
 <link rel="stylesheet" href="/css/base.css" integrity="sha384-2+2MqO0rDEi60/EdtWR3QWsyh0k0DWEpF7ZTuGygyruywmXIN45e+ftCbKZjghnD">
 <link rel="stylesheet" href="/css/tema-zib.css" integrity="sha384-7sgQw2aYF/03JdQI48ITaGj8Z04wWgBHjo6IQ5u2QvfjVpNG7E4VuzltCXjN2dXz">
-<link rel="stylesheet" href="/style.css" integrity="sha384-XnhE4VYt8yKO+qb/kgBbzB8Zntdu2w5bZQpzYabEh4bjFZ2ZIHKNdTIyt3Uez7kW">
+<link rel="stylesheet" href="/style.css" integrity="sha384-8kt8idYW7KmoO1ODilpykV+Q/S0kVwNwkmYCwzAHkSIV/LoC64PnGYS+nDU1xI1+">
 <link rel="modulepreload" href="/zib-crypto.js" integrity="sha384-gy1eAtEKQokaup2jGYqMNCSgxqx14F83O9QGSYyN5vX3X9lMtQqUlSm/ADIIR9sS">
-<link rel="modulepreload" href="/i18n.js" integrity="sha384-mi7jOjDFfMqi9/y2QVLR3X9U/rUP3C3rSHUpBaX0BD9lf0G6ACObZAuUQmXuWo/9">
+<link rel="modulepreload" href="/i18n.js" integrity="sha384-UZxaa67BODZeVuwDX/dUlaH2by1zxsCgPwemcYfF37XkLg/DCnqqgZRIjcs3BRjd">
 <link rel="modulepreload" href="/wordlist.js" integrity="sha384-dodTQI5ywpm6wCoPqkZicNpbWZSwhVNH1db0xHGct4nKzGqRhqXYeiWNzHzkIavn">
 <link rel="modulepreload" href="/zib-card.js" integrity="sha384-6q3a6Mp2OFmVUR1QOuzSfLREMmy6hTJAOmczWycIh55D6TZvfRiJ8kddiNNopNGv">
 <link rel="modulepreload" href="/zib-verify.js" integrity="sha384-vztmGhUSqqCHnEX9Iq+NbM8KCbeMUuAYs1Glsp1ft4JSoNWshRRdPDg/yt+ihCYa">
+<link rel="modulepreload" href="/zib-demo.js" integrity="sha384-rjur7bSofyDAb3gkOJD13OdnpYFsQfaaQHQ6FcF5UZntkk89pFsBmarEcES+ib5b">
 </head>
 <body>
 <header class="bar" data-i18n="banner">Versão 1.0. Guarda sempre outra cópia do que for importante.</header>
@@ -69,12 +70,20 @@
     <h1 data-i18n="hero.h1">Deixa à tua família o que ela precisa de saber.</h1>
     <p class="lead" data-i18n="hero.lead">Abre-se com um cartão.</p>
     <p data-i18n="hero.p">Se te acontecer alguma coisa, onde está tudo? No Zib deixas onde estão as chaves, as contas, os seguros e o que fazer. É um cofre gratuito. Não é um chat.</p>
-    <p class="actions"><a class="btn" href="#guardar" data-i18n="cta">Guardar um cofre</a></p>
+    <p class="actions"><a class="btn" href="#guardar" data-i18n="cta">Guardar um cofre</a> <button class="btn ghost" type="button" id="btnDemo" data-i18n="demo.btn">Experimentar com um cofre fictício</button></p>
     <p class="stored" data-i18n="hero.stored">Guardamos só o cofre cifrado e a sua data de validade. Nunca vemos a frase, a carta nem os ficheiros.</p>
     <p class="stored" data-i18n="hero.stats">Guardamos apenas totais diários anónimos de utilização, sem cookies, sem IP e sem dados pessoais.</p>
   </div>
   <img class="mark" src="/icon-512.png" data-i18n-attr="alt:hero.markAlt" alt="Logótipo Zib: Z dourado com fechadura" width="512" height="512">
 </header>
+
+<section id="demo" hidden>
+  <h2 data-i18n="demo.h2">Demonstração com um cofre fictício</h2>
+  <div class="notice" data-i18n="demo.banner">Isto é uma demonstração fictícia. Nada é enviado ao servidor e não há palavras-passe.</div>
+  <p data-i18n="demo.lead">Vais ver 4 partes de exemplo. Uma parte sozinha não abre nada. Quaisquer 2 abrem a carta fictícia, aqui no teu browser.</p>
+  <div id="demoPainel" class="result" aria-live="polite" tabindex="-1"></div>
+  <p class="actions"><button class="btn ghost" type="button" id="btnDemoSair" data-i18n="demo.exit">Sair da demonstração e criar o meu cofre</button></p>
+</section>
 
 <section>
   <h2 data-i18n="ex.h2">O que podes deixar</h2>
@@ -136,6 +145,8 @@
       <button class="btn ghost" id="btnPartes" data-i18n="open.partsBtn">Abrir com duas partes</button></div>
   </div>
   <div id="aberto" class="result" hidden aria-live="polite" tabindex="-1"></div>
+  <p class="offline-help"><a href="/zib-abrir-offline.html" download="zib-abrir-offline.html" data-i18n="open.offline">Descarregar o abridor offline (um ficheiro HTML)</a></p>
+  <p class="mute small" data-i18n="open.offlineHelp">Se um dia o sítio não estiver disponível, abre a cópia cifrada com este ficheiro, sem internet e sem servidor. O ficheiro não traz dados do teu cofre.</p>
 </section>
 
 <section class="grid2">
@@ -179,5 +190,5 @@
 </footer>
 </div>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-<script type="module" src="/app.js" integrity="sha384-QlXA/4orr05P8BZeELyid2rQc5ZskHYcRkMehViwHuRtykitUEdtWfzLJYL+AyYn"></script>
+<script type="module" src="/app.js" integrity="sha384-3qhuXlSjzFQKGbZw6fQL0d388jJPugb9kRIjXY9wka5mxNvY6gkJq+kIsQJrloov"></script>
 </body></html>
