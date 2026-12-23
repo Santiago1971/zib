@@ -83,7 +83,9 @@ test('offline: make-offline gera zib-abrir-offline.html autónomo, sem dados de 
   assert.equal(pub, generated);
   assert.ok(pub.includes(fs.readFileSync(path.join(root, 'public/zib-crypto.js'), 'utf8')));
   assert.ok(pub.includes(fs.readFileSync(path.join(root, 'public/wordlist.js'), 'utf8')));
+  assert.ok(pub.includes(fs.readFileSync(path.join(root, 'public/zib-verify.js'), 'utf8')));
   assert.match(pub, /connect-src 'none'/);
+  assert.match(pub, /Verificar uma parte sozinha/);
   assert.ok(!/"v"\s*:\s*2/.test(pub) && !/"wraps"\s*:/.test(pub), 'sem registo de cofre embutido');
   assert.match(buildSrc, /make-offline\.mjs/);
   assert.match(buildSrc, /\/zib-abrir-offline\.html/);
