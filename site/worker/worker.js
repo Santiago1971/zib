@@ -187,6 +187,20 @@ export const HOW_I18N = {
     desc: 'Marche à suivre pour confirmer, en mode avion ou avec file://, que la phrase, la lettre et les fichiers ne quittent pas votre appareil. AES-GCM dans le navigateur, partage 2 parmi 4, 5 ans, gratuit.',
     ogAlt: 'Page Zib\u00a0: comment vérifier que rien ne quitte le navigateur.' },
 };
+export const CHECKLIST_I18N = {
+  pt: { html: 'pt-PT', og: 'pt_PT', img: 'og-image-pt.png',
+    title: 'Lista A4 para preparar o cofre Zib',
+    desc: 'Folha imprimível numa página A4: o que incluir na carta do cofre antes de cifrar, o que nunca guardar, e os avisos do Zib. Gratuito, sem conta.',
+    ogAlt: 'Lista Zib numa folha A4: o que incluir na carta do cofre e o que nunca guardar.' },
+  en: { html: 'en-GB', og: 'en_GB', img: 'og-image-en.png',
+    title: 'A4 checklist to prepare a Zib vault',
+    desc: 'A printable A4 sheet: what to include in the vault letter before you encrypt it, what never to store, and the Zib notices. Free, no account.',
+    ogAlt: 'Zib A4 checklist: what to include in the vault letter and what never to store.' },
+  fr: { html: 'fr-FR', og: 'fr_FR', img: 'og-image-fr.png',
+    title: 'Liste A4 pour préparer le coffre Zib',
+    desc: 'Feuille imprimable sur une page A4\u00a0: que mettre dans la lettre du coffre avant de la chiffrer, ce qu’il ne faut jamais garder, et les avis de Zib. Gratuit, sans compte.',
+    ogAlt: 'Liste Zib sur une feuille A4\u00a0: que mettre dans la lettre du coffre et ce qu’il ne faut jamais garder.' },
+};
 const escAttr = (v) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 export function localizeHead(html, lang, origin) {
   const h = HEAD_I18N[lang]; if (!h) return html;
@@ -239,10 +253,28 @@ export function localizeHowHead(html, lang, origin) {
   ];
   return steps.reduce((acc, f) => f(acc), html);
 }
+export function localizeChecklistHead(html, lang, origin) {
+  const h = CHECKLIST_I18N[lang]; if (!h) return html;
+  const others = Object.keys(CHECKLIST_I18N).filter(l => l !== lang);
+  let alt = 0;
+  const meta = (attr, name, val) => (s) => s.replace(new RegExp(`(<meta ${attr}="${name}"[^>]*?content=")[^"]*(")`), `$1${escAttr(val)}$2`);
+  const steps = [
+    (s) => s.replace(/<html lang="[^"]*">/, `<html lang="${h.html}">`),
+    (s) => s.replace(/(<title[^>]*>)[^<]*(<\/title>)/, `$1${escAttr(h.title)}$2`),
+    meta('name', 'description', h.desc), meta('property', 'og:title', h.title), meta('property', 'og:description', h.desc),
+    meta('property', 'og:locale', h.og), meta('property', 'og:url', `${origin}/checklist?lang=${lang}`), meta('property', 'og:image:alt', h.ogAlt),
+    meta('property', 'og:image', `${origin}/${h.img}`), meta('name', 'twitter:image', `${origin}/${h.img}`),
+    meta('name', 'twitter:title', h.title), meta('name', 'twitter:description', h.desc),
+    (s) => s.replace(/(<meta property="og:locale:alternate" content=")[^"]*(")/g, (_, a, b) => a + CHECKLIST_I18N[others[alt++]].og + b),
+    (s) => s.replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${origin}/checklist?lang=${lang}$2`),
+  ];
+  return steps.reduce((acc, f) => f(acc), html);
+}
 export function assetPath(pathname) {
   if (pathname === '/') return '/index.html';
   if (pathname === '/guia') return '/guia.html';
   if (pathname === '/como-funciona') return '/como-funciona.html';
+  if (pathname === '/checklist') return '/checklist.html';
   return pathname;
 }
 
@@ -348,6 +380,7 @@ async function serveAsset(req, env, url) {
   const home = url.pathname === '/' || url.pathname === '/index.html';
   const guide = url.pathname === '/guia' || url.pathname === '/guia.html';
   const how = url.pathname === '/como-funciona' || url.pathname === '/como-funciona.html';
+  const checklist = url.pathname === '/checklist' || url.pathname === '/checklist.html';
   if (res.ok && home && HEAD_I18N[lang]) {
     const html = localizeHead(await res.text(), lang, CANONICAL_ORIGIN);
     res = new Response(html, { status: res.status, headers: res.headers });
@@ -360,7 +393,11 @@ async function serveAsset(req, env, url) {
     const html = localizeHowHead(await res.text(), lang, CANONICAL_ORIGIN);
     res = new Response(html, { status: res.status, headers: res.headers });
   }
-  if (res.ok && (guide || how)) {
+  if (res.ok && checklist && CHECKLIST_I18N[lang]) {
+    const html = localizeChecklistHead(await res.text(), lang, CANONICAL_ORIGIN);
+    res = new Response(html, { status: res.status, headers: res.headers });
+  }
+  if (res.ok && (guide || how || checklist)) {
     const headers = new Headers(res.headers);
     headers.set('content-type', 'text/html; charset=utf-8');
     res = new Response(req.method === 'HEAD' ? null : res.body, { status: res.status, headers });

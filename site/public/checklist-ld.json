@@ -1,0 +1,68 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "name": "Lista A4 para preparar o cofre Zib",
+      "alternateName": [
+        "A4 checklist to prepare a Zib vault",
+        "Liste A4 pour préparer le coffre Zib"
+      ],
+      "description": "Folha imprimível numa página A4 para preparar o conteúdo do cofre Zib antes de o cifrar: o que incluir na carta, o que nunca guardar, e os avisos do Zib.",
+      "inLanguage": ["pt-PT", "en-GB", "fr-FR"],
+      "url": "https://zib.botvow.org/checklist",
+      "isAccessibleForFree": true
+    },
+    {
+      "@type": "HowTo",
+      "name": "Preparar a carta do cofre Zib numa folha A4",
+      "description": "Imprime a lista, preenche o sítio dos seguros, bancos, documentos, contactos e assinaturas, deixa de fora palavras-passe e códigos, e só depois cifra a carta.",
+      "inLanguage": ["pt-PT", "en-GB", "fr-FR"],
+      "url": "https://zib.botvow.org/checklist",
+      "totalTime": "PT15M",
+      "tool": [
+        { "@type": "HowToTool", "name": "Folha A4 impressa" },
+        { "@type": "HowToTool", "name": "Zib" }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Imprimir a folha A4",
+          "text": "Imprime a lista numa só folha A4 e preenche-a à mão, antes de escreveres a carta."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Anotar o que incluir",
+          "text": "Anota seguros, bancos e finanças sem palavras-passe, documentos físicos importantes, contactos de confiança e assinaturas a cancelar ou transferir."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Deixar de fora o que nunca se guarda",
+          "text": "Não escrevas palavras-passe, PIN, códigos bancários, cartões matriz, frases-semente nem chaves privadas. O Zib não substitui um testamento legal."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Cifrar a carta no Zib",
+          "text": "Escreve a carta no Zib. A cifra AES-GCM acontece no navegador. O acesso repartido 2 de 4 (Shamir) é opcional. O prazo é 5 anos. É sempre gratuito, sem conta."
+        }
+      ]
+    },
+    {
+      "@type": "ItemList",
+      "name": "O que incluir na carta do cofre antes de cifrar",
+      "url": "https://zib.botvow.org/checklist",
+      "numberOfItems": 5,
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Seguros: vida, casa, automóvel e saúde" },
+        { "@type": "ListItem", "position": 2, "name": "Bancos e finanças, sem palavras-passe" },
+        { "@type": "ListItem", "position": 3, "name": "Documentos físicos importantes" },
+        { "@type": "ListItem", "position": 4, "name": "Contactos de confiança e as 4 partes do cofre" },
+        { "@type": "ListItem", "position": 5, "name": "Assinaturas e contas recorrentes a cancelar ou transferir" }
+      ]
+    }
+  ]
+}

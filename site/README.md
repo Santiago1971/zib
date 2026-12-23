@@ -12,7 +12,7 @@ Só precisam de Node.js 22 (sem dependências):
 npm test --prefix site
 ```
 
-Cobrem a cifra (AES-GCM, Shamir 2-de-4, formato 2, abertura do formato 1), as validações do Worker, a falha fechada sem segredos nem limites, os cabeçalhos de segurança (CSP, nosniff, X-Frame-Options, Referrer-Policy), o SRI, as três línguas, a API v1 com prova de trabalho, o abridor offline (incluindo a verificação de 1 parte sozinha, sem rede), a demonstração local, o guia imprimível `/guia`, a página de transparência `/como-funciona`, a verificação local de 1 parte sozinha, `llms.txt`, o manifesto MCP e os contadores agregados.
+Cobrem a cifra (AES-GCM, Shamir 2-de-4, formato 2, abertura do formato 1), as validações do Worker, a falha fechada sem segredos nem limites, os cabeçalhos de segurança (CSP, nosniff, X-Frame-Options, Referrer-Policy), o SRI, as três línguas, a API v1 com prova de trabalho, o abridor offline (incluindo a verificação de 1 parte sozinha, sem rede), a demonstração local, o guia imprimível `/guia`, a página de transparência `/como-funciona`, a lista A4 `/checklist`, a verificação local de 1 parte sozinha, `llms.txt`, o manifesto MCP e os contadores agregados.
 
 ## Confirmar que a produção serve este código
 
@@ -30,7 +30,7 @@ Desde 17/12/2026 o Worker guarda só totais por dia (UTC) numa chave `stats:AAAA
 
 ## Correr localmente
 
-O abridor offline descarregável (`/zib-abrir-offline.html`) é gerado por `node scripts/make-offline.mjs` e também pelo `build.mjs`. Abre o registo cifrado e verifica 1 parte sozinha, nas três línguas, sem rede. O guia imprimível está em `/guia` (e `/guia.html`). A página de transparência está em `/como-funciona` (e `/como-funciona.html`). `llms.txt` e `/.well-known/mcp.json` descrevem o sítio e o servidor MCP para agentes.
+O abridor offline descarregável (`/zib-abrir-offline.html`) é gerado por `node scripts/make-offline.mjs` e também pelo `build.mjs`. Abre o registo cifrado e verifica 1 parte sozinha, nas três línguas, sem rede. O guia imprimível está em `/guia` (e `/guia.html`). A página de transparência está em `/como-funciona` (e `/como-funciona.html`). A lista A4 para preparar a carta está em `/checklist` (e `/checklist.html`). `llms.txt` e `/.well-known/mcp.json` descrevem o sítio e o servidor MCP para agentes.
 
 ```bash
 cd site && npm run dev   # http://localhost:8787, KV e limites em memória (ZIB_DEV=1 só aqui)

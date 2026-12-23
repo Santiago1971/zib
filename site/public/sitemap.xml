@@ -58,6 +58,20 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://zib.botvow.org/como-funciona"/>
   </url>
   <url>
+    <loc>https://zib.botvow.org/checklist</loc>
+    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://zib.botvow.org/checklist?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://zib.botvow.org/checklist?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://zib.botvow.org/checklist?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zib.botvow.org/checklist"/>
+  </url>
+  <url>
+    <loc>https://zib.botvow.org/checklist.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://zib.botvow.org/checklist?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://zib.botvow.org/checklist?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://zib.botvow.org/checklist?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zib.botvow.org/checklist"/>
+  </url>
+  <url>
     <loc>https://zib.botvow.org/llms.txt</loc>
   </url>
   <url>
