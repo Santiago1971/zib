@@ -34,11 +34,12 @@
 <script type="application/ld+json" src="/zib-ld.json"></script>
 <link rel="stylesheet" href="/css/base.css" integrity="sha384-2+2MqO0rDEi60/EdtWR3QWsyh0k0DWEpF7ZTuGygyruywmXIN45e+ftCbKZjghnD">
 <link rel="stylesheet" href="/css/tema-zib.css" integrity="sha384-7sgQw2aYF/03JdQI48ITaGj8Z04wWgBHjo6IQ5u2QvfjVpNG7E4VuzltCXjN2dXz">
-<link rel="stylesheet" href="/style.css" integrity="sha384-LD2P//uIR7yT32BsHVJ5d5vZpdv2XM4XoWlNiImII96lbV0WIunuZiOwQ/8czyzn">
+<link rel="stylesheet" href="/style.css" integrity="sha384-XnhE4VYt8yKO+qb/kgBbzB8Zntdu2w5bZQpzYabEh4bjFZ2ZIHKNdTIyt3Uez7kW">
 <link rel="modulepreload" href="/zib-crypto.js" integrity="sha384-gy1eAtEKQokaup2jGYqMNCSgxqx14F83O9QGSYyN5vX3X9lMtQqUlSm/ADIIR9sS">
-<link rel="modulepreload" href="/i18n.js" integrity="sha384-EJ9F5D+vPwEloMeTWCa9GuypoHTikFICaADdYtfuTsWPxdd0mYF5wz67wmaX6QvC">
+<link rel="modulepreload" href="/i18n.js" integrity="sha384-mi7jOjDFfMqi9/y2QVLR3X9U/rUP3C3rSHUpBaX0BD9lf0G6ACObZAuUQmXuWo/9">
 <link rel="modulepreload" href="/wordlist.js" integrity="sha384-dodTQI5ywpm6wCoPqkZicNpbWZSwhVNH1db0xHGct4nKzGqRhqXYeiWNzHzkIavn">
 <link rel="modulepreload" href="/zib-card.js" integrity="sha384-6q3a6Mp2OFmVUR1QOuzSfLREMmy6hTJAOmczWycIh55D6TZvfRiJ8kddiNNopNGv">
+<link rel="modulepreload" href="/zib-verify.js" integrity="sha384-vztmGhUSqqCHnEX9Iq+NbM8KCbeMUuAYs1Glsp1ft4JSoNWshRRdPDg/yt+ihCYa">
 </head>
 <body>
 <header class="bar" data-i18n="banner">Versão 1.0. Guarda sempre outra cópia do que for importante.</header>
@@ -106,6 +107,16 @@
     <span class="mute small" id="ficheiros" aria-live="polite">Até 3 documentos e 1 imagem, 4 MB cada.</span>
   </div>
   <label class="check"><input type="checkbox" id="split"> <span data-i18n="save.split">Repartir também por 4 pessoas (precisam de estar 2 para abrir)</span></label>
+  <div id="distFolhas" class="dist-folhas" hidden>
+    <p class="caps brass" data-i18n="dist.h">Como distribuir as 4 folhas pela família</p>
+    <ol>
+      <li data-i18n="dist.1">Fica com uma folha em casa, num envelope ou na pasta dos documentos.</li>
+      <li data-i18n="dist.2">Dá outra ao cônjuge, parceiro ou familiar mais próximo.</li>
+      <li data-i18n="dist.3">Dá a terceira a um filho, irmão ou amigo de confiança que viva fora de casa.</li>
+      <li data-i18n="dist.4">Guarda a quarta numa segunda localização segura, ou com outra pessoa de confiança.</li>
+    </ol>
+    <p data-i18n="dist.note">Ninguém abre o cofre sozinho com uma folha. Quaisquer 2 folhas abrem-no em segundos, mesmo que 1 ou 2 se percam.</p>
+  </div>
   <div id="turnstile" class="cf-turnstile" data-sitekey="0x4AAAAAAGYXdrbf2pxaoK5v" data-language="pt-PT"></div>
   <button class="btn" id="btnGuardar" data-i18n="save.btn">Guardar</button>
   <div id="avisoGuardar" class="aviso-erro" role="alert" hidden tabindex="-1"></div>
@@ -131,6 +142,7 @@
   <div><h2 data-i18n="card.h2">O cartão</h2>
     <p data-i18n="card.p1">A frase é o acesso ao cofre. Imprime o cartão e entrega-o a uma pessoa da tua confiança. O cartão traz instruções para quem o encontrar.</p>
     <p data-i18n="card.p2">Se escolheres repartir, cada uma das 4 pessoas recebe uma parte diferente. Uma parte sozinha não abre nada. Duas juntas abrem. Tu continuas a poder abrir só com a frase.</p>
+    <p data-i18n="card.p3">Espalha as 4 folhas por pessoas e sítios diferentes. Uma folha sozinha não abre nada; quaisquer 2 abrem, mesmo que 1 ou 2 se percam.</p>
     <p class="wordlist-note" data-i18n="card.wordlist" hidden></p></div>
   <div><h2 data-i18n="fits.h2">O que cabe no cofre</h2>
     <p data-i18n="fits.p1">Uma carta, até três documentos (PDF ou Word) e uma imagem, com 4 MB cada.</p>
@@ -167,5 +179,5 @@
 </footer>
 </div>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-<script type="module" src="/app.js" integrity="sha384-WUTuvC2hiDjdj2XmMgoxkPHrNWzYGg35aflUaQYP6Pv8ZshZm2VHqJQEQaBnLPs8"></script>
+<script type="module" src="/app.js" integrity="sha384-QlXA/4orr05P8BZeELyid2rQc5ZskHYcRkMehViwHuRtykitUEdtWfzLJYL+AyYn"></script>
 </body></html>

@@ -2,7 +2,7 @@
 import fs from 'node:fs'; import { applySri } from './sri.mjs';
 fs.writeFileSync('public/index.html', applySri(fs.readFileSync('public/index.html', 'utf8')));
 const files = { '/index.html':'text/html; charset=utf-8', '/style.css':'text/css; charset=utf-8', '/css/base.css':'text/css; charset=utf-8', '/css/tema-zib.css':'text/css; charset=utf-8', '/app.js':'text/javascript; charset=utf-8',
-  '/zib-crypto.js':'text/javascript; charset=utf-8', '/i18n.js':'text/javascript; charset=utf-8', '/wordlist.js':'text/javascript; charset=utf-8', '/zib-card.js':'text/javascript; charset=utf-8', '/selo.svg':'image/svg+xml',
+  '/zib-crypto.js':'text/javascript; charset=utf-8', '/i18n.js':'text/javascript; charset=utf-8', '/wordlist.js':'text/javascript; charset=utf-8', '/zib-card.js':'text/javascript; charset=utf-8', '/zib-verify.js':'text/javascript; charset=utf-8', '/selo.svg':'image/svg+xml',
   '/fonts/OFL-LibreBaskerville.txt':'text/plain; charset=utf-8', '/fonts/OFL-Outfit.txt':'text/plain; charset=utf-8',
   '/llms.txt':'text/plain; charset=utf-8', '/sitemap.xml':'application/xml; charset=utf-8',
   '/robots.txt':'text/plain; charset=utf-8', '/zib-ld.json':'application/ld+json; charset=utf-8' };

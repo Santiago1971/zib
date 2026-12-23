@@ -1,4 +1,5 @@
 import * as Z from './zib-crypto.js';
+import { openSavedPhrase, openSavedShares } from './zib-verify.js';
 import { makeCardUrl, parseCardHash, generateQr, qrToSvg, buildCardPdf } from './zib-card.js';
 import { LANGS, HTML_LANG, OG_LOCALE, DATE_LOCALE, TURNSTILE_LANG, STORAGE_KEY, MODELOS, detectLang, normLang, t as tr } from './i18n.js';
 const $ = (id) => document.getElementById(id);
@@ -34,7 +35,7 @@ function applyLang() {
   document.querySelectorAll('meta[property="og:locale:alternate"]').forEach((m, i) => m.setAttribute('content', LANGS.filter(l => l !== lang).map(l => OG_LOCALE[l])[i]));
   document.querySelector('link[rel="canonical"]')?.setAttribute('href', `${ORIGIN}/?lang=${lang}`);
   document.querySelectorAll('.langs a[data-lang]').forEach(a => { if (a.dataset.lang === lang) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
-  renderModelos(); showFiles();
+  renderModelos(); showFiles(); syncSplitHelp();
   if (!busy) $('btnGuardar').textContent = t('save.btn');
   if (lastSaveError && !$('avisoGuardar').hidden) $('avisoGuardar').textContent = lastSaveError();
   if (lastSaved) renderSaved(false);
@@ -78,6 +79,8 @@ const fileErr = (key, params) => Object.assign(new Error(key), { zibKey: key, zi
 const readFile = (f) => new Promise((ok, ko) => { if (f.size > MAX) return ko(fileErr('err.tooBig', { name: f.name }));
   const r = new FileReader(); r.onload = () => ok({ nome: f.name, tipo: f.type || 'application/octet-stream', dados: r.result.split(',')[1] }); r.onerror = ko; r.readAsDataURL(f); });
 function showFiles() { const n = [...docs, ...(img ? [img] : [])].map(f => f.nome); $('ficheiros').textContent = n.length ? n.join(', ') : t('save.filesHint'); }
+function syncSplitHelp() { const box = $('distFolhas'); if (box) box.hidden = !$('split')?.checked; }
+$('split').onchange = syncSplitHelp;
 function showSaveError(makeText) {
   lastSaveError = typeof makeText === 'function' ? makeText : () => makeText;
   const el = $('avisoGuardar');
@@ -141,11 +144,88 @@ function downloadCardPdf(kind, palavras, validade, partIndex = 0) {
   const name = isPart ? t('cardp.partPdfName', { n: partIndex }) : t('cardp.pdfName');
   baixar(new Blob([pdf], { type: 'application/pdf' }), name);
 }
+function distHtml() {
+  return `<div class="dist-folhas"><p class="caps brass">${esc(t('dist.h'))}</p><ol>
+    <li>${esc(t('dist.1'))}</li><li>${esc(t('dist.2'))}</li><li>${esc(t('dist.3'))}</li><li>${esc(t('dist.4'))}</li>
+    </ol><p>${esc(t('dist.note'))}</p></div>`;
+}
+function testHtml(shares) {
+  const parts = shares ? `<p>${esc(t('test.partsFirst'))}</p>
+    <p>${esc(t('test.partsLead'))}</p>
+    <fieldset class="teste-folhas"><legend>${esc(t('test.pick'))}</legend>
+      ${[1, 2, 3, 4].map(n => `<label><input type="checkbox" name="testeFolha" value="${n - 1}"${n <= 2 ? ' checked' : ''}> ${esc(t('test.sheet', { n }))}</label>`).join('')}
+    </fieldset>
+    <button class="btn" type="button" id="btnTesteFolhas">${esc(t('test.partsBtn'))}</button>
+    <details class="teste-colar"><summary>${esc(t('test.pasteSummary'))}</summary>
+      <label class="caps brass" for="testeParte1">${esc(t('test.part1Ph'))}</label>
+      <textarea id="testeParte1" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+      <label class="caps brass" for="testeParte2">${esc(t('test.part2Ph'))}</label>
+      <textarea id="testeParte2" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+      <button class="btn ghost" type="button" id="btnTesteColar">${esc(t('test.pasteBtn'))}</button>
+    </details>` : '';
+  return `<div class="teste-guardar" id="testeGuardar">
+    <h3>${esc(t('test.h'))}</h3>
+    <p>${esc(t('test.lead'))}</p>
+    ${parts}
+    <p>${esc(t('test.phraseLead'))}</p>
+    <label class="caps brass" for="testeFrase">${esc(t('test.phrasePh'))}</label>
+    <textarea id="testeFrase" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+    <button class="btn ghost" type="button" id="btnTesteFrase">${esc(t('test.phraseBtn'))}</button>
+    <p id="testeEstado" role="alert" aria-live="polite" tabindex="-1" hidden></p>
+  </div>`;
+}
+function showTestStatus(text, cls) {
+  const el = $('testeEstado'); if (!el) return;
+  el.hidden = false; el.className = cls; el.textContent = text;
+  el.focus({ preventScroll: true });
+  el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function restoreTestStatus() {
+  if (!lastSaved?.testStatus) return;
+  const el = $('testeEstado'); if (!el) return;
+  el.hidden = false; el.className = lastSaved.testStatus.cls; el.textContent = lastSaved.testStatus.text();
+}
+async function runSaveTest(kind) {
+  if (!lastSaved?.record) return;
+  const estado = $('testeEstado');
+  if (estado) { estado.hidden = false; estado.className = 'mute'; estado.textContent = t('test.checking'); }
+  try {
+    let opened;
+    if (kind === 'frase') {
+      opened = await openSavedPhrase(lastSaved.record, $('testeFrase').value);
+    } else if (kind === 'folhas') {
+      const picked = [...document.querySelectorAll('#testeGuardar input[name="testeFolha"]:checked')].map(el => +el.value);
+      if (picked.length !== 2) {
+        lastSaved.testStatus = { cls: 'aviso-erro', text: () => t('test.needTwo') };
+        showTestStatus(t('test.needTwo'), 'aviso-erro');
+        return;
+      }
+      opened = await openSavedShares(lastSaved.record, lastSaved.shares[picked[0]], lastSaved.shares[picked[1]]);
+    } else {
+      opened = await openSavedShares(lastSaved.record, $('testeParte1').value, $('testeParte2').value);
+    }
+    if (typeof opened?.carta !== 'string') throw new Error('fail');
+    if ($('testeFrase')) $('testeFrase').value = '';
+    if ($('testeParte1')) { $('testeParte1').value = ''; $('testeParte2').value = ''; }
+    lastSaved.testStatus = { cls: 'teste-ok', text: () => kind === 'frase' ? t('test.okPhrase') : t('test.okParts') };
+    showTestStatus(lastSaved.testStatus.text(), 'teste-ok');
+  } catch (e) {
+    const text = () => e?.name === 'OperationError' ? t('open.wrongKey') : inputMessage(e, kind === 'frase' ? 'frase' : 'partes');
+    lastSaved.testStatus = { cls: 'aviso-erro', text };
+    showTestStatus(text(), 'aviso-erro');
+  }
+}
+function bindSaveTest() {
+  $('btnTesteFrase') && ($('btnTesteFrase').onclick = () => runSaveTest('frase'));
+  $('btnTesteFolhas') && ($('btnTesteFolhas').onclick = () => runSaveTest('folhas'));
+  $('btnTesteColar') && ($('btnTesteColar').onclick = () => runSaveTest('colar'));
+}
 function renderSaved(focus = true) {
   const { phrase, shares, expiresAt } = lastSaved, out = $('resultado');
   out.hidden = false;
-  const sharesHtml = shares ? `<p>${esc(t('res.sharesIntro'))}</p><ol class="shares">${shares.map((s, i) => `<li class="share-card" lang="${HTML_LANG[lang]}"><div class="cartao-corpo"><div class="cartao-texto"><p class="caps brass">Zib — ${esc(t('cardp.partTitle', { n: i + 1 }))}</p><p class="share-words" lang="pt-PT">${esc(s)}</p><p class="small mute">${esc(t('cardp.partFound', { host: cardHost(), date: fmt(expiresAt) }))}</p><p class="share-actions"><button class="btn ghost" type="button" data-part-pdf="${i}">${esc(t('res.partPdf', { n: i + 1 }))}</button></p></div>${qrBlock('part', s)}</div></li>`).join('')}</ol>` : '';
+  const sharesHtml = shares ? `${distHtml()}<p>${esc(t('res.sharesIntro'))}</p><ol class="shares">${shares.map((s, i) => `<li class="share-card" lang="${HTML_LANG[lang]}"><div class="cartao-corpo"><div class="cartao-texto"><p class="caps brass">Zib — ${esc(t('cardp.partTitle', { n: i + 1 }))}</p><p class="share-words" lang="pt-PT">${esc(s)}</p><p class="small mute">${esc(t('cardp.partFound', { host: cardHost(), date: fmt(expiresAt) }))}</p><p class="share-actions"><button class="btn ghost" type="button" data-part-pdf="${i}">${esc(t('res.partPdf', { n: i + 1 }))}</button></p></div>${qrBlock('part', s)}</div></li>`).join('')}</ol>` : '';
   out.innerHTML = `<p class="caps brass">${esc(t('res.saved', { date: fmt(expiresAt) }))}</p>
+    ${testHtml(shares)}
     <p>${esc(t('res.phraseIntro'))}</p>${cartao(t('cardp.title'), phrase, expiresAt)}
     <div class="card-actions"><button class="btn" type="button" id="baixarPdf">${esc(t('res.pdf'))}</button><button class="btn ghost" type="button" id="imprimir">${esc(t('res.print'))}</button></div>
     <p class="small mute pdf-note">${esc(t('res.pdfNote'))}</p>
@@ -155,6 +235,7 @@ function renderSaved(focus = true) {
   out.querySelectorAll('button[data-part-pdf]').forEach(btn => {
     btn.onclick = () => { const i = +btn.dataset.partPdf; downloadCardPdf('part', shares[i], expiresAt, i + 1); };
   });
+  bindSaveTest(); restoreTestStatus();
   if (focus) focusResult(out);
 }
 $('btnGuardar').onclick = async () => {
@@ -170,7 +251,7 @@ $('btnGuardar').onclick = async () => {
     catch { r = { ok: false, code: 'generic' }; }
     if (!r.ok) { const fail = new Error('save'); fail.api = r; throw fail; }
     $('carta').value = ''; docs = []; img = null; showFiles();
-    lastSaved = { phrase, shares, expiresAt: record.expiresAt }; lastOpenError = null; renderSaved(true);
+    lastSaved = { phrase, shares, expiresAt: record.expiresAt, record, testStatus: null }; lastOpenError = null; renderSaved(true);
   } catch (e) { showSaveError(() => e.api ? apiError(e.api) : (e.message || t('err.notSaved'))); }
   finally { window.turnstile?.reset?.(); busy = false; $('btnGuardar').disabled = false; $('btnGuardar').textContent = t('save.btn'); }
 };
