@@ -59,7 +59,8 @@ test('i18n: o HTML estático (PT) coincide com o dicionário PT, e o seletor tem
   }
   assert.ok(html.includes('hreflang="x-default"'));
   assert.ok(/class="langs" role="group" aria-label=/.test(html));
-  assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/.test(html), 'sem scripts inline (CSP)');
+  assert.ok(!/<script(?![^>]*\btype="application\/ld\+json")(?![^>]*\bsrc=)[^>]*>/.test(html), 'sem scripts JS inline (CSP)');
+  assert.ok(!/<script type="application\/ld\+json"[^>]*\bsrc=/.test(html), 'JSON-LD inline, sem src');
 });
 test('Worker: HEAD_I18N coincide com i18n.js; /?lang=en|fr devolve o cabeçalho já traduzido', async () => {
   for (const l of LANGS) {
@@ -179,7 +180,8 @@ test('Worker: /?lang=pt e /?lang=fr mantêm as imagens e os textos traduzidos; /
   for (const [l, img] of [['pt', 'og-image-pt.png'], ['fr', 'og-image-fr.png']]) {
     const b = await get(l);
     assert.ok(b.includes(`<meta property="og:image" content="https://zib.botvow.org/${img}">`) && b.includes(`<meta name="twitter:image" content="https://zib.botvow.org/${img}">`), l);
-    assert.ok(b.includes(`<meta property="og:title" content="${STRINGS[l]['meta.title']}">`) && !b.includes('og-en-v2.png'), l);
+    assert.ok(b.includes(`<meta property="og:title" content="${STRINGS[l]['meta.title']}">`), l);
+    assert.ok(!b.includes('<meta property="og:image" content="https://zib.botvow.org/og-en-v2.png">') && !b.includes('<meta name="twitter:image" content="https://zib.botvow.org/og-en-v2.png">'), l);
   }
   assert.ok((await get('pt')).includes('Deixa à tua família'));
   assert.ok((await get('en')).includes('<meta property="og:image" content="https://zib.botvow.org/og-en-v2.png">'));

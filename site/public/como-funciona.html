@@ -31,7 +31,56 @@
 <meta name="twitter:title" content="Como funciona o Zib — verifica tu próprio">
 <meta name="twitter:description" content="Passo a passo para confirmares, em modo avião ou com file://, que a frase, a carta e os ficheiros não saem do teu dispositivo. AES-GCM no browser, partilha 2 de 4, 5 anos, gratuito.">
 <meta name="twitter:image" content="https://zib.botvow.org/og-image-pt.png">
-<script type="application/ld+json" src="/como-funciona-ld.json"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "url": "https://zib.botvow.org/como-funciona",
+  "inLanguage": ["pt-PT", "en-GB", "fr-FR"],
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "A frase, a carta e os ficheiros saem do meu dispositivo?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Não. A cifra AES-GCM acontece no browser, com uma chave derivada localmente da frase. O servidor só recebe bytes cifrados e nunca vê a frase, a carta nem os ficheiros."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Posso testar em modo avião ou com file://?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Sim. Descarrega /zib-abrir-offline.html, desliga o Wi-Fi e os dados móveis ou abre o ficheiro com file://, verifica uma parte ou abre o cofre, e confirma no separador Rede que nada é enviado."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Como funciona a partilha 2 de 4?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "É uma partilha de Shamir verdadeira: quaisquer 2 das 4 partes abrem o cofre. 1 parte sozinha não revela nada sobre a carta, mas pode ser verificada localmente quanto à legibilidade e à integridade."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Quanto tempo fica guardado o cofre?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "O prazo é fixo: 5 anos. A data de validade aparece no cofre e no cartão. Não há conta."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "O Zib é pago?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Não. É sempre gratuito, sem contas e sem planos."
+      }
+    }
+  ]
+}
+</script>
 <link rel="stylesheet" href="/css/base.css" integrity="sha384-atr7QzzRt9gN1RwdEh8ny2kra6X4B+s2mU19tpp1snL7WiCrBq68Rj0PjcVOctjE">
 <link rel="stylesheet" href="/css/tema-zib.css" integrity="sha384-7sgQw2aYF/03JdQI48ITaGj8Z04wWgBHjo6IQ5u2QvfjVpNG7E4VuzltCXjN2dXz">
 <link rel="stylesheet" href="/como-funciona.css" integrity="sha384-G/J8Vz4r3COxsremFv2TAdHKE8WUhylbk46Jc10M+arLOjpvojtRjodXBHljlx4S">

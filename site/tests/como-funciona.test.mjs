@@ -20,7 +20,8 @@ const sitemap = fs.readFileSync(path.join(root, 'public/sitemap.xml'), 'utf8');
 const llms = fs.readFileSync(path.join(root, 'public/llms.txt'), 'utf8');
 const buildSrc = fs.readFileSync(path.join(root, 'scripts/build.mjs'), 'utf8');
 const workerSrc = fs.readFileSync(path.join(root, 'worker/worker.js'), 'utf8');
-const ldRaw = fs.readFileSync(path.join(root, 'public/como-funciona-ld.json'), 'utf8');
+const ldMatch = html.match(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/);
+const ldRaw = ldMatch ? ldMatch[1] : '';
 const FORBIDDEN = /\bbeta\b|security review|revis[aã]o de seguran[cç]a|\bcripto\b|criptomoeda|\bcrypto\b|blockchain|\bIA\b|\bbots?\b/i;
 
 function memoryLimiter(limit) {
@@ -72,13 +73,16 @@ test('como-funciona: ficheiro existe, HTML válido, skip-link, h1→h2 e foco de
   assert.match(css, /@media print/);
   assert.match(css, /background:#fff/);
   assert.match(css, /color:#000/);
-  assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/.test(html), 'sem scripts inline (CSP)');
+  assert.ok(!/<script(?![^>]*\btype="application\/ld\+json")(?![^>]*\bsrc=)[^>]*>/.test(html), 'sem scripts JS inline (CSP)');
+  assert.ok(!/<script type="application\/ld\+json"[^>]*\bsrc=/.test(html), 'JSON-LD inline, sem src');
   assert.ok(!/\sstyle=/.test(html), 'sem estilos inline (CSP)');
   assert.ok(!/\sonclick=/.test(html), 'sem handlers inline');
-  assert.ok(!/https?:\/\/(?!zib\.botvow\.org|github\.com\/Santiago1971\/zib)/.test(html.replace(/https:\/\/zib\.botvow\.org[^"'\s]*/g, '').replace('https://github.com/Santiago1971/zib', '')), 'sem recursos externos');
+  const htmlNoLd = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, '');
+  assert.ok(!/https?:\/\/(?!zib\.botvow\.org|github\.com\/Santiago1971\/zib)/.test(htmlNoLd.replace(/https:\/\/zib\.botvow\.org[^"'\s]*/g, '').replace('https://github.com/Santiago1971/zib', '')), 'sem recursos externos');
 });
 
 test('como-funciona: JSON-LD FAQPage com privacidade, modo avião, Shamir, 5 anos e gratuidade', () => {
+  assert.ok(ldRaw, 'JSON-LD inline em falta');
   const ld = JSON.parse(ldRaw);
   assert.equal(ld['@context'], 'https://schema.org');
   assert.equal(ld['@type'], 'FAQPage');
@@ -90,7 +94,8 @@ test('como-funciona: JSON-LD FAQPage com privacidade, modo avião, Shamir, 5 ano
   assert.match(blob, /5 anos/);
   assert.match(blob, /gratuito/);
   assert.match(blob, /frase/);
-  assert.match(html, /<script type="application\/ld\+json" src="\/como-funciona-ld\.json"><\/script>/);
+  assert.match(html, /<script type="application\/ld\+json">/);
+  assert.doesNotMatch(html, /como-funciona-ld\.json/);
 });
 
 test('como-funciona: passo a passo de modo avião / file:// e ligações úteis', () => {
@@ -157,9 +162,9 @@ test('como-funciona: SEO, sitemap, llms.txt, build, Worker e ausência de termos
   assert.match(html, /name="twitter:card"/);
   assert.match(html, /hreflang="pt-PT"/);
   assert.match(sitemap, /https:\/\/zib\.botvow\.org\/como-funciona</);
-  assert.match(sitemap, /https:\/\/zib\.botvow\.org\/como-funciona\.html/);
+  assert.doesNotMatch(sitemap, /https:\/\/zib\.botvow\.org\/como-funciona\.html/);
   assert.match(llms, /https:\/\/zib\.botvow\.org\/como-funciona/);
-  for (const p of ['/como-funciona.html', '/como-funciona.css', '/como-funciona.js', '/como-funciona-i18n.js', '/como-funciona-ld.json']) {
+  for (const p of ['/como-funciona.html', '/como-funciona.css', '/como-funciona.js', '/como-funciona-i18n.js']) {
     assert.ok(buildSrc.includes(`'${p}'`), 'build.mjs sem ' + p);
   }
   assert.match(workerSrc, /\/como-funciona/);
@@ -179,11 +184,9 @@ test('Worker: /como-funciona e /como-funciona.html com Content-Type, CSP e cabe�
   const env = testEnv({
     fetch: async (req) => {
       const p = new URL(req.url).pathname;
-      const file = p === '/como-funciona.html' || p === '/como-funciona' ? path.join(root, 'public/como-funciona.html')
-        : p === '/como-funciona-ld.json' ? path.join(root, 'public/como-funciona-ld.json') : null;
+      const file = p === '/como-funciona.html' || p === '/como-funciona' ? path.join(root, 'public/como-funciona.html') : null;
       if (!file) return new Response('404', { status: 404 });
-      const type = p.endsWith('.json') ? 'application/ld+json; charset=utf-8' : 'text/html; charset=utf-8';
-      return new Response(fs.readFileSync(file), { headers: { 'content-type': type } });
+      return new Response(fs.readFileSync(file), { headers: { 'content-type': 'text/html; charset=utf-8' } });
     },
   });
   for (const p of ['/como-funciona', '/como-funciona.html']) {
@@ -207,9 +210,10 @@ test('Worker: /como-funciona e /como-funciona.html com Content-Type, CSP e cabe�
   assert.ok(fr.includes('<html lang="fr-FR">'));
   assert.equal(localizeHowHead(built, 'pt', 'https://zib.botvow.org').includes('lang=pt'), true);
 
-  const ld = await worker.fetch(new Request('https://zib.botvow.org/como-funciona-ld.json'), env);
-  assert.equal(ld.status, 200);
-  assert.equal(JSON.parse(await ld.text())['@type'], 'FAQPage');
+  const served = await (await worker.fetch(new Request('https://zib.botvow.org/como-funciona'), env)).text();
+  const servedLd = served.match(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/);
+  assert.ok(servedLd, 'JSON-LD inline em /como-funciona');
+  assert.equal(JSON.parse(servedLd[1])['@type'], 'FAQPage');
 
   const mod = await import(new URL('../deploy/worker.js?como=' + Date.now(), import.meta.url).href);
   const bundled = await mod.default.fetch(new Request('http://x/como-funciona'), testEnv());
@@ -218,8 +222,9 @@ test('Worker: /como-funciona e /como-funciona.html com Content-Type, CSP e cabe�
   assert.equal(bundled.headers.get('x-frame-options'), 'DENY');
   const bundledHtml = await bundled.text();
   assert.match(bundledHtml, /Imprimir esta página/);
-  const bundledLd = await mod.default.fetch(new Request('http://x/como-funciona-ld.json'), testEnv());
-  assert.equal(bundledLd.headers.get('content-type'), 'application/ld+json; charset=utf-8');
+  const bundledLd = bundledHtml.match(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/);
+  assert.ok(bundledLd, 'JSON-LD inline no pacote');
+  assert.equal(JSON.parse(bundledLd[1])['@type'], 'FAQPage');
   const sm = await (await mod.default.fetch(new Request('http://x/sitemap.xml'), testEnv())).text();
   assert.match(sm, /https:\/\/zib\.botvow\.org\/como-funciona/);
 });

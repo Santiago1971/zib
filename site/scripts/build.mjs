@@ -23,7 +23,7 @@ const files = { '/index.html':'text/html; charset=utf-8', '/guia.html':'text/htm
   '/kit.js':'text/javascript; charset=utf-8', '/kit-i18n.js':'text/javascript; charset=utf-8', '/selo.svg':'image/svg+xml',
   '/fonts/OFL-LibreBaskerville.txt':'text/plain; charset=utf-8', '/fonts/OFL-Outfit.txt':'text/plain; charset=utf-8',
   '/llms.txt':'text/plain; charset=utf-8', '/sitemap.xml':'application/xml; charset=utf-8',
-  '/robots.txt':'text/plain; charset=utf-8', '/zib-ld.json':'application/ld+json; charset=utf-8', '/guia-ld.json':'application/ld+json; charset=utf-8', '/como-funciona-ld.json':'application/ld+json; charset=utf-8', '/checklist-ld.json':'application/ld+json; charset=utf-8', '/envelopes-ld.json':'application/ld+json; charset=utf-8', '/emergencia-ld.json':'application/ld+json; charset=utf-8', '/kit-ld.json':'application/ld+json; charset=utf-8',
+  '/robots.txt':'text/plain; charset=utf-8',
   '/.well-known/mcp.json':'application/json; charset=utf-8', '/zib-abrir-offline.html':'text/html; charset=utf-8' };
 const bin = { '/favicon-32.png':'image/png', '/icon-180.png':'image/png', '/icon-512.png':'image/png', '/apple-touch-icon.png':'image/png',
   '/logo-128.png':'image/png', '/og-image.png':'image/png', '/og-image-pt.png':'image/png', '/og-image-en.png':'image/png', '/og-en-v2.png':'image/png', '/og-image-fr.png':'image/png', '/favicon.ico':'image/x-icon',
