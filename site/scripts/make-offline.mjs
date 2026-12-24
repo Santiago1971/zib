@@ -16,7 +16,12 @@ const fill = (t, k, v) => { if (!t.includes(`{{${k}}}`)) throw new Error('falta 
 let out = tpl;
 for (const [k, v] of [['CSP', csp], ['CSS', css], ['APP', app], ['WORDLIST', words], ['CRYPTO', cry], ['VERIFY', verify], ['I18N', i18n]]) out = fill(out, k, v);
 if (/\{\{[A-Z]+\}\}/.test(out)) throw new Error('marcador por preencher no HTML offline');
-fs.writeFileSync(path.join(root, 'offline/abrir-zib.html'), out);
-fs.writeFileSync(path.join(root, 'public/zib-abrir-offline.html'), out);
+function writeAtomic(file, data) {
+  const tmp = file + '.tmp';
+  fs.writeFileSync(tmp, data);
+  fs.renameSync(tmp, file);
+}
+writeAtomic(path.join(root, 'offline/abrir-zib.html'), out);
+writeAtomic(path.join(root, 'public/zib-abrir-offline.html'), out);
 console.log('offline/abrir-zib.html', Buffer.byteLength(out), 'bytes');
 console.log('public/zib-abrir-offline.html', Buffer.byteLength(out), 'bytes');

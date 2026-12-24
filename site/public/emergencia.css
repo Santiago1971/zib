@@ -1,0 +1,38 @@
+/* Folha de emergência A4 Zib — ecrã e impressão numa folha. Sem estilos inline (CSP). */
+.em-hero{padding:1.6rem 0 1rem}
+.em-hero h1{max-width:22em}
+.print-actions{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;margin:1rem 0 0}
+.print-hint{margin:.45rem 0 0}
+.em-nav{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center}
+.em-nav a{color:var(--ink);text-decoration:none;border-bottom:2px solid transparent;font:500 .82rem var(--font-ui);letter-spacing:.08em;text-transform:uppercase;padding:.2rem 0}
+.em-nav a[aria-current="page"]{border-bottom-color:var(--accent);color:var(--accent-deep)}
+.em-nav a:hover{border-bottom-color:var(--line)}
+.calm{border:1px solid var(--line);background:var(--sheet);padding:1rem 1.1rem;margin:.9rem 0 0}
+.steps{display:grid;gap:1rem;margin:1rem 0 0}
+.step{border-top:1px solid var(--line);padding:.85rem 0 0}
+.step h2{margin:0 0 .4rem}
+.step p{margin:.35rem 0}
+.year-box{border:2px solid var(--ink);background:var(--sheet);padding:1rem 1.1rem;margin:1rem 0 0}
+.year-box h2{margin:0 0 .4rem}
+.next-links{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:.8rem}
+.print-urls{display:none}
+
+@media print{
+  @page{size:A4;margin:8mm 9mm}
+  html,body{background:#fff !important;color:#000 !important;font-size:8.4pt;line-height:1.24}
+  .bar,.skip,nav.site,footer.site,.print-actions,.print-hint,.langs,.em-nav,.no-print{display:none !important}
+  .wrap{width:100%;margin:0}
+  a{color:#000 !important;text-decoration:none}
+  .notice,.calm,.year-box,.card,.box{background:#fff !important;border-color:#000 !important;color:#000 !important}
+  .mute,.fill,.eyebrow,.brass,.caps{color:#000 !important}
+  h1,h2,h3,p,li,label{color:#000 !important}
+  h1{font-size:13pt;margin:0 0 .28rem;max-width:none}
+  h2{font-size:9.6pt;margin:0 0 .18rem}
+  p{margin:.12rem 0}
+  .em-hero{padding:0 0 .2rem}
+  .lead{font-size:8.4pt;max-width:none}
+  .notice,.calm,.year-box{padding:.28rem .4rem;margin:.22rem 0}
+  .steps{gap:.15rem;margin:.2rem 0 0}
+  .step{border-top:1px solid #000;padding:.28rem 0;break-inside:avoid}
+  .print-urls{display:block;font-size:7.5pt;margin:.2rem 0 0}
+}

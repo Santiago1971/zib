@@ -261,7 +261,7 @@ test('cabeçalhos: o pacote de deploy (ASSETS_MAP) também leva os cabeçalhos',
   execSync('node scripts/build.mjs', { cwd: new URL('..', import.meta.url).pathname, stdio: 'ignore' });
   const mod = await import(new URL('../deploy/worker.js?t=' + Date.now(), import.meta.url).href);
   const env = testEnv().env;
-  for (const p of ['/', '/guia', '/guia.html', '/guia.css', '/guia.js', '/como-funciona', '/como-funciona.html', '/como-funciona.css', '/como-funciona.js', '/checklist', '/checklist.html', '/checklist.css', '/checklist.js', '/envelopes', '/envelopes.html', '/envelopes.css', '/envelopes.js', '/style.css', '/app.js', '/og-image.png', '/fonts/outfit-latin.woff2', '/llms.txt', '/sitemap.xml', '/robots.txt', '/zib-ld.json', '/guia-ld.json', '/como-funciona-ld.json', '/checklist-ld.json', '/envelopes-ld.json', '/.well-known/mcp.json', '/zib-abrir-offline.html', '/zib-demo.js']) {
+  for (const p of ['/', '/guia', '/guia.html', '/guia.css', '/guia.js', '/como-funciona', '/como-funciona.html', '/como-funciona.css', '/como-funciona.js', '/checklist', '/checklist.html', '/checklist.css', '/checklist.js', '/envelopes', '/envelopes.html', '/envelopes.css', '/envelopes.js', '/emergencia', '/emergencia.html', '/emergencia.css', '/emergencia.js', '/style.css', '/app.js', '/og-image.png', '/fonts/outfit-latin.woff2', '/llms.txt', '/sitemap.xml', '/robots.txt', '/zib-ld.json', '/guia-ld.json', '/como-funciona-ld.json', '/checklist-ld.json', '/envelopes-ld.json', '/emergencia-ld.json', '/.well-known/mcp.json', '/zib-abrir-offline.html', '/zib-demo.js']) {
     const r = await mod.default.fetch(new Request('http://x' + p), env);
     assert.equal(r.status, 200, p); assertSecurityHeaders(r, 'bundle ' + p);
   }
@@ -282,6 +282,7 @@ test('cabeçalhos: o pacote de deploy (ASSETS_MAP) também leva os cabeçalhos',
   assert.match(smText, /https:\/\/zib\.botvow\.org\/como-funciona/);
   assert.match(smText, /https:\/\/zib\.botvow\.org\/checklist/);
   assert.match(smText, /https:\/\/zib\.botvow\.org\/envelopes/);
+  assert.match(smText, /https:\/\/zib\.botvow\.org\/emergencia/);
   const robots = await mod.default.fetch(new Request('http://x/robots.txt'), env);
   assert.equal(robots.headers.get('content-type'), 'text/plain; charset=utf-8');
   assert.match(await robots.text(), /Sitemap: https:\/\/zib\.botvow\.org\/sitemap\.xml/);

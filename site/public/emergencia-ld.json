@@ -1,0 +1,49 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "name": "Recebeste um envelope Zib? O que fazer em 3 passos",
+      "alternateName": [
+        "Received a Zib envelope? What to do in 3 steps",
+        "Vous avez reçu une enveloppe Zib ? Que faire en 3 étapes"
+      ],
+      "description": "Folha calma e imprimível: uma parte sozinha não abre nada, junta quaisquer 2 das 4 partes, abre online ou sem internet, e guarda uma cópia da carta. O cofre fica guardado 5 anos.",
+      "inLanguage": ["pt-PT", "en-GB", "fr-FR"],
+      "url": "https://zib.botvow.org/emergencia",
+      "isAccessibleForFree": true
+    },
+    {
+      "@type": "HowTo",
+      "name": "Abrir um cofre Zib depois de receber um envelope",
+      "description": "Reúne 2 das 4 partes, abre o cofre online ou sem internet, e guarda uma cópia da carta. Uma parte sozinha não abre nada.",
+      "inLanguage": ["pt-PT", "en-GB", "fr-FR"],
+      "url": "https://zib.botvow.org/emergencia",
+      "totalTime": "PT5M",
+      "tool": [
+        { "@type": "HowToTool", "name": "2 partes diferentes do cofre" },
+        { "@type": "HowToTool", "name": "Navegador em zib.botvow.org ou abridor offline" }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Reunir 2 das 4 partes",
+          "text": "Contacta um dos outros guardiões indicados na etiqueta do envelope e junta duas partes diferentes. Uma parte sozinha não abre o cofre."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Abrir online ou sem internet",
+          "text": "Online, abre https://zib.botvow.org, escolhe Abrir um cofre e lê os códigos QR ou cola as 2 partes. Tudo é decifrado no navegador com AES-GCM. Sem internet, usa o ficheiro autónomo zib-abrir-offline.html em modo avião ou com file://."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Ler a carta e guardar uma cópia",
+          "text": "Descarrega a carta e os ficheiros anexos para o teu computador ou telemóvel e segue as indicações deixadas pela família."
+        }
+      ]
+    }
+  ]
+}
