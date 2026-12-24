@@ -215,6 +215,20 @@ export const ENVELOPES_I18N = {
     desc: 'Feuille imprimable sur une page A4 avec 4 étiquettes à découper pour les enveloppes des parts 2 parmi 4. À remplir à la main. Gratuit, sans compte.',
     ogAlt: 'Feuille Zib A4 avec 4 étiquettes à découper pour les enveloppes des parts 2 parmi 4.' },
 };
+export const EMERGENCIA_I18N = {
+  pt: { html: 'pt-PT', og: 'pt_PT', img: 'og-image-pt.png',
+    title: 'Recebeste um envelope Zib? O que fazer em 3 passos',
+    desc: 'Folha calma e imprimível numa página A4: uma parte sozinha não abre nada, junta 2 das 4 partes, abre online ou sem internet, e guarda uma cópia da carta. Gratuito, sem conta.',
+    ogAlt: 'Folha Zib A4: o que fazer se recebeste um envelope, em 3 passos.' },
+  en: { html: 'en-GB', og: 'en_GB', img: 'og-image-en.png',
+    title: 'Received a Zib envelope? What to do in 3 steps',
+    desc: 'A calm printable A4 sheet: one part alone opens nothing, combine any 2 of the 4 parts, open online or offline, and keep a copy of the letter. Free, no account.',
+    ogAlt: 'Zib A4 sheet: what to do if you received an envelope, in 3 steps.' },
+  fr: { html: 'fr-FR', og: 'fr_FR', img: 'og-image-fr.png',
+    title: 'Vous avez reçu une enveloppe Zib ? Que faire en 3 étapes',
+    desc: 'Feuille calme et imprimable sur une page A4\u00a0: une part seule n’ouvre rien, réunissez 2 des 4 parts, ouvrez en ligne ou hors ligne, et gardez une copie de la lettre. Gratuit, sans compte.',
+    ogAlt: 'Feuille Zib A4\u00a0: que faire si vous avez reçu une enveloppe, en 3 étapes.' },
+};
 const escAttr = (v) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 export function localizeHead(html, lang, origin) {
   const h = HEAD_I18N[lang]; if (!h) return html;
@@ -301,12 +315,30 @@ export function localizeEnvelopesHead(html, lang, origin) {
   ];
   return steps.reduce((acc, f) => f(acc), html);
 }
+export function localizeEmergenciaHead(html, lang, origin) {
+  const h = EMERGENCIA_I18N[lang]; if (!h) return html;
+  const others = Object.keys(EMERGENCIA_I18N).filter(l => l !== lang);
+  let alt = 0;
+  const meta = (attr, name, val) => (s) => s.replace(new RegExp(`(<meta ${attr}="${name}"[^>]*?content=")[^"]*(")`), `$1${escAttr(val)}$2`);
+  const steps = [
+    (s) => s.replace(/<html lang="[^"]*">/, `<html lang="${h.html}">`),
+    (s) => s.replace(/(<title[^>]*>)[^<]*(<\/title>)/, `$1${escAttr(h.title)}$2`),
+    meta('name', 'description', h.desc), meta('property', 'og:title', h.title), meta('property', 'og:description', h.desc),
+    meta('property', 'og:locale', h.og), meta('property', 'og:url', `${origin}/emergencia?lang=${lang}`), meta('property', 'og:image:alt', h.ogAlt),
+    meta('property', 'og:image', `${origin}/${h.img}`), meta('name', 'twitter:image', `${origin}/${h.img}`),
+    meta('name', 'twitter:title', h.title), meta('name', 'twitter:description', h.desc),
+    (s) => s.replace(/(<meta property="og:locale:alternate" content=")[^"]*(")/g, (_, a, b) => a + EMERGENCIA_I18N[others[alt++]].og + b),
+    (s) => s.replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${origin}/emergencia?lang=${lang}$2`),
+  ];
+  return steps.reduce((acc, f) => f(acc), html);
+}
 export function assetPath(pathname) {
   if (pathname === '/') return '/index.html';
   if (pathname === '/guia') return '/guia.html';
   if (pathname === '/como-funciona') return '/como-funciona.html';
   if (pathname === '/checklist') return '/checklist.html';
   if (pathname === '/envelopes') return '/envelopes.html';
+  if (pathname === '/emergencia') return '/emergencia.html';
   return pathname;
 }
 
@@ -414,6 +446,7 @@ async function serveAsset(req, env, url) {
   const how = url.pathname === '/como-funciona' || url.pathname === '/como-funciona.html';
   const checklist = url.pathname === '/checklist' || url.pathname === '/checklist.html';
   const envelopes = url.pathname === '/envelopes' || url.pathname === '/envelopes.html';
+  const emergencia = url.pathname === '/emergencia' || url.pathname === '/emergencia.html';
   if (res.ok && home && HEAD_I18N[lang]) {
     const html = localizeHead(await res.text(), lang, CANONICAL_ORIGIN);
     res = new Response(html, { status: res.status, headers: res.headers });
@@ -434,7 +467,11 @@ async function serveAsset(req, env, url) {
     const html = localizeEnvelopesHead(await res.text(), lang, CANONICAL_ORIGIN);
     res = new Response(html, { status: res.status, headers: res.headers });
   }
-  if (res.ok && (guide || how || checklist || envelopes)) {
+  if (res.ok && emergencia && EMERGENCIA_I18N[lang]) {
+    const html = localizeEmergenciaHead(await res.text(), lang, CANONICAL_ORIGIN);
+    res = new Response(html, { status: res.status, headers: res.headers });
+  }
+  if (res.ok && (guide || how || checklist || envelopes || emergencia)) {
     const headers = new Headers(res.headers);
     headers.set('content-type', 'text/html; charset=utf-8');
     res = new Response(req.method === 'HEAD' ? null : res.body, { status: res.status, headers });
