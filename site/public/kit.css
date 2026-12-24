@@ -1,0 +1,37 @@
+/* Hub /kit Zib — ecrã e impressão do resumo. Sem estilos inline (CSP). */
+.kit-hero{padding:1.6rem 0 1rem}
+.kit-hero h1{max-width:22em}
+.print-actions{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;margin:1rem 0 0}
+.print-hint{margin:.45rem 0 0}
+.kit-nav{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center}
+.kit-nav a{color:var(--ink);text-decoration:none;border-bottom:2px solid transparent;font:500 .82rem var(--font-ui);letter-spacing:.08em;text-transform:uppercase;padding:.2rem 0}
+.kit-nav a[aria-current="page"]{border-bottom-color:var(--accent);color:var(--accent-deep)}
+.kit-nav a:hover{border-bottom-color:var(--line)}
+.steps{display:grid;grid-template-columns:1fr;gap:1rem;margin:1rem 0 0}
+@media(min-width:760px){.steps{grid-template-columns:1fr}}
+.step{border-top:1px solid var(--line);padding:.85rem 0 0}
+.step h2{margin:0 0 .4rem}
+.step p{margin:.35rem 0}
+.step-links,.next-links,.more-links{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:.8rem}
+.more{margin:1.2rem 0 0}
+.print-urls{display:none}
+
+@media print{
+  @page{size:A4;margin:10mm 12mm}
+  html,body{background:#fff !important;color:#000 !important;font-size:10pt;line-height:1.35}
+  .bar,.skip,nav.site,footer.site,.print-actions,.print-hint,.langs,.kit-nav,.no-print,.more,.more-links,.step-links{display:none !important}
+  .wrap{width:100%;margin:0}
+  a{color:#000 !important;text-decoration:none}
+  .notice,.card,.box,.step{background:#fff !important;border-color:#000 !important;color:#000 !important}
+  .mute,.fill,.eyebrow,.brass,.caps{color:#000 !important}
+  h1,h2,h3,p,li,label{color:#000 !important}
+  h1{font-size:14pt;margin:0 0 .35rem;max-width:none}
+  h2{font-size:11pt;margin:0 0 .2rem}
+  p{margin:.15rem 0}
+  .kit-hero{padding:0 0 .3rem}
+  .lead{font-size:10pt;max-width:none}
+  .notice{padding:.35rem .45rem;margin:.3rem 0;border:1px solid #000}
+  .steps{gap:.2rem;margin:.3rem 0 0}
+  .step{border-top:1px solid #000;padding:.35rem 0;break-inside:avoid}
+  .print-urls{display:block;font-size:8pt;margin:.35rem 0 0}
+}

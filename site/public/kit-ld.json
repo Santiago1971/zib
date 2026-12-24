@@ -1,0 +1,61 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "name": "Kit familiar Zib em 4 passos — ~15 minutos",
+      "alternateName": [
+        "Zib family kit in 4 steps — ~15 minutes",
+        "Kit familial Zib en 4 étapes — ~15 minutes"
+      ],
+      "description": "Reúne tudo o que precisas para deixar à família a informação essencial de emergência: lista A4, cofre cifrado com AES-GCM, envelopes 2 de 4 e guia. Grátis, sem conta, cifrado no teu navegador. Prazo fixo de 5 anos.",
+      "inLanguage": ["pt-PT", "en-GB", "fr-FR"],
+      "url": "https://zib.botvow.org/kit",
+      "isAccessibleForFree": true
+    },
+    {
+      "@type": "HowTo",
+      "name": "Preparar o kit familiar Zib em 4 passos",
+      "description": "Prepara a carta, cria o cofre cifrado no navegador, identifica os 4 envelopes e entrega o guia de emergência com o abridor offline. Cerca de 15 minutos. Sempre gratuito. Não substitui um testamento legal.",
+      "inLanguage": ["pt-PT", "en-GB", "fr-FR"],
+      "url": "https://zib.botvow.org/kit",
+      "totalTime": "PT15M",
+      "tool": [
+        { "@type": "HowToTool", "name": "Lista A4 de preparação" },
+        { "@type": "HowToTool", "name": "Navegador em zib.botvow.org" },
+        { "@type": "HowToTool", "name": "Etiquetas A4 dos 4 envelopes" },
+        { "@type": "HowToTool", "name": "Folha de emergência e abridor offline" }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Preparar o que vais escrever",
+          "url": "https://zib.botvow.org/checklist",
+          "text": "Usa a folha A4 imprimível de preparação. Inclui seguros, bancos e contactos sem palavras-passe, documentos físicos e contactos de confiança. Nunca guardes palavras-passe nem códigos bancários."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Criar e cifrar o cofre",
+          "url": "https://zib.botvow.org/",
+          "text": "Cria o cofre em zib.botvow.org, ou testa antes com um cofre fictício. A cifra AES-GCM acontece no navegador. O acesso repartido 2 de 4 (Shamir) é opcional. O prazo é fixo: 5 anos."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Imprimir e identificar os 4 envelopes",
+          "url": "https://zib.botvow.org/envelopes",
+          "text": "Imprime a folha A4 com 4 etiquetas recortáveis, da Parte 1 de 4 à Parte 4 de 4, e preenche à mão o guardião, a data, a validade e quem contactar para juntar 2 de 4."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Entregar o guia de emergência e o abridor offline",
+          "url": "https://zib.botvow.org/emergencia",
+          "text": "Entrega a folha A4 calma de 1 minuto e o abridor 100% offline, para abrir o cofre ou verificar 1 parte sozinha mesmo sem internet."
+        }
+      ]
+    }
+  ]
+}
