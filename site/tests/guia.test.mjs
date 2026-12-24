@@ -18,7 +18,8 @@ const app = fs.readFileSync(path.join(root, 'public/app.js'), 'utf8');
 const sitemap = fs.readFileSync(path.join(root, 'public/sitemap.xml'), 'utf8');
 const buildSrc = fs.readFileSync(path.join(root, 'scripts/build.mjs'), 'utf8');
 const workerSrc = fs.readFileSync(path.join(root, 'worker/worker.js'), 'utf8');
-const ldRaw = fs.readFileSync(path.join(root, 'public/guia-ld.json'), 'utf8');
+const ldMatch = html.match(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/);
+const ldRaw = ldMatch ? ldMatch[1] : '';
 const FORBIDDEN = /\bbeta\b|security review|revis[aã]o de seguran[cç]a|\bcripto\b|blockchain|\bIA\b|\bbots?\b|Etelvina/i;
 
 function memoryLimiter(limit) {
@@ -72,12 +73,14 @@ test('guia: ficheiro existe, HTML válido, skip-link, h1→h2 e foco de teclado'
   assert.match(css, /color:#000/);
   assert.match(css, /\.print-actions/);
   assert.match(css, /nav\.site/);
-  assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/.test(html), 'sem scripts inline (CSP)');
+  assert.ok(!/<script(?![^>]*\btype="application\/ld\+json")(?![^>]*\bsrc=)[^>]*>/.test(html), 'sem scripts JS inline (CSP)');
+  assert.ok(!/<script type="application\/ld\+json"[^>]*\bsrc=/.test(html), 'JSON-LD inline, sem src');
   assert.ok(!/\sstyle=/.test(html), 'sem estilos inline (CSP)');
   assert.ok(!/\sonclick=/.test(html), 'sem handlers inline');
 });
 
 test('guia: JSON-LD HowTo e FAQPage válidos, com cofre familiar e herança digital', () => {
+  assert.ok(ldRaw, 'JSON-LD inline em falta');
   const ld = JSON.parse(ldRaw);
   assert.equal(ld['@context'], 'https://schema.org');
   const graph = ld['@graph'];
@@ -90,7 +93,8 @@ test('guia: JSON-LD HowTo e FAQPage válidos, com cofre familiar e herança digi
   assert.equal(faq.mainEntity.length, 3);
   assert.match(JSON.stringify(ld), /cofre familiar de emergência/);
   assert.match(JSON.stringify(ld), /herança digital/);
-  assert.match(html, /<script type="application\/ld\+json" src="\/guia-ld\.json"><\/script>/);
+  assert.match(html, /<script type="application\/ld\+json">/);
+  assert.doesNotMatch(html, /guia-ld\.json/);
 });
 
 test('guia: ligações para a demo, o abridor offline e a criação do cofre', () => {
@@ -149,8 +153,8 @@ test('guia: SEO, sitemap, build, Worker e ausência de termos proibidos', () => 
   assert.match(html, /name="twitter:card"/);
   assert.match(html, /hreflang="pt-PT"/);
   assert.match(sitemap, /https:\/\/zib\.botvow\.org\/guia</);
-  assert.match(sitemap, /https:\/\/zib\.botvow\.org\/guia\.html/);
-  for (const p of ['/guia.html', '/guia.css', '/guia.js', '/guia-i18n.js', '/guia-ld.json']) {
+  assert.doesNotMatch(sitemap, /https:\/\/zib\.botvow\.org\/guia\.html/);
+  for (const p of ['/guia.html', '/guia.css', '/guia.js', '/guia-i18n.js']) {
     assert.ok(buildSrc.includes(`'${p}'`), 'build.mjs sem ' + p);
   }
   assert.match(workerSrc, /\/guia/);
@@ -170,11 +174,9 @@ test('Worker: /guia e /guia.html com Content-Type, CSP e cabeçalhos; ?lang= tra
   const env = testEnv({
     fetch: async (req) => {
       const p = new URL(req.url).pathname;
-      const file = p === '/guia.html' || p === '/guia' ? path.join(root, 'public/guia.html')
-        : p === '/guia-ld.json' ? path.join(root, 'public/guia-ld.json') : null;
+      const file = p === '/guia.html' || p === '/guia' ? path.join(root, 'public/guia.html') : null;
       if (!file) return new Response('404', { status: 404 });
-      const type = p.endsWith('.json') ? 'application/ld+json; charset=utf-8' : 'text/html; charset=utf-8';
-      return new Response(fs.readFileSync(file), { headers: { 'content-type': type } });
+      return new Response(fs.readFileSync(file), { headers: { 'content-type': 'text/html; charset=utf-8' } });
     },
   });
   for (const p of ['/guia', '/guia.html']) {
@@ -196,9 +198,10 @@ test('Worker: /guia e /guia.html com Content-Type, CSP e cabeçalhos; ?lang= tra
   assert.ok(fr.includes('<html lang="fr-FR">'));
   assert.equal(localizeGuideHead(built, 'pt', 'https://zib.botvow.org').includes('lang=pt'), true);
 
-  const ld = await worker.fetch(new Request('https://zib.botvow.org/guia-ld.json'), env);
-  assert.equal(ld.status, 200);
-  assert.equal(JSON.parse(await ld.text())['@graph'][0]['@type'], 'HowTo');
+  const served = await (await worker.fetch(new Request('https://zib.botvow.org/guia'), env)).text();
+  const servedLd = served.match(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/);
+  assert.ok(servedLd, 'JSON-LD inline em /guia');
+  assert.equal(JSON.parse(servedLd[1])['@graph'][0]['@type'], 'HowTo');
 
   const mod = await import(new URL('../deploy/worker.js?guia=' + Date.now(), import.meta.url).href);
   const bundled = await mod.default.fetch(new Request('http://x/guia'), testEnv());
@@ -207,8 +210,9 @@ test('Worker: /guia e /guia.html com Content-Type, CSP e cabeçalhos; ?lang= tra
   assert.equal(bundled.headers.get('x-frame-options'), 'DENY');
   const bundledHtml = await bundled.text();
   assert.match(bundledHtml, /Imprimir esta lista/);
-  const bundledLd = await mod.default.fetch(new Request('http://x/guia-ld.json'), testEnv());
-  assert.equal(bundledLd.headers.get('content-type'), 'application/ld+json; charset=utf-8');
+  const bundledLd = bundledHtml.match(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/);
+  assert.ok(bundledLd, 'JSON-LD inline no pacote');
+  assert.equal(JSON.parse(bundledLd[1])['@context'], 'https://schema.org');
   const sm = await (await mod.default.fetch(new Request('http://x/sitemap.xml'), testEnv())).text();
   assert.match(sm, /https:\/\/zib\.botvow\.org\/guia/);
 });

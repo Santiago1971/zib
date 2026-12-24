@@ -26,7 +26,8 @@ const sitemap = fs.readFileSync(path.join(root, 'public/sitemap.xml'), 'utf8');
 const llms = fs.readFileSync(path.join(root, 'public/llms.txt'), 'utf8');
 const buildSrc = fs.readFileSync(path.join(root, 'scripts/build.mjs'), 'utf8');
 const workerSrc = fs.readFileSync(path.join(root, 'worker/worker.js'), 'utf8');
-const ldRaw = fs.readFileSync(path.join(root, 'public/emergencia-ld.json'), 'utf8');
+const ldMatch = html.match(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/);
+const ldRaw = ldMatch ? ldMatch[1] : '';
 const FORBIDDEN = new RegExp([
   '\\bb' + 'eta\\b',
   'secu' + 'rity re' + 'view',
@@ -94,13 +95,16 @@ test('emergencia: ficheiro existe, HTML válido, 3 passos e impressão A4', () =
   assert.match(html, /Passo 1 — Reunir 2 das 4 partes/);
   assert.match(html, /Passo 2 — Abrir online ou sem internet/);
   assert.match(html, /Passo 3 — Ler a carta e guardar uma cópia/);
-  assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/.test(html), 'sem scripts inline (CSP)');
+  assert.ok(!/<script(?![^>]*\btype="application\/ld\+json")(?![^>]*\bsrc=)[^>]*>/.test(html), 'sem scripts JS inline (CSP)');
+  assert.ok(!/<script type="application\/ld\+json"[^>]*\bsrc=/.test(html), 'JSON-LD inline, sem src');
   assert.ok(!/\sstyle=/.test(html), 'sem estilos inline (CSP)');
   assert.ok(!/\sonclick=/.test(html), 'sem handlers inline');
-  assert.ok(!/https?:\/\/(?!zib\.botvow\.org)/.test(html.replace(/https:\/\/zib\.botvow\.org[^"'\s]*/g, '')), 'sem recursos externos');
+  const htmlNoLd = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, '');
+  assert.ok(!/https?:\/\/(?!zib\.botvow\.org)/.test(htmlNoLd.replace(/https:\/\/zib\.botvow\.org[^"'\s]*/g, '')), 'sem recursos externos');
 });
 
 test('emergencia: JSON-LD WebPage e HowTo', () => {
+  assert.ok(ldRaw, 'JSON-LD inline em falta');
   const ld = JSON.parse(ldRaw);
   assert.equal(ld['@context'], 'https://schema.org');
   const graph = ld['@graph'];
@@ -115,7 +119,8 @@ test('emergencia: JSON-LD WebPage e HowTo', () => {
   assert.match(blob, /2 das 4/);
   assert.match(blob, /5 anos/);
   assert.match(blob, /AES-GCM/);
-  assert.match(html, /<script type="application\/ld\+json" src="\/emergencia-ld\.json"><\/script>/);
+  assert.match(html, /<script type="application\/ld\+json">/);
+  assert.doesNotMatch(html, /emergencia-ld\.json/);
 });
 
 test('emergencia: avisos obrigatórios, 3 passos e ligações úteis', () => {
@@ -210,9 +215,9 @@ test('emergencia: SEO, sitemap, llms.txt, build, Worker e ausência de termos pr
   assert.match(html, /name="twitter:card"/);
   assert.match(html, /hreflang="pt-PT"/);
   assert.match(sitemap, /https:\/\/zib\.botvow\.org\/emergencia</);
-  assert.match(sitemap, /https:\/\/zib\.botvow\.org\/emergencia\.html/);
+  assert.doesNotMatch(sitemap, /https:\/\/zib\.botvow\.org\/emergencia\.html/);
   assert.match(llms, /https:\/\/zib\.botvow\.org\/emergencia/);
-  for (const p of ['/emergencia.html', '/emergencia.css', '/emergencia.js', '/emergencia-i18n.js', '/emergencia-ld.json']) {
+  for (const p of ['/emergencia.html', '/emergencia.css', '/emergencia.js', '/emergencia-i18n.js']) {
     assert.ok(buildSrc.includes(`'${p}'`), 'build.mjs sem ' + p);
   }
   assert.match(workerSrc, /\/emergencia/);
@@ -232,11 +237,9 @@ test('Worker: /emergencia e /emergencia.html com Content-Type, CSP e cabeçalhos
   const env = testEnv({
     fetch: async (req) => {
       const p = new URL(req.url).pathname;
-      const file = p === '/emergencia.html' || p === '/emergencia' ? path.join(root, 'public/emergencia.html')
-        : p === '/emergencia-ld.json' ? path.join(root, 'public/emergencia-ld.json') : null;
+      const file = p === '/emergencia.html' || p === '/emergencia' ? path.join(root, 'public/emergencia.html') : null;
       if (!file) return new Response('404', { status: 404 });
-      const type = p.endsWith('.json') ? 'application/ld+json; charset=utf-8' : 'text/html; charset=utf-8';
-      return new Response(fs.readFileSync(file), { headers: { 'content-type': type } });
+      return new Response(fs.readFileSync(file), { headers: { 'content-type': 'text/html; charset=utf-8' } });
     },
   });
   for (const p of ['/emergencia', '/emergencia.html']) {
@@ -262,9 +265,10 @@ test('Worker: /emergencia e /emergencia.html com Content-Type, CSP e cabeçalhos
   assert.ok(fr.includes('<html lang="fr-FR">'));
   assert.equal(localizeEmergenciaHead(built, 'pt', 'https://zib.botvow.org').includes('lang=pt'), true);
 
-  const ld = await worker.fetch(new Request('https://zib.botvow.org/emergencia-ld.json'), env);
-  assert.equal(ld.status, 200);
-  assert.equal(JSON.parse(await ld.text())['@graph'][0]['@type'], 'WebPage');
+  const served = await (await worker.fetch(new Request('https://zib.botvow.org/emergencia'), env)).text();
+  const servedLd = served.match(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/);
+  assert.ok(servedLd, 'JSON-LD inline em /emergencia');
+  assert.equal(JSON.parse(servedLd[1])['@graph'][0]['@type'], 'WebPage');
 
   const mod = await import(new URL('../deploy/worker.js?emergencia=' + Date.now(), import.meta.url).href);
   const bundled = await mod.default.fetch(new Request('http://x/emergencia'), testEnv());
@@ -273,8 +277,9 @@ test('Worker: /emergencia e /emergencia.html com Content-Type, CSP e cabeçalhos
   assert.equal(bundled.headers.get('x-frame-options'), 'DENY');
   const bundledHtml = await bundled.text();
   assert.match(bundledHtml, /Imprimir folha A4/);
-  const bundledLd = await mod.default.fetch(new Request('http://x/emergencia-ld.json'), testEnv());
-  assert.equal(bundledLd.headers.get('content-type'), 'application/ld+json; charset=utf-8');
+  const bundledLd = bundledHtml.match(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/);
+  assert.ok(bundledLd, 'JSON-LD inline no pacote');
+  assert.equal(JSON.parse(bundledLd[1])['@graph'][0]['@type'], 'WebPage');
   const sm = await (await mod.default.fetch(new Request('http://x/sitemap.xml'), testEnv())).text();
   assert.match(sm, /https:\/\/zib\.botvow\.org\/emergencia/);
 });

@@ -37,21 +37,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://zib.botvow.org/guia"/>
   </url>
   <url>
-    <loc>https://zib.botvow.org/guia.html</loc>
-    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://zib.botvow.org/guia?lang=pt"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://zib.botvow.org/guia?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://zib.botvow.org/guia?lang=fr"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://zib.botvow.org/guia"/>
-  </url>
-  <url>
     <loc>https://zib.botvow.org/como-funciona</loc>
-    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://zib.botvow.org/como-funciona?lang=pt"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://zib.botvow.org/como-funciona?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://zib.botvow.org/como-funciona?lang=fr"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://zib.botvow.org/como-funciona"/>
-  </url>
-  <url>
-    <loc>https://zib.botvow.org/como-funciona.html</loc>
     <xhtml:link rel="alternate" hreflang="pt-PT" href="https://zib.botvow.org/como-funciona?lang=pt"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://zib.botvow.org/como-funciona?lang=en"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://zib.botvow.org/como-funciona?lang=fr"/>
@@ -65,21 +51,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://zib.botvow.org/checklist"/>
   </url>
   <url>
-    <loc>https://zib.botvow.org/checklist.html</loc>
-    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://zib.botvow.org/checklist?lang=pt"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://zib.botvow.org/checklist?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://zib.botvow.org/checklist?lang=fr"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://zib.botvow.org/checklist"/>
-  </url>
-  <url>
     <loc>https://zib.botvow.org/envelopes</loc>
-    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://zib.botvow.org/envelopes?lang=pt"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://zib.botvow.org/envelopes?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://zib.botvow.org/envelopes?lang=fr"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://zib.botvow.org/envelopes"/>
-  </url>
-  <url>
-    <loc>https://zib.botvow.org/envelopes.html</loc>
     <xhtml:link rel="alternate" hreflang="pt-PT" href="https://zib.botvow.org/envelopes?lang=pt"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://zib.botvow.org/envelopes?lang=en"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://zib.botvow.org/envelopes?lang=fr"/>
@@ -93,33 +65,10 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://zib.botvow.org/emergencia"/>
   </url>
   <url>
-    <loc>https://zib.botvow.org/emergencia.html</loc>
-    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://zib.botvow.org/emergencia?lang=pt"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://zib.botvow.org/emergencia?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://zib.botvow.org/emergencia?lang=fr"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://zib.botvow.org/emergencia"/>
-  </url>
-  <url>
     <loc>https://zib.botvow.org/kit</loc>
     <xhtml:link rel="alternate" hreflang="pt-PT" href="https://zib.botvow.org/kit?lang=pt"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://zib.botvow.org/kit?lang=en"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://zib.botvow.org/kit?lang=fr"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://zib.botvow.org/kit"/>
-  </url>
-  <url>
-    <loc>https://zib.botvow.org/kit.html</loc>
-    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://zib.botvow.org/kit?lang=pt"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://zib.botvow.org/kit?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://zib.botvow.org/kit?lang=fr"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://zib.botvow.org/kit"/>
-  </url>
-  <url>
-    <loc>https://zib.botvow.org/llms.txt</loc>
-  </url>
-  <url>
-    <loc>https://zib.botvow.org/.well-known/mcp.json</loc>
-  </url>
-  <url>
-    <loc>https://zib.botvow.org/zib-abrir-offline.html</loc>
   </url>
 </urlset>

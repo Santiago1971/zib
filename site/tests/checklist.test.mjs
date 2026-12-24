@@ -22,7 +22,8 @@ const sitemap = fs.readFileSync(path.join(root, 'public/sitemap.xml'), 'utf8');
 const llms = fs.readFileSync(path.join(root, 'public/llms.txt'), 'utf8');
 const buildSrc = fs.readFileSync(path.join(root, 'scripts/build.mjs'), 'utf8');
 const workerSrc = fs.readFileSync(path.join(root, 'worker/worker.js'), 'utf8');
-const ldRaw = fs.readFileSync(path.join(root, 'public/checklist-ld.json'), 'utf8');
+const ldMatch = html.match(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/);
+const ldRaw = ldMatch ? ldMatch[1] : '';
 const FORBIDDEN = /\bbeta\b|security review|revis[aã]o de seguran[cç]a|\bcripto\b|criptomoeda|\bcrypto\b|blockchain|\bIA\b|\bbots?\b/i;
 
 function memoryLimiter(limit) {
@@ -78,13 +79,16 @@ test('checklist: ficheiro existe, HTML válido, skip-link, h1→h2 e impressão 
   assert.match(css, /color:#000/);
   assert.match(css, /nav\.site/);
   assert.match(html, /☐/);
-  assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/.test(html), 'sem scripts inline (CSP)');
+  assert.ok(!/<script(?![^>]*\btype="application\/ld\+json")(?![^>]*\bsrc=)[^>]*>/.test(html), 'sem scripts JS inline (CSP)');
+  assert.ok(!/<script type="application\/ld\+json"[^>]*\bsrc=/.test(html), 'JSON-LD inline, sem src');
   assert.ok(!/\sstyle=/.test(html), 'sem estilos inline (CSP)');
   assert.ok(!/\sonclick=/.test(html), 'sem handlers inline');
-  assert.ok(!/https?:\/\/(?!zib\.botvow\.org)/.test(html.replace(/https:\/\/zib\.botvow\.org[^"'\s]*/g, '')), 'sem recursos externos');
+  const htmlNoLd = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, '');
+  assert.ok(!/https?:\/\/(?!zib\.botvow\.org)/.test(htmlNoLd.replace(/https:\/\/zib\.botvow\.org[^"'\s]*/g, '')), 'sem recursos externos');
 });
 
 test('checklist: JSON-LD HowTo, ItemList e WebPage', () => {
+  assert.ok(ldRaw, 'JSON-LD inline em falta');
   const ld = JSON.parse(ldRaw);
   assert.equal(ld['@context'], 'https://schema.org');
   const graph = ld['@graph'];
@@ -102,7 +106,8 @@ test('checklist: JSON-LD HowTo, ItemList e WebPage', () => {
   assert.match(blob, /Shamir/);
   assert.match(blob, /5 anos/);
   assert.match(blob, /testamento legal/);
-  assert.match(html, /<script type="application\/ld\+json" src="\/checklist-ld\.json"><\/script>/);
+  assert.match(html, /<script type="application\/ld\+json">/);
+  assert.doesNotMatch(html, /checklist-ld\.json/);
 });
 
 test('checklist: secções obrigatórias e ligações úteis', () => {
@@ -180,9 +185,9 @@ test('checklist: SEO, sitemap, llms.txt, build, Worker e ausência de termos pro
   assert.match(html, /name="twitter:card"/);
   assert.match(html, /hreflang="pt-PT"/);
   assert.match(sitemap, /https:\/\/zib\.botvow\.org\/checklist</);
-  assert.match(sitemap, /https:\/\/zib\.botvow\.org\/checklist\.html/);
+  assert.doesNotMatch(sitemap, /https:\/\/zib\.botvow\.org\/checklist\.html/);
   assert.match(llms, /https:\/\/zib\.botvow\.org\/checklist/);
-  for (const p of ['/checklist.html', '/checklist.css', '/checklist.js', '/checklist-i18n.js', '/checklist-ld.json']) {
+  for (const p of ['/checklist.html', '/checklist.css', '/checklist.js', '/checklist-i18n.js']) {
     assert.ok(buildSrc.includes(`'${p}'`), 'build.mjs sem ' + p);
   }
   assert.match(workerSrc, /\/checklist/);
@@ -202,11 +207,9 @@ test('Worker: /checklist e /checklist.html com Content-Type, CSP e cabeçalhos; 
   const env = testEnv({
     fetch: async (req) => {
       const p = new URL(req.url).pathname;
-      const file = p === '/checklist.html' || p === '/checklist' ? path.join(root, 'public/checklist.html')
-        : p === '/checklist-ld.json' ? path.join(root, 'public/checklist-ld.json') : null;
+      const file = p === '/checklist.html' || p === '/checklist' ? path.join(root, 'public/checklist.html') : null;
       if (!file) return new Response('404', { status: 404 });
-      const type = p.endsWith('.json') ? 'application/ld+json; charset=utf-8' : 'text/html; charset=utf-8';
-      return new Response(fs.readFileSync(file), { headers: { 'content-type': type } });
+      return new Response(fs.readFileSync(file), { headers: { 'content-type': 'text/html; charset=utf-8' } });
     },
   });
   for (const p of ['/checklist', '/checklist.html']) {
@@ -230,9 +233,10 @@ test('Worker: /checklist e /checklist.html com Content-Type, CSP e cabeçalhos; 
   assert.ok(fr.includes('<html lang="fr-FR">'));
   assert.equal(localizeChecklistHead(built, 'pt', 'https://zib.botvow.org').includes('lang=pt'), true);
 
-  const ld = await worker.fetch(new Request('https://zib.botvow.org/checklist-ld.json'), env);
-  assert.equal(ld.status, 200);
-  assert.equal(JSON.parse(await ld.text())['@graph'][0]['@type'], 'WebPage');
+  const served = await (await worker.fetch(new Request('https://zib.botvow.org/checklist'), env)).text();
+  const servedLd = served.match(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/);
+  assert.ok(servedLd, 'JSON-LD inline em /checklist');
+  assert.equal(JSON.parse(servedLd[1])['@graph'][0]['@type'], 'WebPage');
 
   const mod = await import(new URL('../deploy/worker.js?checklist=' + Date.now(), import.meta.url).href);
   const bundled = await mod.default.fetch(new Request('http://x/checklist'), testEnv());
@@ -241,8 +245,9 @@ test('Worker: /checklist e /checklist.html com Content-Type, CSP e cabeçalhos; 
   assert.equal(bundled.headers.get('x-frame-options'), 'DENY');
   const bundledHtml = await bundled.text();
   assert.match(bundledHtml, /Imprimir folha A4/);
-  const bundledLd = await mod.default.fetch(new Request('http://x/checklist-ld.json'), testEnv());
-  assert.equal(bundledLd.headers.get('content-type'), 'application/ld+json; charset=utf-8');
+  const bundledLd = bundledHtml.match(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/);
+  assert.ok(bundledLd, 'JSON-LD inline no pacote');
+  assert.equal(JSON.parse(bundledLd[1])['@graph'][0]['@type'], 'WebPage');
   const sm = await (await mod.default.fetch(new Request('http://x/sitemap.xml'), testEnv())).text();
   assert.match(sm, /https:\/\/zib\.botvow\.org\/checklist/);
 });

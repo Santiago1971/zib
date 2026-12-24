@@ -13,7 +13,8 @@ const html = fs.readFileSync(new URL('../public/index.html', import.meta.url), '
 const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
 const css = fs.readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');
 const robots = fs.readFileSync(new URL('../public/robots.txt', import.meta.url), 'utf8');
-const ld = JSON.parse(fs.readFileSync(new URL('../public/zib-ld.json', import.meta.url), 'utf8'));
+const ldMatch = html.match(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/);
+const ld = JSON.parse(ldMatch ? ldMatch[1] : 'null');
 
 const FORBIDDEN = /\bbeta\b|security review|revis[aã]o de seguran[cç]a|blockchain|Etelvina/i;
 const NEW_COPY_FORBIDDEN = /\bbeta\b|security review|criptomoeda|blockchain|\bbots?\b|Etelvina/i;
@@ -100,8 +101,11 @@ test('a11y: erros de guardar na página (sem alert), campos da frase sem correto
 });
 
 test('SEO: JSON-LD gratuito e open-source, robots.txt com Sitemap, sem termos proibidos', () => {
-  assert.match(html, /<script type="application\/ld\+json" src="\/zib-ld\.json"><\/script>/);
-  assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/.test(html), 'JSON-LD externo para respeitar a CSP');
+  assert.match(html, /<script type="application\/ld\+json">/);
+  assert.ok(ldMatch, 'JSON-LD inline em falta');
+  assert.ok(!/<script type="application\/ld\+json"[^>]*\bsrc=/.test(html), 'JSON-LD inline, sem src');
+  assert.ok(!/<script(?![^>]*\btype="application\/ld\+json")(?![^>]*\bsrc=)[^>]*>/.test(html), 'sem scripts JS inline (CSP)');
+  assert.doesNotMatch(html, /zib-ld\.json/);
   const types = [].concat(ld['@type']);
   assert.ok(types.includes('WebApplication') && types.includes('SoftwareApplication'));
   assert.equal(ld.isAccessibleForFree, true);

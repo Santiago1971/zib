@@ -24,7 +24,8 @@ const sitemap = fs.readFileSync(path.join(root, 'public/sitemap.xml'), 'utf8');
 const llms = fs.readFileSync(path.join(root, 'public/llms.txt'), 'utf8');
 const buildSrc = fs.readFileSync(path.join(root, 'scripts/build.mjs'), 'utf8');
 const workerSrc = fs.readFileSync(path.join(root, 'worker/worker.js'), 'utf8');
-const ldRaw = fs.readFileSync(path.join(root, 'public/envelopes-ld.json'), 'utf8');
+const ldMatch = html.match(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/);
+const ldRaw = ldMatch ? ldMatch[1] : '';
 const FORBIDDEN = new RegExp([
   '\\bb' + 'eta\\b',
   'secu' + 'rity re' + 'view',
@@ -101,13 +102,16 @@ test('envelopes: ficheiro existe, HTML válido, 4 etiquetas, impressão A4 e lin
   assert.match(html, /Com quem juntar \(2 de 4\):/);
   assert.match(html, /__________________/);
   assert.match(html, /____________/);
-  assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/.test(html), 'sem scripts inline (CSP)');
+  assert.ok(!/<script(?![^>]*\btype="application\/ld\+json")(?![^>]*\bsrc=)[^>]*>/.test(html), 'sem scripts JS inline (CSP)');
+  assert.ok(!/<script type="application\/ld\+json"[^>]*\bsrc=/.test(html), 'JSON-LD inline, sem src');
   assert.ok(!/\sstyle=/.test(html), 'sem estilos inline (CSP)');
   assert.ok(!/\sonclick=/.test(html), 'sem handlers inline');
-  assert.ok(!/https?:\/\/(?!zib\.botvow\.org)/.test(html.replace(/https:\/\/zib\.botvow\.org[^"'\s]*/g, '')), 'sem recursos externos');
+  const htmlNoLd = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, '');
+  assert.ok(!/https?:\/\/(?!zib\.botvow\.org)/.test(htmlNoLd.replace(/https:\/\/zib\.botvow\.org[^"'\s]*/g, '')), 'sem recursos externos');
 });
 
 test('envelopes: JSON-LD WebPage e HowTo', () => {
+  assert.ok(ldRaw, 'JSON-LD inline em falta');
   const ld = JSON.parse(ldRaw);
   assert.equal(ld['@context'], 'https://schema.org');
   const graph = ld['@graph'];
@@ -122,7 +126,8 @@ test('envelopes: JSON-LD WebPage e HowTo', () => {
   assert.match(blob, /2 de 4|2 das 4/);
   assert.match(blob, /5 anos/);
   assert.match(blob, /testamento legal/);
-  assert.match(html, /<script type="application\/ld\+json" src="\/envelopes-ld\.json"><\/script>/);
+  assert.match(html, /<script type="application\/ld\+json">/);
+  assert.doesNotMatch(html, /envelopes-ld\.json/);
 });
 
 test('envelopes: avisos obrigatórios e ligações úteis', () => {
@@ -201,9 +206,9 @@ test('envelopes: SEO, sitemap, llms.txt, build, Worker e ausência de termos pro
   assert.match(html, /name="twitter:card"/);
   assert.match(html, /hreflang="pt-PT"/);
   assert.match(sitemap, /https:\/\/zib\.botvow\.org\/envelopes</);
-  assert.match(sitemap, /https:\/\/zib\.botvow\.org\/envelopes\.html/);
+  assert.doesNotMatch(sitemap, /https:\/\/zib\.botvow\.org\/envelopes\.html/);
   assert.match(llms, /https:\/\/zib\.botvow\.org\/envelopes/);
-  for (const p of ['/envelopes.html', '/envelopes.css', '/envelopes.js', '/envelopes-i18n.js', '/envelopes-ld.json']) {
+  for (const p of ['/envelopes.html', '/envelopes.css', '/envelopes.js', '/envelopes-i18n.js']) {
     assert.ok(buildSrc.includes(`'${p}'`), 'build.mjs sem ' + p);
   }
   assert.match(workerSrc, /\/envelopes/);
@@ -223,11 +228,9 @@ test('Worker: /envelopes e /envelopes.html com Content-Type, CSP e cabeçalhos; 
   const env = testEnv({
     fetch: async (req) => {
       const p = new URL(req.url).pathname;
-      const file = p === '/envelopes.html' || p === '/envelopes' ? path.join(root, 'public/envelopes.html')
-        : p === '/envelopes-ld.json' ? path.join(root, 'public/envelopes-ld.json') : null;
+      const file = p === '/envelopes.html' || p === '/envelopes' ? path.join(root, 'public/envelopes.html') : null;
       if (!file) return new Response('404', { status: 404 });
-      const type = p.endsWith('.json') ? 'application/ld+json; charset=utf-8' : 'text/html; charset=utf-8';
-      return new Response(fs.readFileSync(file), { headers: { 'content-type': type } });
+      return new Response(fs.readFileSync(file), { headers: { 'content-type': 'text/html; charset=utf-8' } });
     },
   });
   for (const p of ['/envelopes', '/envelopes.html']) {
@@ -253,9 +256,10 @@ test('Worker: /envelopes e /envelopes.html com Content-Type, CSP e cabeçalhos; 
   assert.ok(fr.includes('<html lang="fr-FR">'));
   assert.equal(localizeEnvelopesHead(built, 'pt', 'https://zib.botvow.org').includes('lang=pt'), true);
 
-  const ld = await worker.fetch(new Request('https://zib.botvow.org/envelopes-ld.json'), env);
-  assert.equal(ld.status, 200);
-  assert.equal(JSON.parse(await ld.text())['@graph'][0]['@type'], 'WebPage');
+  const served = await (await worker.fetch(new Request('https://zib.botvow.org/envelopes'), env)).text();
+  const servedLd = served.match(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/);
+  assert.ok(servedLd, 'JSON-LD inline em /envelopes');
+  assert.equal(JSON.parse(servedLd[1])['@graph'][0]['@type'], 'WebPage');
 
   const mod = await import(new URL('../deploy/worker.js?envelopes=' + Date.now(), import.meta.url).href);
   const bundled = await mod.default.fetch(new Request('http://x/envelopes'), testEnv());
@@ -264,8 +268,9 @@ test('Worker: /envelopes e /envelopes.html com Content-Type, CSP e cabeçalhos; 
   assert.equal(bundled.headers.get('x-frame-options'), 'DENY');
   const bundledHtml = await bundled.text();
   assert.match(bundledHtml, /Imprimir folha A4/);
-  const bundledLd = await mod.default.fetch(new Request('http://x/envelopes-ld.json'), testEnv());
-  assert.equal(bundledLd.headers.get('content-type'), 'application/ld+json; charset=utf-8');
+  const bundledLd = bundledHtml.match(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/);
+  assert.ok(bundledLd, 'JSON-LD inline no pacote');
+  assert.equal(JSON.parse(bundledLd[1])['@graph'][0]['@type'], 'WebPage');
   const sm = await (await mod.default.fetch(new Request('http://x/sitemap.xml'), testEnv())).text();
   assert.match(sm, /https:\/\/zib\.botvow\.org\/envelopes/);
 });

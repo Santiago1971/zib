@@ -261,7 +261,7 @@ test('cabeçalhos: o pacote de deploy (ASSETS_MAP) também leva os cabeçalhos',
   execSync('node scripts/build.mjs', { cwd: new URL('..', import.meta.url).pathname, stdio: 'ignore' });
   const mod = await import(new URL('../deploy/worker.js?t=' + Date.now(), import.meta.url).href);
   const env = testEnv().env;
-  for (const p of ['/', '/guia', '/guia.html', '/guia.css', '/guia.js', '/como-funciona', '/como-funciona.html', '/como-funciona.css', '/como-funciona.js', '/checklist', '/checklist.html', '/checklist.css', '/checklist.js', '/envelopes', '/envelopes.html', '/envelopes.css', '/envelopes.js', '/emergencia', '/emergencia.html', '/emergencia.css', '/emergencia.js', '/kit', '/kit.html', '/kit.css', '/kit.js', '/style.css', '/app.js', '/og-image.png', '/fonts/outfit-latin.woff2', '/llms.txt', '/sitemap.xml', '/robots.txt', '/zib-ld.json', '/guia-ld.json', '/como-funciona-ld.json', '/checklist-ld.json', '/envelopes-ld.json', '/emergencia-ld.json', '/kit-ld.json', '/.well-known/mcp.json', '/zib-abrir-offline.html', '/zib-demo.js']) {
+  for (const p of ['/', '/guia', '/guia.html', '/guia.css', '/guia.js', '/como-funciona', '/como-funciona.html', '/como-funciona.css', '/como-funciona.js', '/checklist', '/checklist.html', '/checklist.css', '/checklist.js', '/envelopes', '/envelopes.html', '/envelopes.css', '/envelopes.js', '/emergencia', '/emergencia.html', '/emergencia.css', '/emergencia.js', '/kit', '/kit.html', '/kit.css', '/kit.js', '/style.css', '/app.js', '/og-image.png', '/fonts/outfit-latin.woff2', '/llms.txt', '/sitemap.xml', '/robots.txt', '/.well-known/mcp.json', '/zib-abrir-offline.html', '/zib-demo.js']) {
     const r = await mod.default.fetch(new Request('http://x' + p), env);
     assert.equal(r.status, 200, p); assertSecurityHeaders(r, 'bundle ' + p);
   }
@@ -277,24 +277,30 @@ test('cabeçalhos: o pacote de deploy (ASSETS_MAP) também leva os cabeçalhos',
   const sm = await mod.default.fetch(new Request('http://x/sitemap.xml'), env);
   assert.equal(sm.headers.get('content-type'), 'application/xml; charset=utf-8');
   const smText = await sm.text();
-  assert.match(smText, /https:\/\/zib\.botvow\.org\/llms\.txt/);
-  assert.match(smText, /https:\/\/zib\.botvow\.org\/guia/);
-  assert.match(smText, /https:\/\/zib\.botvow\.org\/como-funciona/);
-  assert.match(smText, /https:\/\/zib\.botvow\.org\/checklist/);
-  assert.match(smText, /https:\/\/zib\.botvow\.org\/envelopes/);
-  assert.match(smText, /https:\/\/zib\.botvow\.org\/emergencia/);
-  assert.match(smText, /https:\/\/zib\.botvow\.org\/kit/);
+  assert.doesNotMatch(smText, /https:\/\/zib\.botvow\.org\/llms\.txt/);
+  assert.doesNotMatch(smText, /https:\/\/zib\.botvow\.org\/\.well-known\/mcp\.json/);
+  assert.doesNotMatch(smText, /https:\/\/zib\.botvow\.org\/zib-abrir-offline\.html/);
+  assert.doesNotMatch(smText, /\.html</);
+  assert.match(smText, /https:\/\/zib\.botvow\.org\/guia</);
+  assert.match(smText, /https:\/\/zib\.botvow\.org\/como-funciona</);
+  assert.match(smText, /https:\/\/zib\.botvow\.org\/checklist</);
+  assert.match(smText, /https:\/\/zib\.botvow\.org\/envelopes</);
+  assert.match(smText, /https:\/\/zib\.botvow\.org\/emergencia</);
+  assert.match(smText, /https:\/\/zib\.botvow\.org\/kit</);
   const robots = await mod.default.fetch(new Request('http://x/robots.txt'), env);
   assert.equal(robots.headers.get('content-type'), 'text/plain; charset=utf-8');
   assert.match(await robots.text(), /Sitemap: https:\/\/zib\.botvow\.org\/sitemap\.xml/);
-  const ld = await mod.default.fetch(new Request('http://x/zib-ld.json'), env);
-  assert.equal(ld.headers.get('content-type'), 'application/ld+json; charset=utf-8');
-  const ldj = JSON.parse(await ld.text());
+  const html = await (await mod.default.fetch(new Request('http://x/'), env)).text();
+  const ldMatch = html.match(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/);
+  assert.ok(ldMatch, 'JSON-LD inline na raiz');
+  const ldj = JSON.parse(ldMatch[1]);
   assert.equal(ldj.offers.price, '0');
   assert.equal(ldj.isAccessibleForFree, true);
-  const html = await (await mod.default.fetch(new Request('http://x/'), env)).text();
   assert.ok(html.includes('Versão 1.0.'));
+  assert.ok(html.includes('<meta property="og:locale" content="en_GB">'));
   assert.ok(html.includes('<meta property="og:title" content="Zib — Leave your family what they need to know">'));
+  assert.ok(html.includes('<meta property="og:description" content="Free vault, encrypted in your browser. Opens with a phrase you keep on a card. No account.">'));
+  assert.ok(html.includes('<meta property="og:image" content="https://zib.botvow.org/og-en-v2.png">'));
   assert.ok(!/security review/i.test(html) && !/revis[aã]o de seguran[cç]a/i.test(html));
 });
 test('SRI: index.html tem integrity atualizado para os ficheiros locais; sem Google Fonts', () => {
