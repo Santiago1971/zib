@@ -25,13 +25,14 @@ function memoryLimiter(limit, periodS) {
 const types = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.svg':'image/svg+xml',
   '.png':'image/png', '.ico':'image/x-icon', '.woff2':'font/woff2', '.txt':'text/plain; charset=utf-8', '.xml':'application/xml; charset=utf-8',
   '.json':'application/json; charset=utf-8' };
-const typeOf = (pathname, ext) => (pathname === '/zib-ld.json' || pathname === '/guia-ld.json' || pathname === '/como-funciona-ld.json' || pathname === '/checklist-ld.json') ? 'application/ld+json; charset=utf-8' : (types[ext] || 'application/octet-stream');
+const typeOf = (pathname, ext) => (pathname === '/zib-ld.json' || pathname === '/guia-ld.json' || pathname === '/como-funciona-ld.json' || pathname === '/checklist-ld.json' || pathname === '/envelopes-ld.json') ? 'application/ld+json; charset=utf-8' : (types[ext] || 'application/octet-stream');
 const ASSETS = { async fetch(req) {
   const u = new URL(req.url);
   let pathname = decodeURIComponent(u.pathname);
   if (pathname === '/guia') pathname = '/guia.html';
   if (pathname === '/como-funciona') pathname = '/como-funciona.html';
   if (pathname === '/checklist') pathname = '/checklist.html';
+  if (pathname === '/envelopes') pathname = '/envelopes.html';
   let p = path.join(root, pathname); if (p.endsWith('/')) p += 'index.html';
   if (!p.startsWith(root) || !fs.existsSync(p) || !fs.statSync(p).isFile()) return new Response('404', { status: 404 });
   return new Response(fs.readFileSync(p), { headers: { 'content-type': typeOf(pathname, path.extname(p)), 'cache-control': 'no-cache' } });

@@ -1,0 +1,40 @@
+/* Etiquetas A4 Zib — ecrã e impressão numa folha, 4 cartões recortáveis. Sem estilos inline (CSP). */
+.env-hero{padding:1.6rem 0 1rem}
+.env-hero h1{max-width:22em}
+.print-actions{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;margin:1rem 0 0}
+.print-hint{margin:.45rem 0 0}
+.env-nav{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center}
+.env-nav a{color:var(--ink);text-decoration:none;border-bottom:2px solid transparent;font:500 .82rem var(--font-ui);letter-spacing:.08em;text-transform:uppercase;padding:.2rem 0}
+.env-nav a[aria-current="page"]{border-bottom-color:var(--accent);color:var(--accent-deep)}
+.env-nav a:hover{border-bottom-color:var(--line)}
+.env-grid{display:grid;gap:1rem;margin:1rem 0 0}
+@media(min-width:800px){.env-grid{grid-template-columns:1fr 1fr;gap:1rem 1.2rem}}
+.env-card{border:1px dashed var(--ink);background:var(--sheet);padding:1rem 1.05rem 0.9rem;break-inside:avoid}
+.env-card h2{margin:0 0 .7rem;font-size:1.15rem}
+.fill-row{margin:.45rem 0;font-size:.98rem}
+.blank{letter-spacing:.04em}
+.sep{margin:0 .35rem;color:var(--mute)}
+.hint{margin:.7rem 0 .35rem;font-size:.92rem}
+.safe{margin:.35rem 0 0;font-size:.82rem;color:var(--mute)}
+.sheet-safe{margin:1rem 0 0;font-size:.9rem}
+.next-links{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:.8rem}
+.print-urls{display:none}
+
+@media print{
+  @page{size:A4;margin:7mm 8mm}
+  html,body{background:#fff !important;color:#000 !important;font-size:8pt;line-height:1.22}
+  .bar,.skip,nav.site,footer.site,.print-actions,.print-hint,.langs,.env-nav,.no-print,.env-hero,.sheet-safe{display:none !important}
+  .wrap{width:100%;margin:0}
+  a{color:#000 !important;text-decoration:none}
+  .notice,.env-card{background:#fff !important;border-color:#000 !important;color:#000 !important}
+  .mute,.fill,.eyebrow,.brass,.caps,.safe,.sep{color:#000 !important}
+  h1,h2,h3,p,li,label{color:#000 !important}
+  main{margin:0;padding:0}
+  .env-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3.5mm;margin:0;height:277mm}
+  .env-card{border:1px dashed #000;padding:3.4mm 3.6mm 3mm;height:100%;display:flex;flex-direction:column}
+  .env-card h2{font-size:11pt;margin:0 0 2.2mm}
+  .fill-row{margin:1.4mm 0;font-size:8.2pt}
+  .hint{margin:2.4mm 0 1.4mm;font-size:7.6pt}
+  .safe{margin-top:auto;font-size:7pt}
+  .print-urls{display:none}
+}
