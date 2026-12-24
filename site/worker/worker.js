@@ -229,6 +229,20 @@ export const EMERGENCIA_I18N = {
     desc: 'Feuille calme et imprimable sur une page A4\u00a0: une part seule n’ouvre rien, réunissez 2 des 4 parts, ouvrez en ligne ou hors ligne, et gardez une copie de la lettre. Gratuit, sans compte.',
     ogAlt: 'Feuille Zib A4\u00a0: que faire si vous avez reçu une enveloppe, en 3 étapes.' },
 };
+export const KIT_I18N = {
+  pt: { html: 'pt-PT', og: 'pt_PT', img: 'og-image-pt.png',
+    title: 'Kit familiar Zib em 4 passos — ~15 minutos',
+    desc: 'Reúne tudo o que precisas para deixar à família a informação essencial de emergência: lista A4, cofre cifrado, envelopes e guia. Grátis, sem conta, cifrado no teu navegador.',
+    ogAlt: 'Kit familiar Zib: 4 passos em cerca de 15 minutos para deixar à família a informação essencial.' },
+  en: { html: 'en-GB', og: 'en_GB', img: 'og-image-en.png',
+    title: 'Zib family kit in 4 steps — ~15 minutes',
+    desc: 'Everything you need to leave your family the essential emergency information: A4 checklist, encrypted vault, envelopes and guide. Free, no account, encrypted in your browser.',
+    ogAlt: 'Zib family kit: 4 steps in about 15 minutes to leave your family the essential information.' },
+  fr: { html: 'fr-FR', og: 'fr_FR', img: 'og-image-fr.png',
+    title: 'Kit familial Zib en 4 étapes — ~15 minutes',
+    desc: 'Tout ce qu’il vous faut pour laisser à vos proches l’information essentielle d’urgence\u00a0: liste A4, coffre chiffré, enveloppes et guide. Gratuit, sans compte, chiffré dans votre navigateur.',
+    ogAlt: 'Kit familial Zib\u00a0: 4 étapes en environ 15 minutes pour laisser à vos proches l’information essentielle.' },
+};
 const escAttr = (v) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 export function localizeHead(html, lang, origin) {
   const h = HEAD_I18N[lang]; if (!h) return html;
@@ -332,6 +346,23 @@ export function localizeEmergenciaHead(html, lang, origin) {
   ];
   return steps.reduce((acc, f) => f(acc), html);
 }
+export function localizeKitHead(html, lang, origin) {
+  const h = KIT_I18N[lang]; if (!h) return html;
+  const others = Object.keys(KIT_I18N).filter(l => l !== lang);
+  let alt = 0;
+  const meta = (attr, name, val) => (s) => s.replace(new RegExp(`(<meta ${attr}="${name}"[^>]*?content=")[^"]*(")`), `$1${escAttr(val)}$2`);
+  const steps = [
+    (s) => s.replace(/<html lang="[^"]*">/, `<html lang="${h.html}">`),
+    (s) => s.replace(/(<title[^>]*>)[^<]*(<\/title>)/, `$1${escAttr(h.title)}$2`),
+    meta('name', 'description', h.desc), meta('property', 'og:title', h.title), meta('property', 'og:description', h.desc),
+    meta('property', 'og:locale', h.og), meta('property', 'og:url', `${origin}/kit?lang=${lang}`), meta('property', 'og:image:alt', h.ogAlt),
+    meta('property', 'og:image', `${origin}/${h.img}`), meta('name', 'twitter:image', `${origin}/${h.img}`),
+    meta('name', 'twitter:title', h.title), meta('name', 'twitter:description', h.desc),
+    (s) => s.replace(/(<meta property="og:locale:alternate" content=")[^"]*(")/g, (_, a, b) => a + KIT_I18N[others[alt++]].og + b),
+    (s) => s.replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${origin}/kit?lang=${lang}$2`),
+  ];
+  return steps.reduce((acc, f) => f(acc), html);
+}
 export function assetPath(pathname) {
   if (pathname === '/') return '/index.html';
   if (pathname === '/guia') return '/guia.html';
@@ -339,6 +370,7 @@ export function assetPath(pathname) {
   if (pathname === '/checklist') return '/checklist.html';
   if (pathname === '/envelopes') return '/envelopes.html';
   if (pathname === '/emergencia') return '/emergencia.html';
+  if (pathname === '/kit') return '/kit.html';
   return pathname;
 }
 
@@ -447,6 +479,7 @@ async function serveAsset(req, env, url) {
   const checklist = url.pathname === '/checklist' || url.pathname === '/checklist.html';
   const envelopes = url.pathname === '/envelopes' || url.pathname === '/envelopes.html';
   const emergencia = url.pathname === '/emergencia' || url.pathname === '/emergencia.html';
+  const kit = url.pathname === '/kit' || url.pathname === '/kit.html';
   if (res.ok && home && HEAD_I18N[lang]) {
     const html = localizeHead(await res.text(), lang, CANONICAL_ORIGIN);
     res = new Response(html, { status: res.status, headers: res.headers });
@@ -471,7 +504,11 @@ async function serveAsset(req, env, url) {
     const html = localizeEmergenciaHead(await res.text(), lang, CANONICAL_ORIGIN);
     res = new Response(html, { status: res.status, headers: res.headers });
   }
-  if (res.ok && (guide || how || checklist || envelopes || emergencia)) {
+  if (res.ok && kit && KIT_I18N[lang]) {
+    const html = localizeKitHead(await res.text(), lang, CANONICAL_ORIGIN);
+    res = new Response(html, { status: res.status, headers: res.headers });
+  }
+  if (res.ok && (guide || how || checklist || envelopes || emergencia || kit)) {
     const headers = new Headers(res.headers);
     headers.set('content-type', 'text/html; charset=utf-8');
     res = new Response(req.method === 'HEAD' ? null : res.body, { status: res.status, headers });
