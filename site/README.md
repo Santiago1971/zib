@@ -12,6 +12,8 @@ Só precisam de Node.js 22 (sem dependências):
 npm test --prefix site
 ```
 
+O comando gera primeiro o pacote (`scripts/build.mjs`) e corre os ficheiros de teste em série, para nenhum teste ler `deploy/worker.js` enquanto outro o reescreve.
+
 Cobrem a cifra (AES-GCM, Shamir 2-de-4, formato 2, abertura do formato 1), as validações do Worker, a falha fechada sem segredos nem limites, os cabeçalhos de segurança (CSP, nosniff, X-Frame-Options, Referrer-Policy), o SRI, as três línguas, a API v1 com prova de trabalho, o abridor offline (incluindo a verificação de 1 parte sozinha, sem rede), a demonstração local, o guia imprimível `/guia`, a página de transparência `/como-funciona`, a lista A4 `/checklist`, as etiquetas A4 `/envelopes`, a folha de emergência `/emergencia`, a verificação local de 1 parte sozinha, `llms.txt`, o manifesto MCP e os contadores agregados.
 
 ## Confirmar que a produção serve este código

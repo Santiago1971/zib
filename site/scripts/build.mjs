@@ -1,12 +1,17 @@
 // Junta a página e o Worker num só ficheiro: deploy/worker.js. Atualiza antes o SRI em public/index.html.
 import fs from 'node:fs'; import { execFileSync } from 'node:child_process'; import { applySri } from './sri.mjs';
+function writeAtomic(file, data) {
+  const tmp = file + '.tmp';
+  fs.writeFileSync(tmp, data);
+  fs.renameSync(tmp, file);
+}
 execFileSync(process.execPath, ['scripts/make-offline.mjs'], { stdio: 'inherit' });
-fs.writeFileSync('public/index.html', applySri(fs.readFileSync('public/index.html', 'utf8')));
-fs.writeFileSync('public/guia.html', applySri(fs.readFileSync('public/guia.html', 'utf8'), 'guia'));
-fs.writeFileSync('public/como-funciona.html', applySri(fs.readFileSync('public/como-funciona.html', 'utf8'), 'como'));
-fs.writeFileSync('public/checklist.html', applySri(fs.readFileSync('public/checklist.html', 'utf8'), 'checklist'));
-fs.writeFileSync('public/envelopes.html', applySri(fs.readFileSync('public/envelopes.html', 'utf8'), 'envelopes'));
-fs.writeFileSync('public/emergencia.html', applySri(fs.readFileSync('public/emergencia.html', 'utf8'), 'emergencia'));
+writeAtomic('public/index.html', applySri(fs.readFileSync('public/index.html', 'utf8')));
+writeAtomic('public/guia.html', applySri(fs.readFileSync('public/guia.html', 'utf8'), 'guia'));
+writeAtomic('public/como-funciona.html', applySri(fs.readFileSync('public/como-funciona.html', 'utf8'), 'como'));
+writeAtomic('public/checklist.html', applySri(fs.readFileSync('public/checklist.html', 'utf8'), 'checklist'));
+writeAtomic('public/envelopes.html', applySri(fs.readFileSync('public/envelopes.html', 'utf8'), 'envelopes'));
+writeAtomic('public/emergencia.html', applySri(fs.readFileSync('public/emergencia.html', 'utf8'), 'emergencia'));
 const files = { '/index.html':'text/html; charset=utf-8', '/guia.html':'text/html; charset=utf-8', '/como-funciona.html':'text/html; charset=utf-8', '/checklist.html':'text/html; charset=utf-8', '/envelopes.html':'text/html; charset=utf-8', '/emergencia.html':'text/html; charset=utf-8', '/style.css':'text/css; charset=utf-8', '/guia.css':'text/css; charset=utf-8', '/como-funciona.css':'text/css; charset=utf-8', '/checklist.css':'text/css; charset=utf-8', '/envelopes.css':'text/css; charset=utf-8', '/emergencia.css':'text/css; charset=utf-8', '/css/base.css':'text/css; charset=utf-8', '/css/tema-zib.css':'text/css; charset=utf-8', '/app.js':'text/javascript; charset=utf-8',
   '/zib-crypto.js':'text/javascript; charset=utf-8', '/i18n.js':'text/javascript; charset=utf-8', '/wordlist.js':'text/javascript; charset=utf-8', '/zib-card.js':'text/javascript; charset=utf-8', '/zib-verify.js':'text/javascript; charset=utf-8', '/zib-demo.js':'text/javascript; charset=utf-8',
   '/guia.js':'text/javascript; charset=utf-8', '/guia-i18n.js':'text/javascript; charset=utf-8',
@@ -29,5 +34,9 @@ const marker = 'const ASSETS_MAP = null; // substituído pelo scripts/build.mjs 
 const w = fs.readFileSync('worker/worker.js','utf8');
 if (!w.includes(marker)) throw new Error('marcador ASSETS_MAP não encontrado no worker');
 fs.mkdirSync('deploy', { recursive: true });
-fs.writeFileSync('deploy/worker.js', w.replace(marker, 'const ASSETS_MAP = ' + JSON.stringify(assets) + ';'));
+// Escrita atómica: os testes (e o deploy) nunca lêem deploy/worker.js a meio de ser reescrito.
+const bundled = w.replace(marker, 'const ASSETS_MAP = ' + JSON.stringify(assets) + ';');
+const tmp = 'deploy/worker.js.tmp';
+fs.writeFileSync(tmp, bundled);
+fs.renameSync(tmp, 'deploy/worker.js');
 console.log('bundle', fs.statSync('deploy/worker.js').size);

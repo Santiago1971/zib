@@ -20,18 +20,23 @@ export function applySri(html, page = 'index') {
   }
   return html;
 }
+function writeAtomic(file, data) {
+  const tmp = file + '.tmp';
+  fs.writeFileSync(tmp, data);
+  fs.renameSync(tmp, file);
+}
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
   const p = path.join(root, 'public/index.html');
-  fs.writeFileSync(p, applySri(fs.readFileSync(p, 'utf8')));
+  writeAtomic(p, applySri(fs.readFileSync(p, 'utf8')));
   const g = path.join(root, 'public/guia.html');
-  fs.writeFileSync(g, applySri(fs.readFileSync(g, 'utf8'), 'guia'));
+  writeAtomic(g, applySri(fs.readFileSync(g, 'utf8'), 'guia'));
   const h = path.join(root, 'public/como-funciona.html');
-  fs.writeFileSync(h, applySri(fs.readFileSync(h, 'utf8'), 'como'));
+  writeAtomic(h, applySri(fs.readFileSync(h, 'utf8'), 'como'));
   const c = path.join(root, 'public/checklist.html');
-  fs.writeFileSync(c, applySri(fs.readFileSync(c, 'utf8'), 'checklist'));
+  writeAtomic(c, applySri(fs.readFileSync(c, 'utf8'), 'checklist'));
   const e = path.join(root, 'public/envelopes.html');
-  fs.writeFileSync(e, applySri(fs.readFileSync(e, 'utf8'), 'envelopes'));
+  writeAtomic(e, applySri(fs.readFileSync(e, 'utf8'), 'envelopes'));
   const em = path.join(root, 'public/emergencia.html');
-  fs.writeFileSync(em, applySri(fs.readFileSync(em, 'utf8'), 'emergencia'));
+  writeAtomic(em, applySri(fs.readFileSync(em, 'utf8'), 'emergencia'));
   console.log('sri ok');
 }
