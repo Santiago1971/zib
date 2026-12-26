@@ -2,11 +2,11 @@
 // Sem dependências nem pedidos externos.
 
 // ---------- fragmento # (nunca query string nem path HTTP) ----------
-export function makeCardUrl(kind, words, origin = 'https://zib.botvow.org') {
+export function makeCardUrl(kind, words, origin = 'https://zibvault.org') {
   const clean = String(words || '').trim().toLowerCase().split(/[-+\s]+/).filter(Boolean).join('-');
   if (!clean) throw new Error('Palavras em falta para o cartão.');
   const prefix = kind === 'part' ? 'p' : 'f';
-  const base = String(origin || 'https://zib.botvow.org').replace(/\/+$/, '');
+  const base = String(origin || 'https://zibvault.org').replace(/\/+$/, '');
   return `${base}/#${prefix}=${encodeURIComponent(clean)}`;
 }
 
@@ -399,7 +399,7 @@ export function buildCardPdf({
   qrCaption = '',
   pdfNote = '',
   url,
-  footerHost = 'zib.botvow.org',
+  footerHost = 'zibvault.org',
 }) {
   const qr = generateQr(url || makeCardUrl(kind, words));
 

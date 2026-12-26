@@ -9,7 +9,7 @@ import urllib.request
 
 from . import __version__, pow as _pow
 
-DEFAULT_BASE_URL = "https://zib.botvow.org"
+DEFAULT_BASE_URL = "https://zibvault.org"
 _ID = re.compile(r"^[0-9a-f]{40}$")
 MAX_POW_BITS = 28  # refuse absurd difficulty from a misbehaving server
 

@@ -100,7 +100,7 @@ test('emergencia: ficheiro existe, HTML válido, 3 passos e impressão A4', () =
   assert.ok(!/\sstyle=/.test(html), 'sem estilos inline (CSP)');
   assert.ok(!/\sonclick=/.test(html), 'sem handlers inline');
   const htmlNoLd = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, '');
-  assert.ok(!/https?:\/\/(?!zib\.botvow\.org)/.test(htmlNoLd.replace(/https:\/\/zib\.botvow\.org[^"'\s]*/g, '')), 'sem recursos externos');
+  assert.ok(!/https?:\/\/(?!zibvault\.org)/.test(htmlNoLd.replace(/https:\/\/zibvault\.org[^"'\s]*/g, '')), 'sem recursos externos');
 });
 
 test('emergencia: JSON-LD WebPage e HowTo', () => {
@@ -112,8 +112,8 @@ test('emergencia: JSON-LD WebPage e HowTo', () => {
   const page = graph.find((n) => n['@type'] === 'WebPage');
   const howTo = graph.find((n) => n['@type'] === 'HowTo');
   assert.ok(page && howTo);
-  assert.equal(page.url, 'https://zib.botvow.org/emergencia');
-  assert.equal(howTo.url, 'https://zib.botvow.org/emergencia');
+  assert.equal(page.url, 'https://zibvault.org/emergencia');
+  assert.equal(howTo.url, 'https://zibvault.org/emergencia');
   assert.equal(howTo.step.length, 3);
   const blob = JSON.stringify(ld);
   assert.match(blob, /2 das 4/);
@@ -129,7 +129,7 @@ test('emergencia: avisos obrigatórios, 3 passos e ligações úteis', () => {
   assert.match(html, /5 anos/);
   assert.match(html, /2 das 4 partes/);
   assert.match(html, /cofre simples/);
-  assert.match(html, /zib\.botvow\.org/);
+  assert.match(html, /zibvault\.org/);
   assert.match(html, /Abrir um cofre/);
   assert.match(html, /AES-GCM/);
   assert.match(html, /zib-abrir-offline\.html/);
@@ -210,13 +210,13 @@ test('emergencia: paridade PT-PT / EN / FR e português de Portugal com «tu»',
 });
 
 test('emergencia: SEO, sitemap, llms.txt, build, Worker e ausência de termos proibidos', () => {
-  assert.match(html, /<link rel="canonical" href="https:\/\/zib\.botvow\.org\/emergencia">/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/zibvault\.org\/emergencia">/);
   assert.match(html, /property="og:title"/);
   assert.match(html, /name="twitter:card"/);
   assert.match(html, /hreflang="pt-PT"/);
-  assert.match(sitemap, /https:\/\/zib\.botvow\.org\/emergencia</);
-  assert.doesNotMatch(sitemap, /https:\/\/zib\.botvow\.org\/emergencia\.html/);
-  assert.match(llms, /https:\/\/zib\.botvow\.org\/emergencia/);
+  assert.match(sitemap, /https:\/\/zibvault\.org\/emergencia</);
+  assert.doesNotMatch(sitemap, /https:\/\/zibvault\.org\/emergencia\.html/);
+  assert.match(llms, /https:\/\/zibvault\.org\/emergencia/);
   for (const p of ['/emergencia.html', '/emergencia.css', '/emergencia.js', '/emergencia-i18n.js']) {
     assert.ok(buildSrc.includes(`'${p}'`), 'build.mjs sem ' + p);
   }
@@ -243,7 +243,7 @@ test('Worker: /emergencia e /emergencia.html com Content-Type, CSP e cabeçalhos
     },
   });
   for (const p of ['/emergencia', '/emergencia.html']) {
-    const r = await worker.fetch(new Request('https://zib.botvow.org' + p), env);
+    const r = await worker.fetch(new Request('https://zibvault.org' + p), env);
     assert.equal(r.status, 200, p);
     assert.equal(r.headers.get('content-type'), 'text/html; charset=utf-8');
     for (const [k, v] of Object.entries(SECURITY_HEADERS)) assert.equal(r.headers.get(k), v, k);
@@ -257,15 +257,15 @@ test('Worker: /emergencia e /emergencia.html com Content-Type, CSP e cabeçalhos
     assert.match(body, /Passo 1/);
     assert.match(body, /Passo 3/);
   }
-  const en = await (await worker.fetch(new Request('https://zib.botvow.org/emergencia?lang=en'), env)).text();
+  const en = await (await worker.fetch(new Request('https://zibvault.org/emergencia?lang=en'), env)).text();
   assert.ok(en.startsWith('<!DOCTYPE html>\n<html lang="en-GB">'));
   assert.ok(en.includes(`<title data-i18n="meta.title">${STRINGS.en['meta.title']}</title>`));
-  assert.ok(en.includes('<link rel="canonical" href="https://zib.botvow.org/emergencia?lang=en">'));
-  const fr = await (await worker.fetch(new Request('https://zib.botvow.org/emergencia.html?lang=fr'), env)).text();
+  assert.ok(en.includes('<link rel="canonical" href="https://zibvault.org/emergencia?lang=en">'));
+  const fr = await (await worker.fetch(new Request('https://zibvault.org/emergencia.html?lang=fr'), env)).text();
   assert.ok(fr.includes('<html lang="fr-FR">'));
-  assert.equal(localizeEmergenciaHead(built, 'pt', 'https://zib.botvow.org').includes('lang=pt'), true);
+  assert.equal(localizeEmergenciaHead(built, 'pt', 'https://zibvault.org').includes('lang=pt'), true);
 
-  const served = await (await worker.fetch(new Request('https://zib.botvow.org/emergencia'), env)).text();
+  const served = await (await worker.fetch(new Request('https://zibvault.org/emergencia'), env)).text();
   const servedLd = served.match(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/);
   assert.ok(servedLd, 'JSON-LD inline em /emergencia');
   assert.equal(JSON.parse(servedLd[1])['@graph'][0]['@type'], 'WebPage');
@@ -281,5 +281,5 @@ test('Worker: /emergencia e /emergencia.html com Content-Type, CSP e cabeçalhos
   assert.ok(bundledLd, 'JSON-LD inline no pacote');
   assert.equal(JSON.parse(bundledLd[1])['@graph'][0]['@type'], 'WebPage');
   const sm = await (await mod.default.fetch(new Request('http://x/sitemap.xml'), testEnv())).text();
-  assert.match(sm, /https:\/\/zib\.botvow\.org\/emergencia/);
+  assert.match(sm, /https:\/\/zibvault\.org\/emergencia/);
 });

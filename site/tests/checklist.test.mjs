@@ -84,7 +84,7 @@ test('checklist: ficheiro existe, HTML válido, skip-link, h1→h2 e impressão 
   assert.ok(!/\sstyle=/.test(html), 'sem estilos inline (CSP)');
   assert.ok(!/\sonclick=/.test(html), 'sem handlers inline');
   const htmlNoLd = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, '');
-  assert.ok(!/https?:\/\/(?!zib\.botvow\.org)/.test(htmlNoLd.replace(/https:\/\/zib\.botvow\.org[^"'\s]*/g, '')), 'sem recursos externos');
+  assert.ok(!/https?:\/\/(?!zibvault\.org)/.test(htmlNoLd.replace(/https:\/\/zibvault\.org[^"'\s]*/g, '')), 'sem recursos externos');
 });
 
 test('checklist: JSON-LD HowTo, ItemList e WebPage', () => {
@@ -97,8 +97,8 @@ test('checklist: JSON-LD HowTo, ItemList e WebPage', () => {
   const howTo = graph.find((n) => n['@type'] === 'HowTo');
   const list = graph.find((n) => n['@type'] === 'ItemList');
   assert.ok(page && howTo && list);
-  assert.equal(page.url, 'https://zib.botvow.org/checklist');
-  assert.equal(howTo.url, 'https://zib.botvow.org/checklist');
+  assert.equal(page.url, 'https://zibvault.org/checklist');
+  assert.equal(howTo.url, 'https://zibvault.org/checklist');
   assert.ok(howTo.step.length >= 4);
   assert.equal(list.numberOfItems, 5);
   const blob = JSON.stringify(ld);
@@ -180,13 +180,13 @@ test('checklist: paridade PT-PT / EN / FR e português de Portugal com «tu»', 
 });
 
 test('checklist: SEO, sitemap, llms.txt, build, Worker e ausência de termos proibidos', () => {
-  assert.match(html, /<link rel="canonical" href="https:\/\/zib\.botvow\.org\/checklist">/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/zibvault\.org\/checklist">/);
   assert.match(html, /property="og:title"/);
   assert.match(html, /name="twitter:card"/);
   assert.match(html, /hreflang="pt-PT"/);
-  assert.match(sitemap, /https:\/\/zib\.botvow\.org\/checklist</);
-  assert.doesNotMatch(sitemap, /https:\/\/zib\.botvow\.org\/checklist\.html/);
-  assert.match(llms, /https:\/\/zib\.botvow\.org\/checklist/);
+  assert.match(sitemap, /https:\/\/zibvault\.org\/checklist</);
+  assert.doesNotMatch(sitemap, /https:\/\/zibvault\.org\/checklist\.html/);
+  assert.match(llms, /https:\/\/zibvault\.org\/checklist/);
   for (const p of ['/checklist.html', '/checklist.css', '/checklist.js', '/checklist-i18n.js']) {
     assert.ok(buildSrc.includes(`'${p}'`), 'build.mjs sem ' + p);
   }
@@ -213,7 +213,7 @@ test('Worker: /checklist e /checklist.html com Content-Type, CSP e cabeçalhos; 
     },
   });
   for (const p of ['/checklist', '/checklist.html']) {
-    const r = await worker.fetch(new Request('https://zib.botvow.org' + p), env);
+    const r = await worker.fetch(new Request('https://zibvault.org' + p), env);
     assert.equal(r.status, 200, p);
     assert.equal(r.headers.get('content-type'), 'text/html; charset=utf-8');
     for (const [k, v] of Object.entries(SECURITY_HEADERS)) assert.equal(r.headers.get(k), v, k);
@@ -225,15 +225,15 @@ test('Worker: /checklist e /checklist.html com Content-Type, CSP e cabeçalhos; 
     assert.match(body, /href="\/#demo"/);
     assert.match(body, /Imprimir folha A4/);
   }
-  const en = await (await worker.fetch(new Request('https://zib.botvow.org/checklist?lang=en'), env)).text();
+  const en = await (await worker.fetch(new Request('https://zibvault.org/checklist?lang=en'), env)).text();
   assert.ok(en.startsWith('<!DOCTYPE html>\n<html lang="en-GB">'));
   assert.ok(en.includes(`<title data-i18n="meta.title">${STRINGS.en['meta.title']}</title>`));
-  assert.ok(en.includes('<link rel="canonical" href="https://zib.botvow.org/checklist?lang=en">'));
-  const fr = await (await worker.fetch(new Request('https://zib.botvow.org/checklist.html?lang=fr'), env)).text();
+  assert.ok(en.includes('<link rel="canonical" href="https://zibvault.org/checklist?lang=en">'));
+  const fr = await (await worker.fetch(new Request('https://zibvault.org/checklist.html?lang=fr'), env)).text();
   assert.ok(fr.includes('<html lang="fr-FR">'));
-  assert.equal(localizeChecklistHead(built, 'pt', 'https://zib.botvow.org').includes('lang=pt'), true);
+  assert.equal(localizeChecklistHead(built, 'pt', 'https://zibvault.org').includes('lang=pt'), true);
 
-  const served = await (await worker.fetch(new Request('https://zib.botvow.org/checklist'), env)).text();
+  const served = await (await worker.fetch(new Request('https://zibvault.org/checklist'), env)).text();
   const servedLd = served.match(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/);
   assert.ok(servedLd, 'JSON-LD inline em /checklist');
   assert.equal(JSON.parse(servedLd[1])['@graph'][0]['@type'], 'WebPage');
@@ -249,5 +249,5 @@ test('Worker: /checklist e /checklist.html com Content-Type, CSP e cabeçalhos; 
   assert.ok(bundledLd, 'JSON-LD inline no pacote');
   assert.equal(JSON.parse(bundledLd[1])['@graph'][0]['@type'], 'WebPage');
   const sm = await (await mod.default.fetch(new Request('http://x/sitemap.xml'), testEnv())).text();
-  assert.match(sm, /https:\/\/zib\.botvow\.org\/checklist/);
+  assert.match(sm, /https:\/\/zibvault\.org\/checklist/);
 });

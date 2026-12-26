@@ -1,7 +1,7 @@
 // Guia imprimível: língua, impressão e ligações com ?lang=. Sem pedidos à API.
 import { LANGS, HTML_LANG, OG_LOCALE, STORAGE_KEY, detectLang, normLang, t as tr } from './guia-i18n.js';
 
-const ORIGIN = 'https://zib.botvow.org';
+const ORIGIN = 'https://zibvault.org';
 const store = {
   get: () => { try { return localStorage.getItem(STORAGE_KEY); } catch { return null; } },
   set: (v) => { try { localStorage.setItem(STORAGE_KEY, v); } catch { /* modo privado */ } },

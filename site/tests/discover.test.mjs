@@ -102,7 +102,7 @@ test('llms.txt e mcp.json: formato, conteúdo pedido, JSON válido, sem termos p
     'AES-256-GCM', 'Shamir', '2 of 4', 'zero-knowledge', 'No account',
     'zib-vault', 'PyPI', 'uvx zib-vault', 'io.github.Santiago1971/zib',
     'API v1', 'proof of work', 'https://github.com/Santiago1971/zib',
-    'https://zib.botvow.org',
+    'https://zibvault.org',
   ]) assert.ok(llms.includes(needle), needle);
   assert.ok(!FORBIDDEN.test(llms), 'llms.txt termo proibido');
   const mcp = JSON.parse(mcpRaw);
@@ -111,7 +111,7 @@ test('llms.txt e mcp.json: formato, conteúdo pedido, JSON válido, sem termos p
   assert.equal(mcp.package.registry, 'pypi');
   assert.equal(mcp.command, 'uvx zib-vault');
   assert.equal(mcp.transport, 'stdio');
-  assert.equal(mcp.website, 'https://zib.botvow.org');
+  assert.equal(mcp.website, 'https://zibvault.org');
   assert.equal(mcp.repository, 'https://github.com/Santiago1971/zib');
   const names = mcp.tools.map(t => t.name);
   for (const n of ['zib_new_phrase', 'zib_create_vault', 'zib_store_vault', 'zib_vault_info', 'zib_open_vault']) {

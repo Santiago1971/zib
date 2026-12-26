@@ -26,7 +26,7 @@ const files = { '/index.html':'text/html; charset=utf-8', '/guia.html':'text/htm
   '/robots.txt':'text/plain; charset=utf-8',
   '/.well-known/mcp.json':'application/json; charset=utf-8', '/zib-abrir-offline.html':'text/html; charset=utf-8' };
 const bin = { '/favicon-32.png':'image/png', '/icon-180.png':'image/png', '/icon-512.png':'image/png', '/apple-touch-icon.png':'image/png',
-  '/logo-128.png':'image/png', '/og-image.png':'image/png', '/og-image-pt.png':'image/png', '/og-image-en.png':'image/png', '/og-en-v2.png':'image/png', '/og-image-fr.png':'image/png', '/favicon.ico':'image/x-icon',
+  '/logo-128.png':'image/png', '/hmv-logo.png':'image/png', '/og-image.png':'image/png', '/og-image-pt.png':'image/png', '/og-image-en.png':'image/png', '/og-en-v2.png':'image/png', '/og-image-fr.png':'image/png', '/favicon.ico':'image/x-icon',
   '/fonts/librebaskerville-latin.woff2':'font/woff2', '/fonts/librebaskerville-latin-ext.woff2':'font/woff2',
   '/fonts/outfit-latin.woff2':'font/woff2', '/fonts/outfit-latin-ext.woff2':'font/woff2' };
 const assets = Object.fromEntries([

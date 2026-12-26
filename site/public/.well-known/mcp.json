@@ -2,7 +2,7 @@
   "name": "io.github.Santiago1971/zib",
   "title": "Zib",
   "description": "Local MCP server and CLI for Zib: encrypted letters and small files for people you choose. Encryption stays on the computer; the recovery phrase stays out of the chat.",
-  "website": "https://zib.botvow.org",
+  "website": "https://zibvault.org",
   "repository": "https://github.com/Santiago1971/zib",
   "package": {
     "registry": "pypi",

@@ -32,7 +32,7 @@ test = ["pytest>=8", "hypothesis>=6"]
 keystore = []
 
 [project.urls]
-Homepage = "https://zib.botvow.org"
+Homepage = "https://zibvault.org"
 Repository = "https://github.com/Santiago1971/zib"
 Issues = "https://github.com/Santiago1971/zib/issues"
 Documentation = "https://github.com/Santiago1971/zib#readme"

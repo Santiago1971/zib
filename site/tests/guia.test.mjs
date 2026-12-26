@@ -88,7 +88,7 @@ test('guia: JSON-LD HowTo e FAQPage válidos, com cofre familiar e herança digi
   const how = graph.find((n) => n['@type'] === 'HowTo');
   const faq = graph.find((n) => n['@type'] === 'FAQPage');
   assert.ok(how && faq);
-  assert.equal(how.url, 'https://zib.botvow.org/guia');
+  assert.equal(how.url, 'https://zibvault.org/guia');
   assert.ok(how.step.length >= 4);
   assert.equal(faq.mainEntity.length, 3);
   assert.match(JSON.stringify(ld), /cofre familiar de emergência/);
@@ -148,12 +148,12 @@ test('guia: paridade PT-PT / EN / FR e português de Portugal com «tu»', () =>
 test('guia: SEO, sitemap, build, Worker e ausência de termos proibidos', () => {
   assert.match(html, /family emergency vault|cofre familiar de emergência/);
   assert.match(html, /herança digital/);
-  assert.match(html, /<link rel="canonical" href="https:\/\/zib\.botvow\.org\/guia">/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/zibvault\.org\/guia">/);
   assert.match(html, /property="og:title"/);
   assert.match(html, /name="twitter:card"/);
   assert.match(html, /hreflang="pt-PT"/);
-  assert.match(sitemap, /https:\/\/zib\.botvow\.org\/guia</);
-  assert.doesNotMatch(sitemap, /https:\/\/zib\.botvow\.org\/guia\.html/);
+  assert.match(sitemap, /https:\/\/zibvault\.org\/guia</);
+  assert.doesNotMatch(sitemap, /https:\/\/zibvault\.org\/guia\.html/);
   for (const p of ['/guia.html', '/guia.css', '/guia.js', '/guia-i18n.js']) {
     assert.ok(buildSrc.includes(`'${p}'`), 'build.mjs sem ' + p);
   }
@@ -180,7 +180,7 @@ test('Worker: /guia e /guia.html com Content-Type, CSP e cabeçalhos; ?lang= tra
     },
   });
   for (const p of ['/guia', '/guia.html']) {
-    const r = await worker.fetch(new Request('https://zib.botvow.org' + p), env);
+    const r = await worker.fetch(new Request('https://zibvault.org' + p), env);
     assert.equal(r.status, 200, p);
     assert.equal(r.headers.get('content-type'), 'text/html; charset=utf-8');
     for (const [k, v] of Object.entries(SECURITY_HEADERS)) assert.equal(r.headers.get(k), v, k);
@@ -190,15 +190,15 @@ test('Worker: /guia e /guia.html com Content-Type, CSP e cabeçalhos; ?lang= tra
     assert.match(body, /O que guardar num cofre familiar de emergência/);
     assert.match(body, /href="\/#demo"/);
   }
-  const en = await (await worker.fetch(new Request('https://zib.botvow.org/guia?lang=en'), env)).text();
+  const en = await (await worker.fetch(new Request('https://zibvault.org/guia?lang=en'), env)).text();
   assert.ok(en.startsWith('<!DOCTYPE html>\n<html lang="en-GB">'));
   assert.ok(en.includes(`<title data-i18n="meta.title">${STRINGS.en['meta.title']}</title>`));
-  assert.ok(en.includes('<link rel="canonical" href="https://zib.botvow.org/guia?lang=en">'));
-  const fr = await (await worker.fetch(new Request('https://zib.botvow.org/guia.html?lang=fr'), env)).text();
+  assert.ok(en.includes('<link rel="canonical" href="https://zibvault.org/guia?lang=en">'));
+  const fr = await (await worker.fetch(new Request('https://zibvault.org/guia.html?lang=fr'), env)).text();
   assert.ok(fr.includes('<html lang="fr-FR">'));
-  assert.equal(localizeGuideHead(built, 'pt', 'https://zib.botvow.org').includes('lang=pt'), true);
+  assert.equal(localizeGuideHead(built, 'pt', 'https://zibvault.org').includes('lang=pt'), true);
 
-  const served = await (await worker.fetch(new Request('https://zib.botvow.org/guia'), env)).text();
+  const served = await (await worker.fetch(new Request('https://zibvault.org/guia'), env)).text();
   const servedLd = served.match(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/);
   assert.ok(servedLd, 'JSON-LD inline em /guia');
   assert.equal(JSON.parse(servedLd[1])['@graph'][0]['@type'], 'HowTo');
@@ -214,5 +214,5 @@ test('Worker: /guia e /guia.html com Content-Type, CSP e cabeçalhos; ?lang= tra
   assert.ok(bundledLd, 'JSON-LD inline no pacote');
   assert.equal(JSON.parse(bundledLd[1])['@context'], 'https://schema.org');
   const sm = await (await mod.default.fetch(new Request('http://x/sitemap.xml'), testEnv())).text();
-  assert.match(sm, /https:\/\/zib\.botvow\.org\/guia/);
+  assert.match(sm, /https:\/\/zibvault\.org\/guia/);
 });

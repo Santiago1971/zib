@@ -14,7 +14,7 @@ test('fragmento #: frase e partes vão apenas em # (nunca em query string nem no
   const { record, ids, shares } = await Z.sealVault(phrase, { carta: 'teste qr', ficheiros: [] }, { split: true });
 
   const uPhrase = new URL(makeCardUrl('phrase', phrase));
-  assert.equal(uPhrase.origin, 'https://zib.botvow.org');
+  assert.equal(uPhrase.origin, 'https://zibvault.org');
   assert.equal(uPhrase.pathname, '/');
   assert.equal(uPhrase.search, '', 'nunca pode haver query string');
   assert.ok(uPhrase.hash.startsWith('#f='));
@@ -54,10 +54,10 @@ test('QR: gera matriz válida (finders, timing, alinhamento, módulo escuro) par
   const phrase = await Z.newPhrase();
   const { shares } = await Z.sealVault(phrase, { carta: 'qr', ficheiros: [] }, { split: true });
   for (const txt of [
-    'https://zib.botvow.org/#f=a',
+    'https://zibvault.org/#f=a',
     makeCardUrl('phrase', phrase),
     makeCardUrl('part', shares[0]),
-    'https://zib.botvow.org/#p=' + 'a'.repeat(300),
+    'https://zibvault.org/#p=' + 'a'.repeat(300),
   ]) {
     const qr = generateQr(txt);
     assert.equal(qr.size, qr.version * 4 + 17);
@@ -82,7 +82,7 @@ test('QR: gera matriz válida (finders, timing, alinhamento, módulo escuro) par
 test('PDF 1.4 vetorial: cabeçalho, xref exata, acentos PT/EN/FR sem corrupção (cartão completo e partes)', async () => {
   const phrase = await Z.newPhrase();
   const { shares } = await Z.sealVault(phrase, { carta: 'pdf', ficheiros: [] }, { split: true });
-  const date = '18/12/2031', host = 'zib.botvow.org';
+  const date = '18/12/2031', host = 'zibvault.org';
 
   // WinAnsiEncoding preserva acentos PT/EN/FR e tipografia
   const sample = 'cartão válido — «Abrir» n’ouvre rien… “Open” cœur';

@@ -2,7 +2,7 @@
 
 > A free vault for a letter and small files, for the people you trust. Encrypted in the browser with AES-256-GCM. Opened with a 9-word phrase, or with any 2 of 4 Shamir parts. No account. Free with no end date.
 
-Base URL: https://zib.botvow.org/
+Base URL: https://zibvault.org/
 
 Zib is a zero-knowledge vault: the server stores only random identifiers, ciphertext and an expiry date. It never receives the phrase, the letter or the files. Retention is fixed at 5 years. There is no account, no login and no paid plan.
 
@@ -21,15 +21,15 @@ Zib is a zero-knowledge vault: the server stores only random identifiers, cipher
 
 ## Website
 
-- [Zib](https://zib.botvow.org/): create and open a vault in the browser. Interface in Portuguese (Portugal), English and French.
-- [Family kit in 4 steps](https://zib.botvow.org/kit): shareable hub that gathers the A4 checklist, vault creation, envelope labels, emergency sheet and offline opener. About 15 minutes. Always free. Zib does not replace a legal will and does not store passwords.
-- [Family emergency vault guide](https://zib.botvow.org/guia): printable checklist for digital inheritance. What to include, what never to store, and how 2-of-4 sharing works.
-- [How Zib works](https://zib.botvow.org/como-funciona): practical transparency page. How to check, in aeroplane mode or with file://, that the phrase, the letter and the files never leave the device. AES-GCM in the browser, true 2-of-4 Shamir sharing, 5-year retention, always free.
-- [A4 vault checklist](https://zib.botvow.org/checklist): one printable A4 sheet to prepare the vault letter before encrypting. Insurance, banks without passwords, physical papers, trusted contacts, recurring accounts, and what never to store. Zib does not replace a legal will.
-- [A4 envelope labels](https://zib.botvow.org/envelopes): one printable A4 sheet with 4 cut-out labels for the 2-of-4 Shamir part envelopes. One part alone opens nothing. Any 2 parts open the vault. Zib does not replace a legal will and does not store passwords.
-- [Emergency sheet](https://zib.botvow.org/emergencia): a calm printable A4 sheet for someone who received a Zib envelope. One part alone opens nothing. Combine any 2 of the 4 parts, open online or offline, and keep a copy of the letter. Always free. Zib does not replace a legal will and does not store passwords.
-- [Offline opener](https://zib.botvow.org/zib-abrir-offline.html): one HTML file that opens an encrypted vault record with no network and no server. It can also check whether 1 of the 4 parts is still readable, without opening the vault. It embeds the same AES-GCM, Shamir and share-check code as the site. It contains no vault data.
-- [MCP discovery](https://zib.botvow.org/.well-known/mcp.json): static JSON describing the local MCP server.
+- [Zib](https://zibvault.org/): create and open a vault in the browser. Interface in Portuguese (Portugal), English and French.
+- [Family kit in 4 steps](https://zibvault.org/kit): shareable hub that gathers the A4 checklist, vault creation, envelope labels, emergency sheet and offline opener. About 15 minutes. Always free. Zib does not replace a legal will and does not store passwords.
+- [Family emergency vault guide](https://zibvault.org/guia): printable checklist for digital inheritance. What to include, what never to store, and how 2-of-4 sharing works.
+- [How Zib works](https://zibvault.org/como-funciona): practical transparency page. How to check, in aeroplane mode or with file://, that the phrase, the letter and the files never leave the device. AES-GCM in the browser, true 2-of-4 Shamir sharing, 5-year retention, always free.
+- [A4 vault checklist](https://zibvault.org/checklist): one printable A4 sheet to prepare the vault letter before encrypting. Insurance, banks without passwords, physical papers, trusted contacts, recurring accounts, and what never to store. Zib does not replace a legal will.
+- [A4 envelope labels](https://zibvault.org/envelopes): one printable A4 sheet with 4 cut-out labels for the 2-of-4 Shamir part envelopes. One part alone opens nothing. Any 2 parts open the vault. Zib does not replace a legal will and does not store passwords.
+- [Emergency sheet](https://zibvault.org/emergencia): a calm printable A4 sheet for someone who received a Zib envelope. One part alone opens nothing. Combine any 2 of the 4 parts, open online or offline, and keep a copy of the letter. Always free. Zib does not replace a legal will and does not store passwords.
+- [Offline opener](https://zibvault.org/zib-abrir-offline.html): one HTML file that opens an encrypted vault record with no network and no server. It can also check whether 1 of the 4 parts is still readable, without opening the vault. It embeds the same AES-GCM, Shamir and share-check code as the site. It contains no vault data.
+- [MCP discovery](https://zibvault.org/.well-known/mcp.json): static JSON describing the local MCP server.
 
 ## Local MCP server and CLI
 
