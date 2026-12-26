@@ -42,7 +42,7 @@ test('cartão e PDF: instruções em 3 passos, nas 3 línguas, para a frase e pa
 test('PDF imprimível: texto preto, fundo branco, marcas de corte e os 3 passos no cartão e nas partes', async () => {
   const phrase = await Z.newPhrase();
   const { shares } = await Z.sealVault(phrase, { carta: 'ux', ficheiros: [] }, { split: true });
-  const date = '18/12/2031', host = 'zib.botvow.org';
+  const date = '18/12/2031', host = 'zibvault.org';
   let hasPdftotext = false;
   try { execFileSync('pdftotext', ['-v'], { stdio: 'ignore' }); hasPdftotext = true; } catch { /* opcional */ }
   const tmpDir = hasPdftotext ? fs.mkdtempSync(path.join(os.tmpdir(), 'zib-ux-pdf-')) : null;
@@ -111,12 +111,12 @@ test('SEO: JSON-LD gratuito e open-source, robots.txt com Sitemap, sem termos pr
   assert.equal(ld.isAccessibleForFree, true);
   assert.equal(ld.offers.price, '0');
   assert.equal(ld.license, 'https://opensource.org/licenses/MIT');
-  assert.equal(ld.url, 'https://zib.botvow.org/');
+  assert.equal(ld.url, 'https://zibvault.org/');
   assert.ok(!('aggregateRating' in ld));
   assert.match(robots, /^User-agent: \*/m);
   assert.match(robots, /^Allow: \/$/m);
   assert.match(robots, /^Disallow: \/api\/$/m);
-  assert.match(robots, /^Sitemap: https:\/\/zib\.botvow\.org\/sitemap\.xml$/m);
+  assert.match(robots, /^Sitemap: https:\/\/zibvault\.org\/sitemap\.xml$/m);
   for (const blob of [robots, JSON.stringify(ld)]) assert.ok(!FORBIDDEN.test(blob), 'termo proibido');
   for (const l of LANGS) {
     for (const k of ['open.hint', 'cardp.foundPlain', 'cardp.partFound', 'cardp.foundHtml']) {

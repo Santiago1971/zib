@@ -12,7 +12,7 @@ import pytest
 from conftest import needs_js, run_node
 
 pytestmark = [pytest.mark.e2e, pytest.mark.skipif(os.environ.get("ZIB_E2E") != "1", reason="set ZIB_E2E=1")]
-BASE = os.environ.get("ZIB_BASE_URL", "https://zib.botvow.org")
+BASE = os.environ.get("ZIB_BASE_URL", "https://zibvault.org")
 UA = {"user-agent": "zib-vault-tests"}  # Cloudflare rejects the default Python-urllib agent (error 1010)
 
 

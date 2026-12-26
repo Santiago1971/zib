@@ -6,9 +6,9 @@ import { LANGS, HTML_LANG, OG_LOCALE, DATE_LOCALE, TURNSTILE_LANG, STORAGE_KEY, 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const MAX = 4 * 1024 * 1024;
-const ORIGIN = 'https://zib.botvow.org';
+const ORIGIN = 'https://zibvault.org';
 const cardOrigin = () => /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(location.origin) ? location.origin : ORIGIN;
-const cardHost = () => (location.host && !/workers\.dev$/i.test(location.host)) ? location.host : 'zib.botvow.org';
+const cardHost = () => (location.host && !/workers\.dev$/i.test(location.host)) ? location.host : 'zibvault.org';
 // Contadores agregados e anónimos: só o nome do evento, sem id do cofre, sem cookies. Nunca bloqueia nem mostra erros.
 const conta = (e) => { try { fetch('/api/count', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ e }), keepalive: true, credentials: 'omit' }).catch(() => {}); } catch { /* sem contagem */ } };
 

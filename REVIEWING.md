@@ -1,6 +1,6 @@
 # Reviewing Zib's format 2
 
-Thanks for looking. This guide is for someone who wants to review the cryptography of [Zib](https://zib.botvow.org), a free, account-less vault that keeps an encrypted letter and a few small files for 5 years. The site is in **Beta** and under security review. This is a code-reading guide, not an audit report and not a guarantee.
+Thanks for looking. This guide is for someone who wants to review the cryptography of [Zib](https://zibvault.org), a free, account-less vault that keeps an encrypted letter and a few small files for 5 years. The site is in **Beta** and under security review. This is a code-reading guide, not an audit report and not a guarantee.
 
 To report a problem, do it **in private**, as described in [`SECURITY.md`](SECURITY.md). Please do not open a public issue for an unfixed problem.
 

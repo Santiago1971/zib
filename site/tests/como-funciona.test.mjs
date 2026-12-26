@@ -78,7 +78,7 @@ test('como-funciona: ficheiro existe, HTML válido, skip-link, h1→h2 e foco de
   assert.ok(!/\sstyle=/.test(html), 'sem estilos inline (CSP)');
   assert.ok(!/\sonclick=/.test(html), 'sem handlers inline');
   const htmlNoLd = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, '');
-  assert.ok(!/https?:\/\/(?!zib\.botvow\.org|github\.com\/Santiago1971\/zib)/.test(htmlNoLd.replace(/https:\/\/zib\.botvow\.org[^"'\s]*/g, '').replace('https://github.com/Santiago1971/zib', '')), 'sem recursos externos');
+  assert.ok(!/https?:\/\/(?!zibvault\.org|github\.com\/Santiago1971\/zib)/.test(htmlNoLd.replace(/https:\/\/zibvault\.org[^"'\s]*/g, '').replace('https://github.com/Santiago1971/zib', '')), 'sem recursos externos');
 });
 
 test('como-funciona: JSON-LD FAQPage com privacidade, modo avião, Shamir, 5 anos e gratuidade', () => {
@@ -86,7 +86,7 @@ test('como-funciona: JSON-LD FAQPage com privacidade, modo avião, Shamir, 5 ano
   const ld = JSON.parse(ldRaw);
   assert.equal(ld['@context'], 'https://schema.org');
   assert.equal(ld['@type'], 'FAQPage');
-  assert.equal(ld.url, 'https://zib.botvow.org/como-funciona');
+  assert.equal(ld.url, 'https://zibvault.org/como-funciona');
   assert.equal(ld.mainEntity.length, 5);
   const blob = JSON.stringify(ld);
   assert.match(blob, /modo avião|file:\/\//);
@@ -157,13 +157,13 @@ test('como-funciona: paridade PT-PT / EN / FR e português de Portugal com «tu�
 });
 
 test('como-funciona: SEO, sitemap, llms.txt, build, Worker e ausência de termos proibidos', () => {
-  assert.match(html, /<link rel="canonical" href="https:\/\/zib\.botvow\.org\/como-funciona">/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/zibvault\.org\/como-funciona">/);
   assert.match(html, /property="og:title"/);
   assert.match(html, /name="twitter:card"/);
   assert.match(html, /hreflang="pt-PT"/);
-  assert.match(sitemap, /https:\/\/zib\.botvow\.org\/como-funciona</);
-  assert.doesNotMatch(sitemap, /https:\/\/zib\.botvow\.org\/como-funciona\.html/);
-  assert.match(llms, /https:\/\/zib\.botvow\.org\/como-funciona/);
+  assert.match(sitemap, /https:\/\/zibvault\.org\/como-funciona</);
+  assert.doesNotMatch(sitemap, /https:\/\/zibvault\.org\/como-funciona\.html/);
+  assert.match(llms, /https:\/\/zibvault\.org\/como-funciona/);
   for (const p of ['/como-funciona.html', '/como-funciona.css', '/como-funciona.js', '/como-funciona-i18n.js']) {
     assert.ok(buildSrc.includes(`'${p}'`), 'build.mjs sem ' + p);
   }
@@ -190,7 +190,7 @@ test('Worker: /como-funciona e /como-funciona.html com Content-Type, CSP e cabe�
     },
   });
   for (const p of ['/como-funciona', '/como-funciona.html']) {
-    const r = await worker.fetch(new Request('https://zib.botvow.org' + p), env);
+    const r = await worker.fetch(new Request('https://zibvault.org' + p), env);
     assert.equal(r.status, 200, p);
     assert.equal(r.headers.get('content-type'), 'text/html; charset=utf-8');
     for (const [k, v] of Object.entries(SECURITY_HEADERS)) assert.equal(r.headers.get(k), v, k);
@@ -202,15 +202,15 @@ test('Worker: /como-funciona e /como-funciona.html com Content-Type, CSP e cabe�
     assert.match(body, /href="\/#demo"/);
     assert.match(body, /file:\/\//);
   }
-  const en = await (await worker.fetch(new Request('https://zib.botvow.org/como-funciona?lang=en'), env)).text();
+  const en = await (await worker.fetch(new Request('https://zibvault.org/como-funciona?lang=en'), env)).text();
   assert.ok(en.startsWith('<!DOCTYPE html>\n<html lang="en-GB">'));
   assert.ok(en.includes(`<title data-i18n="meta.title">${STRINGS.en['meta.title']}</title>`));
-  assert.ok(en.includes('<link rel="canonical" href="https://zib.botvow.org/como-funciona?lang=en">'));
-  const fr = await (await worker.fetch(new Request('https://zib.botvow.org/como-funciona.html?lang=fr'), env)).text();
+  assert.ok(en.includes('<link rel="canonical" href="https://zibvault.org/como-funciona?lang=en">'));
+  const fr = await (await worker.fetch(new Request('https://zibvault.org/como-funciona.html?lang=fr'), env)).text();
   assert.ok(fr.includes('<html lang="fr-FR">'));
-  assert.equal(localizeHowHead(built, 'pt', 'https://zib.botvow.org').includes('lang=pt'), true);
+  assert.equal(localizeHowHead(built, 'pt', 'https://zibvault.org').includes('lang=pt'), true);
 
-  const served = await (await worker.fetch(new Request('https://zib.botvow.org/como-funciona'), env)).text();
+  const served = await (await worker.fetch(new Request('https://zibvault.org/como-funciona'), env)).text();
   const servedLd = served.match(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/);
   assert.ok(servedLd, 'JSON-LD inline em /como-funciona');
   assert.equal(JSON.parse(servedLd[1])['@type'], 'FAQPage');
@@ -226,5 +226,5 @@ test('Worker: /como-funciona e /como-funciona.html com Content-Type, CSP e cabe�
   assert.ok(bundledLd, 'JSON-LD inline no pacote');
   assert.equal(JSON.parse(bundledLd[1])['@type'], 'FAQPage');
   const sm = await (await mod.default.fetch(new Request('http://x/sitemap.xml'), testEnv())).text();
-  assert.match(sm, /https:\/\/zib\.botvow\.org\/como-funciona/);
+  assert.match(sm, /https:\/\/zibvault\.org\/como-funciona/);
 });

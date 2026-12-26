@@ -1,6 +1,6 @@
 # Sítio Zib (Worker + página)
 
-Esta pasta é o código completo do sítio [zib.botvow.org](https://zib.botvow.org): o Cloudflare Worker (`worker/worker.js`), a página estática (`public/`), o abridor offline (`offline/`) e os testes (`tests/`). Está publicada para a revisão de segurança independente e para quem quiser confirmar que o sítio faz o que diz.
+Esta pasta é o código completo do sítio [zibvault.org](https://zibvault.org): o Cloudflare Worker (`worker/worker.js`), a página estática (`public/`), o abridor offline (`offline/`) e os testes (`tests/`). Está publicada para a revisão de segurança independente e para quem quiser confirmar que o sítio faz o que diz.
 
 Não contém segredos: o segredo do Turnstile e o da prova de trabalho da API ficam fora do repositório, e o id do namespace KV aparece como `<ZIB_KV_NAMESPACE_ID>`. A chave pública (site key) do Turnstile no `index.html` é pública por natureza.
 
@@ -20,7 +20,7 @@ Cobrem a cifra (AES-GCM, Shamir 2-de-4, formato 2, abertura do formato 1), as va
 
 ```bash
 for f in zib-crypto.js wordlist.js app.js i18n.js; do
-  curl -s https://zib.botvow.org/$f | cmp - site/public/$f && echo "$f igual"
+  curl -s https://zibvault.org/$f | cmp - site/public/$f && echo "$f igual"
 done
 ```
 

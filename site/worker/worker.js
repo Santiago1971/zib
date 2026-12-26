@@ -374,9 +374,15 @@ export function assetPath(pathname) {
   return pathname;
 }
 
-// Endereço canónico do site (29/11/2026). O workers.dev continua a servir tudo sem redirecionar (clientes antigos
+// Endereço canónico do site. O workers.dev continua a servir tudo sem redirecionar (clientes antigos
 // da API e links já partilhados), mas canonical, og:url, og:image e hreflang apontam sempre para aqui.
-export const CANONICAL_ORIGIN = 'https://zib.botvow.org';
+// zib.botvow.org e www.zibvault.org redirecionam com 301 para esta origem, preservando caminho e query.
+export const CANONICAL_ORIGIN = 'https://zibvault.org';
+const REDIRECT_HOSTS = new Set(['zib.botvow.org', 'www.zibvault.org']);
+function canonicalRedirect(url) {
+  if (!REDIRECT_HOSTS.has(url.hostname)) return null;
+  return Response.redirect(CANONICAL_ORIGIN + url.pathname + url.search, 301);
+}
 
 // Página 404 em PT, EN e FR (B7 da auditoria de 08/12/2026). Língua: ?lang=pt|en|fr; senão, Accept-Language
 // (pt-* → PT, fr-* → FR, outra língua → EN, como detectLang em public/i18n.js); sem nenhum dos dois → PT, como antes.
@@ -587,6 +593,8 @@ async function storeVault(env, ids, record, maxBytes) {
 
 async function handle(req, env, ctx) {
   const url = new URL(req.url);
+  const redirected = canonicalRedirect(url);
+  if (redirected) return redirected;
   const ip = req.headers.get('cf-connecting-ip') || '0.0.0.0';
   if (url.pathname === '/api/vault' && req.method === 'POST') {
     if (writeDefencesMissing(env)) return err(503, 'unavailable', 'Serviço temporariamente indisponível para guardar.');

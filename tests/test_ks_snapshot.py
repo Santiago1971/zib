@@ -83,7 +83,7 @@ def test_env_files_mask_every_value_but_keep_names_and_references():
 
 def test_no_false_alarms_on_ordinary_config():
     src = ("max_tokens: 4096\ntoken_limit = 2000\nauthor: Ana\npassword: ${DB_PASSWORD}\napi_key: <your key>\n"
-           "secret: null\nlanguage: pt-PT\nmodel = \"grok\"\nurl: https://zib.botvow.org/?v=3\n"
+           "secret: null\nlanguage: pt-PT\nmodel = \"grok\"\nurl: https://zibvault.org/?v=3\n"
            "commit: 2a011cb4d4c3a9e1f0b8c7d6e5f4a3b2c1d0e9f8\n")
     text, finds = mask_text(src, "config.yaml")
     assert finds == [] and text == src

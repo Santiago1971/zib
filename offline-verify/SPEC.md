@@ -1,7 +1,7 @@
 # Especificação do formato de cofres Zib (formato 2, e formato 1 só leitura)
 
 Esta especificação descreve, só a partir do código real, como está guardado um cofre Zib e como o abrir
-sem o site `zib.botvow.org`. Foi escrita a partir de `public/zib-crypto.js`, `public/wordlist.js`,
+sem o site `zibvault.org`. Foi escrita a partir de `public/zib-crypto.js`, `public/wordlist.js`,
 `public/app.js` (botão «Descarregar uma cópia») e `worker/worker.js` (validação do registo).
 O desencriptador independente `zib_decrypt.py` foi escrito de raiz a partir deste texto.
 
@@ -14,7 +14,7 @@ Versão verificada (26/12/2026):
 | `public/zib-abrir-offline.html` | `bf63a70887fb70ac1ae43656dda5bd826a4d70e5976aed8d5099c3470654775b` |
 | `wordlist-pt.txt` (2048 palavras, uma por linha, extraída de `wordlist.js`) | `2685e9c194c82ae67e10ba59d9ea5345a23dc093e92276fc5361f6667d79cd3f` |
 
-Estes três ficheiros do site são iguais, byte a byte, aos servidos em `https://zib.botvow.org` e aos do
+Estes três ficheiros do site são iguais, byte a byte, aos servidos em `https://zibvault.org` e aos do
 repositório `Santiago1971/zib` (`main`, commit `9500e8e`: `site/public/`, `site/offline/` e `web/`).
 
 O Zib é gratuito, sem conta. O conteúdo é cifrado no browser; o servidor só guarda dados cifrados.

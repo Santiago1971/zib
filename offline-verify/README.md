@@ -1,6 +1,6 @@
 # Zib — prova verificável offline
 
-Esta pasta mostra que um cofre Zib se abre sem o site `zib.botvow.org`, com uma ferramenta independente.
+Esta pasta mostra que um cofre Zib se abre sem o site `zibvault.org`, com uma ferramenta independente.
 Tudo corre localmente, sem rede. O Zib é gratuito e sem conta; não guarda palavras-passe e não substitui um testamento.
 
 ## Conteúdo
