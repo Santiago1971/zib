@@ -4,6 +4,7 @@
 - Prova cruzada: gera cofres NOVOS com o código JavaScript real do Zib (public/zib-crypto.js, via Node)
   e abre-os com o zib_decrypt.py independente.
 - Valida os vetores estáticos em vectors/ (incluindo as 6 combinações C(4,2) das partes Shamir).
+- Reconstrução Shamir 2-de-4 independente (`--reconstruir-partes`) sem ficheiro de cofre.
 - Casos negativos: frase errada, verificação inválida, texto cifrado alterado, AAD/cabeçalho alterado,
   parte Shamir corrompida, apenas 1 parte.
 
@@ -81,6 +82,10 @@ def run(*args):
     except json.JSONDecodeError:
         data = {"stdout": p.stdout, "stderr": p.stderr}
     return p.returncode, data
+
+
+def run_plain(*args):
+    return subprocess.run([sys.executable, DEC, *args], capture_output=True, text=True, timeout=300)
 
 
 def rd(path):
@@ -185,6 +190,64 @@ class TestVetoresEstaticos(Base):
             self.assertEqual(rc, 0, r)
             self.assertEqual(r["index"], i)
             self.assertEqual(r["format"], 2)
+
+
+# Segredo S do vetor v3-shamir-2de4, em hex minúsculo (32 caracteres), igual ao código do Zib.
+SEGREDO_V3 = "802f4d925a6e8f44c8370170b401eeb9"
+
+
+class TestReconstruirPartes(Base):
+    def setUp(self):
+        super().setUp()
+        self.d3 = os.path.join(VECTORS, "v3-shamir-2de4")
+        self.partes = {i: rd(os.path.join(self.d3, f"parte-{i}.txt")) for i in range(1, 5)}
+
+    def test_seis_pares_reconstroem_o_mesmo_segredo(self):
+        self.assertEqual(len(SEGREDO_V3), 32)
+        self.assertEqual(SEGREDO_V3, SEGREDO_V3.lower())
+        self.assertRegex(SEGREDO_V3, r"^[0-9a-f]{32}$")
+        for i, j in itertools.combinations(range(1, 5), 2):
+            for ordem in ((i, j), (j, i)):
+                rc, r = run("--reconstruir-partes", "--parte", self.partes[ordem[0]], "--parte", self.partes[ordem[1]])
+                self.assertEqual(rc, 0, (ordem, r))
+                self.assertEqual(r["indices"], [ordem[0], ordem[1]])
+                self.assertEqual(r["segredo"], SEGREDO_V3)
+                self.assertEqual(len(r["segredo"]), 32)
+            rc, r = run("--reconstruir-partes",
+                        "--parte-ficheiro", os.path.join(self.d3, f"parte-{i}.txt"),
+                        "--parte-ficheiro", os.path.join(self.d3, f"parte-{j}.txt"))
+            self.assertEqual(rc, 0, ((i, j), r))
+            self.assertEqual(r["segredo"], SEGREDO_V3)
+
+    def test_saida_limpa_indices_e_hex(self):
+        p = run_plain("--reconstruir-partes", "--parte", self.partes[1], "--parte", self.partes[4])
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(p.stdout, "Índices das partes: 1 e 4\nSegredo: " + SEGREDO_V3 + "\n")
+        self.assertEqual(p.stderr, "")
+
+    def test_mesma_parte_repetida(self):
+        rc, r = run("--reconstruir-partes", "--parte", self.partes[2], "--parte", self.partes[2])
+        self.assertEqual((rc, r["code"]), (3, "repetida"))
+
+    def test_palavra_alterada_checksum_invalido(self):
+        words = [l.strip() for l in rd(os.path.join(HERE, "wordlist-pt.txt")).splitlines()]
+        p1 = self.partes[1].split()
+        p1[5] = words[(words.index(p1[5]) + 1) % 2048]
+        rc, r = run("--reconstruir-partes", "--parte", " ".join(p1), "--parte", self.partes[2])
+        self.assertEqual(rc, 3, r)
+        self.assertIn(r["code"], ("verificacao", "parte"))
+
+    def test_apenas_uma_parte(self):
+        rc, r = run("--reconstruir-partes", "--parte", self.partes[1])
+        self.assertEqual((rc, r["code"]), (3, "uma_parte"))
+
+    def test_numero_errado_de_palavras(self):
+        curta = " ".join(self.partes[1].split()[:12])
+        rc, r = run("--reconstruir-partes", "--parte", curta, "--parte", self.partes[2])
+        self.assertEqual((rc, r["code"]), (3, "contagem"))
+        longa = self.partes[1] + " " + self.partes[1].split()[0]
+        rc, r = run("--reconstruir-partes", "--parte", longa, "--parte", self.partes[2])
+        self.assertEqual((rc, r["code"]), (3, "contagem"))
 
 
 @unittest.skipUnless(NODE, "Node.js não encontrado")

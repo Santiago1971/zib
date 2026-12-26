@@ -13,6 +13,7 @@ Uso:
   python3 zib_decrypt.py COFRE --parte "13 palavras ..." --parte "13 palavras ..." [--saida PASTA]
   python3 zib_decrypt.py --verificar-frase "nove palavras ..."
   python3 zib_decrypt.py --verificar-parte "13 palavras ..."
+  python3 zib_decrypt.py --reconstruir-partes --parte "13 palavras ..." --parte "13 palavras ..."
 
 COFRE pode ser:
   - zib-registo.json (o registo cifrado),
@@ -207,6 +208,21 @@ def shamir_combine(shares):
     return bytes(out)
 
 
+def reconstruir_segredo_partes(pc, parts):
+    """Valida 2 partes Shamir 2-de-4 e devolve (índices, S de 16 bytes, formato). Não precisa de cofre."""
+    if len(parts) == 1:
+        raise input_error("uma_parte", "Só foi indicada 1 parte. São precisas 2 partes de pessoas diferentes.")
+    if len(parts) != 2:
+        raise input_error("partes", f"Indique exatamente 2 partes (foram indicadas {len(parts)}).")
+    shares = [pc.words_to_share(p) for p in parts]
+    if shares[0]["format"] != shares[1]["format"]:
+        raise input_error("mistura", "As duas partes não são do mesmo cofre.")
+    secret = shamir_combine(shares)
+    if len(secret) != 16:
+        raise input_error("parte", "O segredo reconstruído não tem 16 bytes.")
+    return [shares[0]["x"], shares[1]["x"]], secret, shares[0]["format"]
+
+
 # ---------------------------------------------------------------- leitura do cofre
 def b64d(s, what):
     if not isinstance(s, str):
@@ -394,6 +410,8 @@ def main(argv=None):
     ap.add_argument("--wordlist", help="caminho para wordlist-pt.txt")
     ap.add_argument("--verificar-frase", help="só valida a verificação da frase, sem abrir nada")
     ap.add_argument("--verificar-parte", help="só valida uma parte sozinha, sem abrir nada")
+    ap.add_argument("--reconstruir-partes", action="store_true",
+                    help="reconstrói o segredo Shamir 2-de-4 a partir de 2 partes, sem ficheiro de cofre")
     ap.add_argument("--json", action="store_true", help="resultado em JSON (para testes)")
     a = ap.parse_args(argv)
 
@@ -410,27 +428,35 @@ def main(argv=None):
             print(json.dumps(msg) if a.json else f"Parte válida: parte {sh['x']} de 4 (formato {sh['format']}). Uma parte sozinha não abre o cofre.")
             return EXIT_OK
 
-        if not a.cofre:
-            ap.print_usage(sys.stderr)
-            return EXIT_USAGE
         parts = list(a.parte)
         for p in a.parte_ficheiro:
             with open(p, encoding="utf-8") as f:
                 parts.append(f.read())
+
+        if a.reconstruir_partes:
+            if a.cofre:
+                raise ZibError("uso", "O modo --reconstruir-partes não usa ficheiro de cofre.", EXIT_USAGE)
+            if a.frase is not None or a.frase_ficheiro is not None:
+                raise ZibError("uso", "O modo --reconstruir-partes usa duas partes, não a frase.", EXIT_USAGE)
+            indices, secret_bytes, _formato = reconstruir_segredo_partes(pc, parts)
+            secret_hex = secret_bytes.hex()
+            if a.json:
+                print(json.dumps({"ok": True, "indices": indices, "segredo": secret_hex}))
+            else:
+                print(f"Índices das partes: {indices[0]} e {indices[1]}")
+                print(f"Segredo: {secret_hex}")
+            return EXIT_OK
+
+        if not a.cofre:
+            ap.print_usage(sys.stderr)
+            return EXIT_USAGE
         phrase = read_secret_arg(a.frase, a.frase_ficheiro, "Frase: ") if (a.frase is not None or a.frase_ficheiro is not None or not parts) else None
         if parts and phrase:
             raise ZibError("uso", "Indique a frase OU duas partes, não ambas.", EXIT_USAGE)
 
         if parts:
-            if len(parts) == 1:
-                raise input_error("uma_parte", "Só foi indicada 1 parte. São precisas 2 partes de pessoas diferentes para abrir o cofre.")
-            if len(parts) != 2:
-                raise input_error("partes", f"Indique exatamente 2 partes (foram indicadas {len(parts)}).")
-            shares = [pc.words_to_share(p) for p in parts]
-            if shares[0]["format"] != shares[1]["format"]:
-                raise input_error("mistura", "As duas partes não são do mesmo cofre.")
-            key_format = shares[0]["format"]
-            secret = shamir_combine(shares).hex()
+            _indices, secret_bytes, key_format = reconstruir_segredo_partes(pc, parts)
+            secret = secret_bytes.hex()
             which = "partes"
         elif phrase:
             key_format, words = pc.check_phrase(phrase)

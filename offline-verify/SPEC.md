@@ -128,6 +128,43 @@ Não é preciso para abrir uma cópia, mas faz parte do formato:
 - Duas partes de formatos diferentes são recusadas.
 - Uma parte sozinha pode ser verificada (palavras, índice, verificação), mas não revela nada sobre `S` nem abre o cofre.
 
+Reconstrução independente, sem ficheiro de cofre:
+
+```bash
+python3 zib_decrypt.py --reconstruir-partes --parte "13 palavras ..." --parte "13 palavras ..."
+```
+
+`--reconstruir-partes` valida as duas partes (13 palavras BIP39 portuguesas, índice `x` = 1..4, 7 bits de
+verificação SHA-256 nas partes de formato 2), recusa índices duplicados e formatos mistos, reconstrói `S`
+por interpolação de Lagrange em GF(2^8) com o polinómio 0x11B, e imprime os índices e `S` em hexadecimal
+minúsculo (32 caracteres). Também aceita `--parte-ficheiro` duas vezes. Não é preciso o registo cifrado.
+
+### Vetor Shamir 2-de-4 (`vectors/v3-shamir-2de4/`)
+
+Dados de teste descartáveis, gerados pelo código JavaScript do site. As 4 partes:
+
+| Parte | x | 13 palavras |
+|---|---|---|
+| 1 | 1 | `anel sulfato congelar operador jazida eliminar babosa briga gaveta namoro infestar traseiro pescado` |
+| 2 | 2 | `apanhado avisar ditador admirar terno sondar alecrim clero tarefa puxador acolhida lealdade samurai` |
+| 3 | 3 | `apertada xeretar morcego laranja pudim turma adesivo argola lucro tabuada ironizar pintar vacina` |
+| 4 | 4 | `aposta cebola cacau endeusar camada judeu bengala equipar sacudir setembro afrontar guincho nutrir` |
+
+Os 6 pares reconstroem o mesmo `S` de 16 bytes, em hexadecimal minúsculo:
+
+| Par | Segredo `S` |
+|---|---|
+| 1 e 2 | `802f4d925a6e8f44c8370170b401eeb9` |
+| 1 e 3 | `802f4d925a6e8f44c8370170b401eeb9` |
+| 1 e 4 | `802f4d925a6e8f44c8370170b401eeb9` |
+| 2 e 3 | `802f4d925a6e8f44c8370170b401eeb9` |
+| 2 e 4 | `802f4d925a6e8f44c8370170b401eeb9` |
+| 3 e 4 | `802f4d925a6e8f44c8370170b401eeb9` |
+
+Casos de rejeição neste modo: a mesma parte duas vezes (índice duplicado); uma palavra alterada, de modo
+que os 7 bits de verificação SHA-256 deixam de bater; apenas 1 parte; uma parte com um número de palavras
+diferente de 13.
+
 ## 8. Passos para abrir
 
 1. Ler o registo (JSON, ou `zib-registo.json` dentro do ZIP).
@@ -174,3 +211,6 @@ over GF(2^8) (polynomial 0x11B), x = 1..4; each share is 13 words encoding `[0x1
 (`SHA-256("zib/f2/parte" || 17 bytes)[0] >> 1`); the shares secret is lowercase hex of `S`.
 The downloadable copy `zib-copia.zip` holds plaintext `zib-carta.txt` and encrypted `zib-registo.json`.
 `zib_decrypt.py` is an independent Python implementation of this specification.
+`--reconstruir-partes --parte ... --parte ...` reconstructs the 16-byte Shamir secret from any two shares
+without a vault file, and prints the share indices and the secret as 32 lowercase hex characters.
+In `vectors/v3-shamir-2de4/`, all six pairs reconstruct `802f4d925a6e8f44c8370170b401eeb9`.
