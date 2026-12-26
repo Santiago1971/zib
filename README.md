@@ -132,3 +132,9 @@ proof of work instead of a captcha. **Zib is not a will and must not be used to 
 Install: `uvx zib-vault` (Python 3.10+). Tools: `zib_new_phrase`, `zib_create_vault`, `zib_store_vault`,
 `zib_vault_info`, `zib_open_vault`. Website: https://zib.botvow.org · Source:
 https://github.com/Santiago1971/zib · License: MIT.
+
+---
+
+Um projeto HMV · A HMV project
+
+<img src="assets/hmv-logo.png" alt="HMV" height="24">
