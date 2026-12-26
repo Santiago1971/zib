@@ -12,6 +12,14 @@ O [Zib](https://zib.botvow.org) guarda, durante 5 anos, uma carta cifrada e algu
 para as pessoas que escolher. Este pacote permite a um agente de IA (por MCP) ou a si (pela linha de comandos)
 criar, guardar e abrir cofres Zib. É gratuito e não precisa de conta.
 
+## Formato aberto e verificação offline
+
+O formato cifrado do Zib tem especificação aberta em [`offline-verify/SPEC.md`](offline-verify/SPEC.md).
+A pasta [`offline-verify/`](offline-verify/) inclui um desencriptador independente em Python,
+[`offline-verify/zib_decrypt.py`](offline-verify/zib_decrypt.py): corre 100% offline e não usa o código
+JavaScript do Zib. Os vetores de teste em [`offline-verify/vectors/`](offline-verify/vectors/) permitem
+confirmar o resultado, incluindo a partilha Shamir 2-de-4.
+
 ## Demonstração
 
 Criar um cofre no browser e descarregar o cartão PDF de recuperação com QR.
