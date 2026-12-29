@@ -71,4 +71,11 @@
     <xhtml:link rel="alternate" hreflang="fr" href="https://zibvault.org/kit?lang=fr"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://zibvault.org/kit"/>
   </url>
+  <url>
+    <loc>https://zibvault.org/abrir</loc>
+    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://zibvault.org/abrir?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://zibvault.org/abrir?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://zibvault.org/abrir?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zibvault.org/abrir"/>
+  </url>
 </urlset>

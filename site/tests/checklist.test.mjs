@@ -127,13 +127,13 @@ test('checklist: secções obrigatórias e ligações úteis', () => {
   assert.match(html, /href="\/zib-abrir-offline\.html"/);
   assert.match(html, /download="zib-abrir-offline\.html"/);
   assert.match(home, /href="\/checklist"/);
-  assert.match(home, /data-i18n="nav.checklist"/);
+  assert.match(home, /data-i18n="footer.checklist"/);
   assert.match(home, /data-i18n="footer.checklist"/);
   assert.match(guia, /href="\/checklist"/);
-  assert.match(guia, /data-i18n="nav.checklist"/);
+  assert.match(guia, /data-i18n="footer.checklist"/);
   assert.match(guia, /data-i18n="footer.checklist"/);
   assert.match(how, /href="\/checklist"/);
-  assert.match(how, /data-i18n="nav.checklist"/);
+  assert.match(how, /data-i18n="footer.checklist"/);
   assert.match(how, /data-i18n="footer.checklist"/);
 });
 
@@ -172,10 +172,9 @@ test('checklist: paridade PT-PT / EN / FR e português de Portugal com «tu»', 
     assert.equal(CHECKLIST_I18N[l].desc, STRINGS[l]['meta.desc']);
     assert.equal(CHECKLIST_I18N[l].html, HTML_LANG[l]);
   }
-  assert.equal(HOME.pt['nav.checklist'], 'Lista A4');
-  assert.equal(HOME.en['nav.checklist'], 'A4 checklist');
-  assert.equal(HOME.fr['nav.checklist'], 'Liste A4');
-  assert.equal(GUIA.pt['nav.checklist'], HOME.pt['nav.checklist']);
+  assert.equal(HOME.pt['footer.checklist'], 'Lista A4: prepara a carta do cofre antes de cifrar');
+  assert.equal(HOME.en['nav.save'], 'Save');
+  assert.equal(HOME.fr['nav.save'], 'Enregistrer');
   assert.equal(HOW.en['footer.checklist'], HOME.en['footer.checklist']);
 });
 

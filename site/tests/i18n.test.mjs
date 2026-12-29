@@ -96,32 +96,31 @@ test('Worker: erros da API levam um code estável (a página traduz)', async () 
   assert.equal(u.code, 'unavailable');
 });
 
-test('HTML estático: etiquetas de pré-visualização (og/twitter) em inglês; título da página em PT', () => {
+test('HTML estático: etiquetas de pré-visualização (og/twitter) em português; título da página em PT', () => {
   assert.match(html, /<html lang="pt-PT">/);
   assert.ok(html.includes('<title data-i18n="meta.title">Zib — Deixa à tua família o que ela precisa de saber</title>'));
-  assert.ok(html.includes('<meta property="og:locale" content="en_GB">'));
-  assert.ok(html.includes('<meta property="og:locale:alternate" content="pt_PT">'));
+  assert.ok(html.includes('<meta property="og:locale" content="pt_PT">'));
+  assert.ok(html.includes('<meta property="og:locale:alternate" content="en_GB">'));
   assert.ok(html.includes('<meta property="og:locale:alternate" content="fr_FR">'));
-  assert.ok(html.includes('<meta property="og:title" content="Zib — Leave your family what they need to know">'));
-  assert.ok(html.includes('<meta property="og:description" content="Free vault, encrypted in your browser. Opens with a phrase you keep on a card. No account.">'));
-  assert.ok(html.includes('<meta name="twitter:title" content="Zib — Leave your family what they need to know">'));
-  assert.ok(html.includes('<meta name="twitter:description" content="Free vault, encrypted in your browser. Opens with a phrase you keep on a card. No account.">'));
-  assert.ok(html.includes('<meta property="og:image" content="https://zibvault.org/og-en-v2.png">') && html.includes('<meta name="twitter:image" content="https://zibvault.org/og-en-v2.png">'));
+  assert.ok(html.includes('<meta property="og:title" content="Zib — Deixa à tua família o que ela precisa de saber">'));
+  assert.ok(html.includes('<meta property="og:description" content="Cofre gratuito para instruções, contas, seguros e documentos. Cifrado no teu browser. Abre-se com um cartão.">'));
+  assert.ok(html.includes('<meta name="twitter:title" content="Zib — Deixa à tua família o que ela precisa de saber">'));
+  assert.ok(html.includes('<meta name="twitter:description" content="Cofre gratuito, cifrado no teu browser. Abre-se com um cartão.">'));
+  assert.ok(html.includes('<meta property="og:image" content="https://zibvault.org/og-image-pt.png">') && html.includes('<meta name="twitter:image" content="https://zibvault.org/og-image-pt.png">'));
   assert.ok(!/revis[aã]o de seguran[cç]a/i.test(html) && !/security review/i.test(html));
 });
 
-test('Worker: pré-visualização de partilha em inglês igual em / e em /?lang=en (og:description e twitter:description)', async () => {
+test('Worker: pré-visualização PT em / e /?lang=pt; EN em /?lang=en; FR em /?lang=fr', async () => {
   const EN = 'Free vault, encrypted in your browser. Opens with a phrase you keep on a card. No account.';
   const env = { ZIB_DEV: '1', ZIB_KV: { get: async () => null, put: async () => {} },
     ASSETS: { fetch: async () => new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8' } }) } };
   const get = async (q) => (await worker.fetch(new Request('https://zibvault.org/' + q), env)).text();
-  for (const q of ['', '?lang=en']) {
-    const b = await get(q);
-    assert.ok(b.includes(`<meta property="og:description" content="${EN}">`), `og:description em /${q}`);
-    assert.ok(b.includes(`<meta name="twitter:description" content="${EN}">`), `twitter:description em /${q}`);
-  }
-  // <meta name="description"> (motores de busca) e as pré-visualizações PT/FR não mudam.
+  const root = await get('');
+  assert.ok(root.includes(`<meta property="og:description" content="${STRINGS.pt['meta.desc']}">`));
+  assert.ok(root.includes(`<meta name="twitter:description" content="${STRINGS.pt['meta.shortDesc']}">`));
   const en = await get('?lang=en');
+  assert.ok(en.includes(`<meta property="og:description" content="${EN}">`));
+  assert.ok(en.includes(`<meta name="twitter:description" content="${EN}">`));
   assert.ok(en.includes(`<meta name="description" data-i18n-attr="content:meta.desc" content="${STRINGS.en['meta.desc']}">`));
   for (const l of ['pt', 'fr']) {
     const b = await get('?lang=' + l);
@@ -157,23 +156,26 @@ test('Worker: página 404 em PT, EN e FR (?lang= ou Accept-Language), com ligaç
   const api = await get('/api/nao-existe'); assert.equal(api.status, 404); assert.match(api.headers.get('content-type'), /application\/json/);
 });
 
-test('Worker: sem ?lang e sem Accept-Language (rastreadores como o Twitterbot) as metas de partilha saem todas em inglês, com a imagem nova', async () => {
+test('Worker: sem ?lang (rastreadores como o Twitterbot) as metas de partilha da raiz saem em português, com og-image-pt', async () => {
   const env = { ZIB_DEV: '1', ZIB_KV: { get: async () => null, put: async () => {} },
     ASSETS: { fetch: async () => new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8' } }) } };
-  const IMG = 'https://zibvault.org/og-en-v2.png', T = 'Zib — Leave your family what they need to know';
+  const IMG = 'https://zibvault.org/og-image-pt.png', T = 'Zib — Deixa à tua família o que ela precisa de saber';
   const get = async (q, headers = {}) => (await worker.fetch(new Request('https://zibvault.org/' + q, { headers }), env)).text();
-  for (const [q, h] of [['', {}], ['', { 'user-agent': 'Twitterbot/1.0' }], ['', { 'accept-language': 'pt-PT,pt;q=0.9' }], ['?lang=en', {}], ['?v=2', { 'user-agent': 'Twitterbot/1.0' }]]) {
+  for (const [q, h] of [['', {}], ['', { 'user-agent': 'Twitterbot/1.0' }], ['', { 'accept-language': 'pt-PT,pt;q=0.9' }], ['?v=2', { 'user-agent': 'Twitterbot/1.0' }]]) {
     const b = await get(q, h); const w = `/${q} ${JSON.stringify(h)}`;
     for (const m of [`<meta property="og:title" content="${T}">`, `<meta name="twitter:title" content="${T}">`, `<meta property="og:image" content="${IMG}">`,
-      `<meta name="twitter:image" content="${IMG}">`, `<meta property="og:locale" content="en_GB">`, `<meta name="twitter:card" content="summary_large_image">`])
+      `<meta name="twitter:image" content="${IMG}">`, `<meta property="og:locale" content="pt_PT">`, `<meta name="twitter:card" content="summary_large_image">`])
       assert.ok(b.includes(m), `${m} em ${w}`);
-    assert.ok(b.includes('og:image:alt" content="Zib logo: a gold Z') && !b.includes('og-image-pt.png') && !/og:title" content="[^"]*Deixa/.test(b), w);
+    assert.ok(b.includes('og:image:alt" content="Logótipo Zib') && b.includes('og-image-pt.png') && /og:title" content="[^"]*Deixa/.test(b), w);
   }
-  const png = fs.readFileSync(new URL('../public/og-en-v2.png', import.meta.url));
+  const en = await get('?lang=en');
+  assert.ok(en.includes('<meta property="og:locale" content="en_GB">'));
+  assert.ok(en.includes('<meta property="og:image" content="https://zibvault.org/og-en-v2.png">'));
+  const png = fs.readFileSync(new URL('../public/og-image-pt.png', import.meta.url));
   assert.equal(png.readUInt32BE(16), 1200); assert.equal(png.readUInt32BE(20), 630);
 });
 
-test('Worker: /?lang=pt e /?lang=fr mantêm as imagens e os textos traduzidos; /?lang=en usa a mesma imagem que /', async () => {
+test('Worker: /?lang=pt e /?lang=fr mantêm as imagens e os textos traduzidos; /?lang=en usa og-en-v2', async () => {
   const env = { ZIB_DEV: '1', ZIB_KV: { get: async () => null, put: async () => {} },
     ASSETS: { fetch: async () => new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8' } }) } };
   const get = async (l) => (await worker.fetch(new Request('https://zibvault.org/?lang=' + l), env)).text();
@@ -200,8 +202,8 @@ test('Worker: ?v=2 põe a og:url no URL pedido com o v (em / e em /?lang=pt|fr);
     assert.equal(can(b), can(await get(q.replace(/[?&]v=[^&]*/, '').replace(/^&/, '?'))), 'canonical ' + q);
   }
   const v2 = await get('?v=2');
-  assert.ok(v2.includes('<meta property="og:image" content="https://zibvault.org/og-en-v2.png">'));
-  assert.ok(v2.includes('<meta property="og:title" content="Zib — Leave your family what they need to know">'));
+  assert.ok(v2.includes('<meta property="og:image" content="https://zibvault.org/og-image-pt.png">'));
+  assert.ok(v2.includes('<meta property="og:title" content="Zib — Deixa à tua família o que ela precisa de saber">'));
   assert.ok((await get('?lang=pt&v=2')).includes('<meta property="og:image" content="https://zibvault.org/og-image-pt.png">'));
   assert.equal(og(await get('')), 'https://zibvault.org/');
 });

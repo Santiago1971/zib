@@ -1,0 +1,15 @@
+/* Página /abrir: letra grande, alto contraste, zero marketing. */
+body.abrir-page{background:#fff;color:#0F2A44;font:1.28rem/1.5 var(--font-ui)}
+body.abrir-page h1{font-size:clamp(2rem,6vw,2.8rem);max-width:none}
+body.abrir-page .lead{font-size:1.35rem;max-width:40rem}
+.abrir-actions{display:grid;gap:.8rem;margin:1.2rem 0 1.6rem}
+@media(min-width:760px){.abrir-actions{grid-template-columns:repeat(3,1fr)}}
+.abrir-actions .btn{width:100%;text-align:center;padding:1.05rem 1rem;font-size:1.05rem;letter-spacing:.04em;text-transform:none}
+.abrir-panel{border:2px solid #0F2A44;background:#fff;padding:1.2rem 1.1rem 1.3rem;margin:0 0 1.2rem}
+.abrir-panel h2{font-size:1.45rem}
+.abrir-panel label.caps{display:block;margin:.8rem 0 .35rem}
+.abrir-panel textarea{display:block;width:100%;font:1.25rem/1.45 var(--font-ui);min-height:7.5rem;border:2px solid #0F2A44;background:#fff;color:#0F2A44;margin:0 0 .8rem}
+.abrir-panel .btn{font-size:1.05rem;letter-spacing:.04em;text-transform:none;padding:.9rem 1.2rem}
+#aberto{font-size:1.15rem}
+.carta-aberta{white-space:pre-wrap;font:1.2rem/1.5 var(--font-ui)}
+.abrir-page .nav-guia{font-size:.95rem}

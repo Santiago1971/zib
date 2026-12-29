@@ -35,6 +35,7 @@ const ASSETS = { async fetch(req) {
   if (pathname === '/envelopes') pathname = '/envelopes.html';
   if (pathname === '/emergencia') pathname = '/emergencia.html';
   if (pathname === '/kit') pathname = '/kit.html';
+  if (pathname === '/abrir') pathname = '/abrir.html';
   let p = path.join(root, pathname); if (p.endsWith('/')) p += 'index.html';
   if (!p.startsWith(root) || !fs.existsSync(p) || !fs.statSync(p).isFile()) return new Response('404', { status: 404 });
   return new Response(fs.readFileSync(p), { headers: { 'content-type': typeOf(pathname, path.extname(p)), 'cache-control': 'no-cache' } });

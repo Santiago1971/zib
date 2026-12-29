@@ -229,6 +229,20 @@ export const EMERGENCIA_I18N = {
     desc: 'Feuille calme et imprimable sur une page A4\u00a0: une part seule n’ouvre rien, réunissez 2 des 4 parts, ouvrez en ligne ou hors ligne, et gardez une copie de la lettre. Gratuit, sans compte.',
     ogAlt: 'Feuille Zib A4\u00a0: que faire si vous avez reçu une enveloppe, en 3 étapes.' },
 };
+export const ABRIR_I18N = {
+  pt: { html: 'pt-PT', og: 'pt_PT', img: 'og-image-pt.png',
+    title: 'Abrir um cofre Zib',
+    desc: 'Página simples para abrir um cofre: introduz as 9 palavras, lê o código QR, ou junta 2 folhas se só tens uma. Cofre gratuito, sem conta.',
+    ogAlt: 'Página Zib para abrir um cofre com as 9 palavras, o código QR ou 2 folhas.' },
+  en: { html: 'en-GB', og: 'en_GB', img: 'og-image-en.png',
+    title: 'Open a Zib vault',
+    desc: 'A simple page to open a vault: type the 9 words, scan the QR code, or combine 2 sheets if you only have one. Free vault, no account.',
+    ogAlt: 'Zib page to open a vault with the 9 words, the QR code or 2 sheets.' },
+  fr: { html: 'fr-FR', og: 'fr_FR', img: 'og-image-fr.png',
+    title: 'Ouvrir un coffre Zib',
+    desc: 'Page simple pour ouvrir un coffre\u00a0: saisissez les 9 mots, lisez le code QR, ou réunissez 2 feuilles si vous n’en avez qu’une. Coffre gratuit, sans compte.',
+    ogAlt: 'Page Zib pour ouvrir un coffre avec les 9 mots, le code QR ou 2 feuilles.' },
+};
 export const KIT_I18N = {
   pt: { html: 'pt-PT', og: 'pt_PT', img: 'og-image-pt.png',
     title: 'Kit familiar Zib em 4 passos — ~15 minutos',
@@ -346,6 +360,23 @@ export function localizeEmergenciaHead(html, lang, origin) {
   ];
   return steps.reduce((acc, f) => f(acc), html);
 }
+export function localizeAbrirHead(html, lang, origin) {
+  const h = ABRIR_I18N[lang]; if (!h) return html;
+  const others = Object.keys(ABRIR_I18N).filter(l => l !== lang);
+  let alt = 0;
+  const meta = (attr, name, val) => (s) => s.replace(new RegExp(`(<meta ${attr}="${name}"[^>]*?content=")[^"]*(")`), `$1${escAttr(val)}$2`);
+  const steps = [
+    (s) => s.replace(/<html lang="[^"]*">/, `<html lang="${h.html}">`),
+    (s) => s.replace(/(<title[^>]*>)[^<]*(<\/title>)/, `$1${escAttr(h.title)}$2`),
+    meta('name', 'description', h.desc), meta('property', 'og:title', h.title), meta('property', 'og:description', h.desc),
+    meta('property', 'og:locale', h.og), meta('property', 'og:url', `${origin}/abrir?lang=${lang}`), meta('property', 'og:image:alt', h.ogAlt),
+    meta('property', 'og:image', `${origin}/${h.img}`), meta('name', 'twitter:image', `${origin}/${h.img}`),
+    meta('name', 'twitter:title', h.title), meta('name', 'twitter:description', h.desc),
+    (s) => s.replace(/(<meta property="og:locale:alternate" content=")[^"]*(")/g, (_, a, b) => a + ABRIR_I18N[others[alt++]].og + b),
+    (s) => s.replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${origin}/abrir?lang=${lang}$2`),
+  ];
+  return steps.reduce((acc, f) => f(acc), html);
+}
 export function localizeKitHead(html, lang, origin) {
   const h = KIT_I18N[lang]; if (!h) return html;
   const others = Object.keys(KIT_I18N).filter(l => l !== lang);
@@ -371,6 +402,7 @@ export function assetPath(pathname) {
   if (pathname === '/envelopes') return '/envelopes.html';
   if (pathname === '/emergencia') return '/emergencia.html';
   if (pathname === '/kit') return '/kit.html';
+  if (pathname === '/abrir') return '/abrir.html';
   return pathname;
 }
 
@@ -387,13 +419,13 @@ function canonicalRedirect(url) {
 // Página 404 em PT, EN e FR (B7 da auditoria de 08/12/2026). Língua: ?lang=pt|en|fr; senão, Accept-Language
 // (pt-* → PT, fr-* → FR, outra língua → EN, como detectLang em public/i18n.js); sem nenhum dos dois → PT, como antes.
 export const NOT_FOUND_I18N = {
-  pt: { html: 'pt-PT', title: 'Página não encontrada — Zib', banner: 'Versão 1.0. Guarda sempre outra cópia do que for importante.',
+  pt: { html: 'pt-PT', title: 'Página não encontrada — Zib', banner: 'Cofre gratuito, sem conta.',
     home: 'Zib — início', logoAlt: 'Logótipo Zib', langs: 'Língua', h1: 'Esta página não existe.',
     text: 'O endereço pode estar errado ou a página pode ter mudado de sítio.', back: 'Voltar ao início' },
-  en: { html: 'en-GB', title: 'Page not found — Zib', banner: 'Version 1.0. Always keep another copy of anything important.',
+  en: { html: 'en-GB', title: 'Page not found — Zib', banner: 'Free vault, no account.',
     home: 'Zib — home', logoAlt: 'Zib logo', langs: 'Language', h1: 'This page does not exist.',
     text: 'The address may be wrong, or the page may have moved.', back: 'Back to the home page' },
-  fr: { html: 'fr-FR', title: 'Page introuvable — Zib', banner: 'Version 1.0. Gardez toujours une autre copie de ce qui est important.',
+  fr: { html: 'fr-FR', title: 'Page introuvable — Zib', banner: 'Coffre gratuit, sans compte.',
     home: 'Zib — accueil', logoAlt: 'Logo Zib', langs: 'Langue', h1: 'Cette page n’existe pas.',
     text: 'L’adresse est peut-être incorrecte ou la page a peut-être changé d’emplacement.', back: 'Retour à l’accueil' },
 };
@@ -486,6 +518,7 @@ async function serveAsset(req, env, url) {
   const envelopes = url.pathname === '/envelopes' || url.pathname === '/envelopes.html';
   const emergencia = url.pathname === '/emergencia' || url.pathname === '/emergencia.html';
   const kit = url.pathname === '/kit' || url.pathname === '/kit.html';
+  const abrir = url.pathname === '/abrir' || url.pathname === '/abrir.html';
   if (res.ok && home && HEAD_I18N[lang]) {
     const html = localizeHead(await res.text(), lang, CANONICAL_ORIGIN);
     res = new Response(html, { status: res.status, headers: res.headers });
@@ -514,7 +547,11 @@ async function serveAsset(req, env, url) {
     const html = localizeKitHead(await res.text(), lang, CANONICAL_ORIGIN);
     res = new Response(html, { status: res.status, headers: res.headers });
   }
-  if (res.ok && (guide || how || checklist || envelopes || emergencia || kit)) {
+  if (res.ok && abrir && ABRIR_I18N[lang]) {
+    const html = localizeAbrirHead(await res.text(), lang, CANONICAL_ORIGIN);
+    res = new Response(html, { status: res.status, headers: res.headers });
+  }
+  if (res.ok && (guide || how || checklist || envelopes || emergencia || kit || abrir)) {
     const headers = new Headers(res.headers);
     headers.set('content-type', 'text/html; charset=utf-8');
     res = new Response(req.method === 'HEAD' ? null : res.body, { status: res.status, headers });
