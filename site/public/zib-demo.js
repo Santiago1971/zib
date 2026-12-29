@@ -8,6 +8,11 @@ Contactos de emergência (exemplo):
 - Quem avisar primeiro: a vizinha do 2.º esquerdo (nome e telefone no caderno da cozinha).
 - Médico de família: o nome está no cartão de utente, na gaveta da entrada.
 
+Seguro (exemplo fictício):
+- Seguro de vida Fidelidade, apólice FV-20418.
+- Dossier: pasta azul, segunda prateleira do escritório.
+- Mediador: Ana Ribeiro; o contacto está no caderno da cozinha.
+
 Onde estão os documentos da casa (exemplo):
 - Escritura: pasta verde, segunda prateleira do escritório.
 - Seguro da casa: pasta azul, junto da escritura.
@@ -20,6 +25,11 @@ Emergency contacts (example):
 - Who to tell first: the neighbour in flat 2L (name and phone in the kitchen notebook).
 - Family doctor: the name is on the health card, in the hall drawer.
 
+Insurance (fictional example):
+- Fictional life insurance with Fidelidade, policy FV-20418.
+- Folder: blue folder, second shelf of the study.
+- Broker: Ana Ribeiro; the details are in the kitchen notebook.
+
 Where the house papers are (example):
 - Deed: green folder, second shelf of the study.
 - Home insurance: blue folder, next to the deed.
@@ -31,6 +41,11 @@ There are no passwords, PINs or codes in this example.`,
 Contacts d’urgence (exemple) :
 - Qui prévenir en premier : la voisine du 2e gauche (nom et téléphone dans le carnet de la cuisine).
 - Médecin traitant : le nom est sur la carte Vitale, dans le tiroir de l’entrée.
+
+Assurance (exemple fictif) :
+- Assurance vie fictive Fidelidade, police FV-20418.
+- Dossier : chemise bleue, deuxième étagère du bureau.
+- Courtier : Ana Ribeiro ; les coordonnées sont dans le carnet de la cuisine.
 
 Où sont les documents de la maison (exemple) :
 - Acte de propriété : chemise verte, deuxième étagère du bureau.

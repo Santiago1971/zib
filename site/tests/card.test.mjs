@@ -15,7 +15,7 @@ test('fragmento #: frase e partes vão apenas em # (nunca em query string nem no
 
   const uPhrase = new URL(makeCardUrl('phrase', phrase));
   assert.equal(uPhrase.origin, 'https://zibvault.org');
-  assert.equal(uPhrase.pathname, '/');
+  assert.equal(uPhrase.pathname, '/abrir');
   assert.equal(uPhrase.search, '', 'nunca pode haver query string');
   assert.ok(uPhrase.hash.startsWith('#f='));
   const parsedP = parseCardHash(uPhrase.hash);
@@ -26,7 +26,7 @@ test('fragmento #: frase e partes vão apenas em # (nunca em query string nem no
   const parsedShares = [];
   for (const s of shares) {
     const uPart = new URL(makeCardUrl('part', s));
-    assert.equal(uPart.pathname, '/');
+    assert.equal(uPart.pathname, '/abrir');
     assert.equal(uPart.search, '', 'nunca pode haver query string nas partes');
     assert.ok(uPart.hash.startsWith('#p='));
     const parsed = parseCardHash(uPart.hash);
@@ -101,7 +101,7 @@ test('PDF 1.4 vetorial: cabeçalho, xref exata, acentos PT/EN/FR sem corrupção
           kind,
           title: isPart ? t(l, 'cardp.partTitle', { n: partIdx }) : t(l, 'cardp.title'),
           words,
-          instructions: isPart ? t(l, 'cardp.partFound', { host, date }) : t(l, 'cardp.foundPlain', { host, date }),
+          instructions: isPart ? t(l, 'cardp.partFound', { host, date, remind: '18/06/2031' }) : t(l, 'cardp.foundPlain', { host, date, remind: '18/06/2031' }),
           wordsNote: t(l, 'cardp.words'),
           qrCaption: t(l, 'cardp.qrCaption'),
           pdfNote: isPart ? t(l, 'res.partPdfNote') : t(l, 'res.pdfNote'),
@@ -141,7 +141,7 @@ test('PDF 1.4 vetorial: cabeçalho, xref exata, acentos PT/EN/FR sem corrupção
         assert.equal(streamEnd - streamStart, Number(lenM[1]), 'Length não coincide com o fluxo');
 
         const title = isPart ? t(l, 'cardp.partTitle', { n: partIdx }) : t(l, 'cardp.title');
-        const instructions = isPart ? t(l, 'cardp.partFound', { host, date }) : t(l, 'cardp.foundPlain', { host, date });
+        const instructions = isPart ? t(l, 'cardp.partFound', { host, date, remind: '18/06/2031' }) : t(l, 'cardp.foundPlain', { host, date, remind: '18/06/2031' });
         const wordsNote = t(l, 'cardp.words');
         const qrCaption = t(l, 'cardp.qrCaption');
         const pdfNote = isPart ? t(l, 'res.partPdfNote') : t(l, 'res.pdfNote');

@@ -261,7 +261,7 @@ test('cabeçalhos: o pacote de deploy (ASSETS_MAP) também leva os cabeçalhos',
   execSync('node scripts/build.mjs', { cwd: new URL('..', import.meta.url).pathname, stdio: 'ignore' });
   const mod = await import(new URL('../deploy/worker.js?t=' + Date.now(), import.meta.url).href);
   const env = testEnv().env;
-  for (const p of ['/', '/guia', '/guia.html', '/guia.css', '/guia.js', '/como-funciona', '/como-funciona.html', '/como-funciona.css', '/como-funciona.js', '/checklist', '/checklist.html', '/checklist.css', '/checklist.js', '/envelopes', '/envelopes.html', '/envelopes.css', '/envelopes.js', '/emergencia', '/emergencia.html', '/emergencia.css', '/emergencia.js', '/kit', '/kit.html', '/kit.css', '/kit.js', '/style.css', '/app.js', '/hmv-logo.png', '/og-image.png', '/fonts/outfit-latin.woff2', '/llms.txt', '/sitemap.xml', '/robots.txt', '/.well-known/mcp.json', '/zib-abrir-offline.html', '/zib-demo.js']) {
+  for (const p of ['/', '/guia', '/guia.html', '/guia.css', '/guia.js', '/como-funciona', '/como-funciona.html', '/como-funciona.css', '/como-funciona.js', '/checklist', '/checklist.html', '/checklist.css', '/checklist.js', '/envelopes', '/envelopes.html', '/envelopes.css', '/envelopes.js', '/emergencia', '/emergencia.html', '/emergencia.css', '/emergencia.js', '/kit', '/kit.html', '/kit.css', '/kit.js', '/abrir', '/abrir.html', '/abrir.css', '/abrir.js', '/style.css', '/app.js', '/hmv-logo.png', '/og-image.png', '/fonts/outfit-latin.woff2', '/llms.txt', '/sitemap.xml', '/robots.txt', '/.well-known/mcp.json', '/zib-abrir-offline.html', '/zib-demo.js']) {
     const r = await mod.default.fetch(new Request('http://x' + p), env);
     assert.equal(r.status, 200, p); assertSecurityHeaders(r, 'bundle ' + p);
   }
@@ -287,6 +287,7 @@ test('cabeçalhos: o pacote de deploy (ASSETS_MAP) também leva os cabeçalhos',
   assert.match(smText, /https:\/\/zibvault\.org\/envelopes</);
   assert.match(smText, /https:\/\/zibvault\.org\/emergencia</);
   assert.match(smText, /https:\/\/zibvault\.org\/kit</);
+  assert.match(smText, /https:\/\/zibvault\.org\/abrir</);
   const robots = await mod.default.fetch(new Request('http://x/robots.txt'), env);
   assert.equal(robots.headers.get('content-type'), 'text/plain; charset=utf-8');
   assert.match(await robots.text(), /Sitemap: https:\/\/zibvault\.org\/sitemap\.xml/);
@@ -297,10 +298,10 @@ test('cabeçalhos: o pacote de deploy (ASSETS_MAP) também leva os cabeçalhos',
   assert.equal(ldj.offers.price, '0');
   assert.equal(ldj.isAccessibleForFree, true);
   assert.ok(html.includes('Versão 1.0.'));
-  assert.ok(html.includes('<meta property="og:locale" content="en_GB">'));
-  assert.ok(html.includes('<meta property="og:title" content="Zib — Leave your family what they need to know">'));
-  assert.ok(html.includes('<meta property="og:description" content="Free vault, encrypted in your browser. Opens with a phrase you keep on a card. No account.">'));
-  assert.ok(html.includes('<meta property="og:image" content="https://zibvault.org/og-en-v2.png">'));
+  assert.ok(html.includes('<meta property="og:locale" content="pt_PT">'));
+  assert.ok(html.includes('<meta property="og:title" content="Zib — Deixa à tua família o que ela precisa de saber">'));
+  assert.ok(html.includes('<meta property="og:description" content="Cofre gratuito para instruções, contas, seguros e documentos. Cifrado no teu browser. Abre-se com um cartão.">'));
+  assert.ok(html.includes('<meta property="og:image" content="https://zibvault.org/og-image-pt.png">'));
   assert.ok(!/security review/i.test(html) && !/revis[aã]o de seguran[cç]a/i.test(html));
 });
 test('SRI: index.html tem integrity atualizado para os ficheiros locais; sem Google Fonts', () => {

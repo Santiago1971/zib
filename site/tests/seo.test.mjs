@@ -14,6 +14,7 @@ const pages = [
   ['envelopes.html', 'https://zibvault.org/envelopes'],
   ['emergencia.html', 'https://zibvault.org/emergencia'],
   ['kit.html', 'https://zibvault.org/kit'],
+  ['abrir.html', 'https://zibvault.org/abrir'],
 ];
 const sitemap = fs.readFileSync(path.join(root, 'public/sitemap.xml'), 'utf8');
 const home = fs.readFileSync(path.join(root, 'public/index.html'), 'utf8');
@@ -28,6 +29,7 @@ const CANONICAL = [
   'https://zibvault.org/envelopes',
   'https://zibvault.org/emergencia',
   'https://zibvault.org/kit',
+  'https://zibvault.org/abrir',
 ];
 
 function inlineLd(html, label) {
@@ -51,7 +53,7 @@ function inlineLd(html, label) {
   return ld[0];
 }
 
-test('SEO: JSON-LD inline válido, sem src, nas 7 páginas principais', () => {
+test('SEO: JSON-LD inline válido, sem src, nas páginas principais', () => {
   for (const [file, url] of pages) {
     const html = fs.readFileSync(path.join(root, 'public', file), 'utf8');
     const ld = inlineLd(html, file);
@@ -77,11 +79,11 @@ test('SEO: sitemap.xml só com URLs HTML canónicos e hreflang intacto', () => {
   assert.match(sitemap, /<loc>https:\/\/zibvault\.org\/kit<\/loc>[\s\S]*hreflang="pt-PT" href="https:\/\/zibvault\.org\/kit\?lang=pt"/);
 });
 
-test('SEO: Open Graph da raiz / permanece em inglês para os cartões do X', () => {
-  assert.ok(home.includes('<meta property="og:locale" content="en_GB">'));
-  assert.ok(home.includes('<meta property="og:title" content="Zib — Leave your family what they need to know">'));
-  assert.ok(home.includes('<meta property="og:description" content="Free vault, encrypted in your browser. Opens with a phrase you keep on a card. No account.">'));
-  assert.ok(home.includes('<meta property="og:image" content="https://zibvault.org/og-en-v2.png">'));
+test('SEO: Open Graph da raiz / em português, com og-image-pt', () => {
+  assert.ok(home.includes('<meta property="og:locale" content="pt_PT">'));
+  assert.ok(home.includes('<meta property="og:title" content="Zib — Deixa à tua família o que ela precisa de saber">'));
+  assert.ok(home.includes('<meta property="og:description" content="Cofre gratuito para instruções, contas, seguros e documentos. Cifrado no teu browser. Abre-se com um cartão.">'));
+  assert.ok(home.includes('<meta property="og:image" content="https://zibvault.org/og-image-pt.png">'));
 });
 
 test('SEO: CSP mantém script-src \'self\' sem unsafe-inline', () => {

@@ -146,16 +146,16 @@ test('envelopes: avisos obrigatórios e ligações úteis', () => {
   assert.match(html, /href="\/zib-abrir-offline\.html"/);
   assert.match(html, /download="zib-abrir-offline\.html"/);
   assert.match(home, /href="\/envelopes"/);
-  assert.match(home, /data-i18n="nav.envelopes"/);
+  assert.match(home, /data-i18n="footer.envelopes"/);
   assert.match(home, /data-i18n="footer.envelopes"/);
   assert.match(guia, /href="\/envelopes"/);
-  assert.match(guia, /data-i18n="nav.envelopes"/);
+  assert.match(guia, /data-i18n="footer.envelopes"/);
   assert.match(guia, /data-i18n="footer.envelopes"/);
   assert.match(how, /href="\/envelopes"/);
-  assert.match(how, /data-i18n="nav.envelopes"/);
+  assert.match(how, /data-i18n="footer.envelopes"/);
   assert.match(how, /data-i18n="footer.envelopes"/);
   assert.match(checklist, /href="\/envelopes"/);
-  assert.match(checklist, /data-i18n="nav.envelopes"/);
+  assert.match(checklist, /data-i18n="footer.envelopes"/);
   assert.match(checklist, /data-i18n="footer.envelopes"/);
 });
 
@@ -192,12 +192,10 @@ test('envelopes: paridade PT-PT / EN / FR e português de Portugal com «tu»', 
     assert.equal(ENVELOPES_I18N[l].desc, STRINGS[l]['meta.desc']);
     assert.equal(ENVELOPES_I18N[l].html, HTML_LANG[l]);
   }
-  assert.equal(HOME.pt['nav.envelopes'], 'Envelopes');
-  assert.equal(HOME.en['nav.envelopes'], 'Envelopes');
-  assert.equal(HOME.fr['nav.envelopes'], 'Enveloppes');
-  assert.equal(GUIA.pt['nav.envelopes'], HOME.pt['nav.envelopes']);
+  assert.equal(HOME.pt['nav.kit'], 'Kit');
+  assert.equal(HOME.en['nav.open'], 'Open');
+  assert.equal(HOME.fr['nav.save'], 'Enregistrer');
   assert.equal(HOW.en['footer.envelopes'], HOME.en['footer.envelopes']);
-  assert.equal(CHECK.fr['nav.envelopes'], HOME.fr['nav.envelopes']);
 });
 
 test('envelopes: SEO, sitemap, llms.txt, build, Worker e ausência de termos proibidos', () => {

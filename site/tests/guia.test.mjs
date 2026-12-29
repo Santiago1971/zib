@@ -106,7 +106,7 @@ test('guia: ligações para a demo, o abridor offline e a criação do cofre', (
   assert.match(html, /data-i18n="next.offline"/);
   assert.match(html, /data-i18n="next.create"/);
   assert.match(home, /href="\/guia"/);
-  assert.match(home, /data-i18n="nav.guia"/);
+  assert.match(home, /data-i18n="footer.guia"/);
   assert.match(home, /data-i18n="footer.guia"/);
   assert.match(home, /id="demo"/);
   assert.match(app, /location\.hash === '#demo'/);
@@ -140,9 +140,9 @@ test('guia: paridade PT-PT / EN / FR e português de Portugal com «tu»', () =>
     assert.equal(GUIDE_I18N[l].desc, STRINGS[l]['meta.desc']);
     assert.equal(GUIDE_I18N[l].html, HTML_LANG[l]);
   }
-  assert.equal(HOME.pt['nav.guia'], 'Guia');
-  assert.equal(HOME.en['nav.guia'], 'Guide');
-  assert.equal(HOME.fr['nav.guia'], 'Guide');
+  assert.equal(HOME.pt['nav.open'], 'Abrir');
+  assert.equal(HOME.en['nav.open'], 'Open');
+  assert.equal(HOME.fr['nav.open'], 'Ouvrir');
 });
 
 test('guia: SEO, sitemap, build, Worker e ausência de termos proibidos', () => {

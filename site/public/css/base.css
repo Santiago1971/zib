@@ -58,7 +58,11 @@ h3{font-size:1.15rem;margin:0 0 .4rem}
 .hero{display:grid;gap:2rem;padding:3rem 0;align-items:center}
 @media(min-width:800px){.hero{grid-template-columns:1fr auto}}
 .mark{width:9rem;height:9rem;border-radius:1.2rem;box-shadow:0 0 0 1px var(--line);background:#fff;object-fit:cover}
-@media(max-width:799px){.mark{display:none}}
+@media(max-width:799px){
+  .hero{grid-template-columns:auto 1fr;gap:1rem 1.1rem;padding:1.6rem 0 2rem;align-items:start}
+  .hero .mark{display:block;width:3.4rem;height:3.4rem;border-radius:.7rem;grid-column:1;grid-row:1}
+  .hero>div{grid-column:1 / -1}
+}
 .lead{font-size:1.22rem;max-width:38rem}
 
 section{border-top:1px solid var(--line);padding:2.6rem 0}

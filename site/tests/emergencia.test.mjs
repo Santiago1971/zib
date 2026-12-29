@@ -148,19 +148,19 @@ test('emergencia: avisos obrigatórios, 3 passos e ligações úteis', () => {
   assert.match(html, /href="\/zib-abrir-offline\.html"/);
   assert.match(html, /download="zib-abrir-offline\.html"/);
   assert.match(home, /href="\/emergencia"/);
-  assert.match(home, /data-i18n="nav.emergencia"/);
+  assert.match(home, /data-i18n="footer.emergencia"/);
   assert.match(home, /data-i18n="footer.emergencia"/);
   assert.match(guia, /href="\/emergencia"/);
-  assert.match(guia, /data-i18n="nav.emergencia"/);
+  assert.match(guia, /data-i18n="footer.emergencia"/);
   assert.match(guia, /data-i18n="footer.emergencia"/);
   assert.match(how, /href="\/emergencia"/);
-  assert.match(how, /data-i18n="nav.emergencia"/);
+  assert.match(how, /data-i18n="footer.emergencia"/);
   assert.match(how, /data-i18n="footer.emergencia"/);
   assert.match(checklist, /href="\/emergencia"/);
-  assert.match(checklist, /data-i18n="nav.emergencia"/);
+  assert.match(checklist, /data-i18n="footer.emergencia"/);
   assert.match(checklist, /data-i18n="footer.emergencia"/);
   assert.match(envelopes, /href="\/emergencia"/);
-  assert.match(envelopes, /data-i18n="nav.emergencia"/);
+  assert.match(envelopes, /data-i18n="footer.emergencia"/);
   assert.match(envelopes, /data-i18n="footer.emergencia"/);
 });
 
@@ -200,13 +200,10 @@ test('emergencia: paridade PT-PT / EN / FR e português de Portugal com «tu»',
     assert.equal(EMERGENCIA_I18N[l].desc, STRINGS[l]['meta.desc']);
     assert.equal(EMERGENCIA_I18N[l].html, HTML_LANG[l]);
   }
-  assert.equal(HOME.pt['nav.emergencia'], 'Emergência');
-  assert.equal(HOME.en['nav.emergencia'], 'Emergency');
-  assert.equal(HOME.fr['nav.emergencia'], 'Urgence');
-  assert.equal(GUIA.pt['nav.emergencia'], HOME.pt['nav.emergencia']);
+  assert.equal(HOME.pt['nav.kit'], 'Kit');
+  assert.equal(HOME.en['nav.open'], 'Open');
+  assert.equal(HOME.fr['nav.save'], 'Enregistrer');
   assert.equal(HOW.en['footer.emergencia'], HOME.en['footer.emergencia']);
-  assert.equal(CHECK.fr['nav.emergencia'], HOME.fr['nav.emergencia']);
-  assert.equal(ENV.pt['nav.emergencia'], HOME.pt['nav.emergencia']);
 });
 
 test('emergencia: SEO, sitemap, llms.txt, build, Worker e ausência de termos proibidos', () => {

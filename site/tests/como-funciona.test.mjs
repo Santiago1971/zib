@@ -87,7 +87,7 @@ test('como-funciona: JSON-LD FAQPage com privacidade, modo avião, Shamir, 5 ano
   assert.equal(ld['@context'], 'https://schema.org');
   assert.equal(ld['@type'], 'FAQPage');
   assert.equal(ld.url, 'https://zibvault.org/como-funciona');
-  assert.equal(ld.mainEntity.length, 5);
+  assert.equal(ld.mainEntity.length, 8);
   const blob = JSON.stringify(ld);
   assert.match(blob, /modo avião|file:\/\//);
   assert.match(blob, /Shamir/);
@@ -114,10 +114,10 @@ test('como-funciona: passo a passo de modo avião / file:// e ligações úteis'
   assert.match(html, /download="zib-abrir-offline\.html"/);
   assert.match(html, /href="https:\/\/github\.com\/Santiago1971\/zib"/);
   assert.match(home, /href="\/como-funciona"/);
-  assert.match(home, /data-i18n="nav.how"/);
+  assert.match(home, /data-i18n="footer.how"/);
   assert.match(home, /data-i18n="footer.how"/);
   assert.match(guia, /href="\/como-funciona"/);
-  assert.match(guia, /data-i18n="nav.how"/);
+  assert.match(guia, /data-i18n="footer.how"/);
   assert.match(guia, /data-i18n="footer.how"/);
 });
 

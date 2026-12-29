@@ -10,10 +10,11 @@ export const CHECKLIST_SRI_FILES = ['/css/base.css', '/css/tema-zib.css', '/chec
 export const ENVELOPES_SRI_FILES = ['/css/base.css', '/css/tema-zib.css', '/envelopes.css', '/envelopes.js', '/envelopes-i18n.js'];
 export const EMERGENCIA_SRI_FILES = ['/css/base.css', '/css/tema-zib.css', '/emergencia.css', '/emergencia.js', '/emergencia-i18n.js'];
 export const KIT_SRI_FILES = ['/css/base.css', '/css/tema-zib.css', '/kit.css', '/kit.js', '/kit-i18n.js'];
+export const ABRIR_SRI_FILES = ['/css/base.css', '/css/tema-zib.css', '/abrir.css', '/abrir.js', '/abrir-i18n.js', '/zib-crypto.js', '/wordlist.js', '/zib-card.js', '/zib-verify.js'];
 export const sriOf = (rel) => 'sha384-' + crypto.createHash('sha384').update(fs.readFileSync(path.join(root, 'public', rel))).digest('base64');
 export function applySri(html, page = 'index') {
-  const files = page === 'guia' ? GUIA_SRI_FILES : page === 'como' ? HOW_SRI_FILES : page === 'checklist' ? CHECKLIST_SRI_FILES : page === 'envelopes' ? ENVELOPES_SRI_FILES : page === 'emergencia' ? EMERGENCIA_SRI_FILES : page === 'kit' ? KIT_SRI_FILES : SRI_FILES;
-  const label = page === 'guia' ? 'guia.html' : page === 'como' ? 'como-funciona.html' : page === 'checklist' ? 'checklist.html' : page === 'envelopes' ? 'envelopes.html' : page === 'emergencia' ? 'emergencia.html' : page === 'kit' ? 'kit.html' : 'index.html';
+  const files = page === 'guia' ? GUIA_SRI_FILES : page === 'como' ? HOW_SRI_FILES : page === 'checklist' ? CHECKLIST_SRI_FILES : page === 'envelopes' ? ENVELOPES_SRI_FILES : page === 'emergencia' ? EMERGENCIA_SRI_FILES : page === 'kit' ? KIT_SRI_FILES : page === 'abrir' ? ABRIR_SRI_FILES : SRI_FILES;
+  const label = page === 'guia' ? 'guia.html' : page === 'como' ? 'como-funciona.html' : page === 'checklist' ? 'checklist.html' : page === 'envelopes' ? 'envelopes.html' : page === 'emergencia' ? 'emergencia.html' : page === 'kit' ? 'kit.html' : page === 'abrir' ? 'abrir.html' : 'index.html';
   for (const f of files) {
     const re = new RegExp(`((?:href|src)="${f.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}"[^>]*?integrity=")[^"]*(")`);
     if (!re.test(html)) throw new Error(label + ' sem integrity para ' + f);
@@ -41,5 +42,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(im
   writeAtomic(em, applySri(fs.readFileSync(em, 'utf8'), 'emergencia'));
   const k = path.join(root, 'public/kit.html');
   writeAtomic(k, applySri(fs.readFileSync(k, 'utf8'), 'kit'));
+  const a = path.join(root, 'public/abrir.html');
+  writeAtomic(a, applySri(fs.readFileSync(a, 'utf8'), 'abrir'));
   console.log('sri ok');
 }

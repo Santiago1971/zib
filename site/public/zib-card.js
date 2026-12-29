@@ -7,7 +7,7 @@ export function makeCardUrl(kind, words, origin = 'https://zibvault.org') {
   if (!clean) throw new Error('Palavras em falta para o cartão.');
   const prefix = kind === 'part' ? 'p' : 'f';
   const base = String(origin || 'https://zibvault.org').replace(/\/+$/, '');
-  return `${base}/#${prefix}=${encodeURIComponent(clean)}`;
+  return `${base}/abrir#${prefix}=${encodeURIComponent(clean)}`;
 }
 
 export function parseCardHash(hash) {

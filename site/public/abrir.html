@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="meta.title">Abrir um cofre Zib</title>
+<meta name="description" data-i18n-attr="content:meta.desc" content="Página simples para abrir um cofre: introduz as 9 palavras, lê o código QR, ou junta 2 folhas se só tens uma. Cofre gratuito, sem conta.">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="180x180" href="/icon-180.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0F2A44">
+<link rel="canonical" href="https://zibvault.org/abrir">
+<link rel="alternate" hreflang="pt-PT" href="https://zibvault.org/abrir?lang=pt">
+<link rel="alternate" hreflang="en" href="https://zibvault.org/abrir?lang=en">
+<link rel="alternate" hreflang="fr" href="https://zibvault.org/abrir?lang=fr">
+<link rel="alternate" hreflang="x-default" href="https://zibvault.org/abrir">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Zib">
+<meta property="og:locale" content="pt_PT">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:url" content="https://zibvault.org/abrir">
+<meta property="og:title" content="Abrir um cofre Zib">
+<meta property="og:description" content="Página simples para abrir um cofre: introduz as 9 palavras, lê o código QR, ou junta 2 folhas se só tens uma. Cofre gratuito, sem conta.">
+<meta property="og:image" content="https://zibvault.org/og-image-pt.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Página Zib para abrir um cofre com as 9 palavras, o código QR ou 2 folhas.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Abrir um cofre Zib">
+<meta name="twitter:description" content="Página simples para abrir um cofre: introduz as 9 palavras, lê o código QR, ou junta 2 folhas se só tens uma. Cofre gratuito, sem conta.">
+<meta name="twitter:image" content="https://zibvault.org/og-image-pt.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Abrir um cofre Zib",
+  "url": "https://zibvault.org/abrir",
+  "description": "Página simples para abrir um cofre Zib com as 9 palavras, o código QR ou 2 folhas. Cofre gratuito, sem conta.",
+  "inLanguage": ["pt-PT", "en-GB", "fr-FR"],
+  "isAccessibleForFree": true
+}
+</script>
+<link rel="stylesheet" href="/css/base.css" integrity="sha384-+SDSd48eRpEMUvNcFplRWCN1mgi+qYGbXaz7s7c9VN4M4Rb6JgO22GRhTnmaD8HY">
+<link rel="stylesheet" href="/css/tema-zib.css" integrity="sha384-7sgQw2aYF/03JdQI48ITaGj8Z04wWgBHjo6IQ5u2QvfjVpNG7E4VuzltCXjN2dXz">
+<link rel="stylesheet" href="/abrir.css" integrity="sha384-7JpHMM9Ra5KJRLYUZWYPfXUsRNzL7iduvhJA38Irtnkm9W8x9i7XXvSMefkzeSZv">
+<link rel="modulepreload" href="/abrir-i18n.js" integrity="sha384-eopmhHRvUbH5MHyhmFNPyJvYPfMjkWJ+ZqopwgvABQsYefdwGGfnI5pbXcsqE3FT">
+<link rel="modulepreload" href="/zib-crypto.js" integrity="sha384-gy1eAtEKQokaup2jGYqMNCSgxqx14F83O9QGSYyN5vX3X9lMtQqUlSm/ADIIR9sS">
+<link rel="modulepreload" href="/wordlist.js" integrity="sha384-dodTQI5ywpm6wCoPqkZicNpbWZSwhVNH1db0xHGct4nKzGqRhqXYeiWNzHzkIavn">
+<link rel="modulepreload" href="/zib-card.js" integrity="sha384-g49nzPfN5tTA4MjXcC58fGgwaKTw+k6otiahD+wXfryycECL00oaTcx2qDGcRR2S">
+<link rel="modulepreload" href="/zib-verify.js" integrity="sha384-G3w6H89FUZeuJ2oQ1HcnBlEWFp0quNP3LKsDlJcCqtxvfkzURBHJFh4jxPJhb5Yr">
+</head>
+<body class="abrir-page">
+<header class="bar" data-i18n="banner">Cofre gratuito, sem conta.</header>
+<a class="skip" href="#conteudo" data-i18n="skip">Saltar para o conteúdo</a>
+<div class="wrap">
+<nav class="site">
+  <a class="brand" href="/" aria-label="Zib — início" data-i18n-attr="aria-label:nav.home" data-keep-lang>
+    <img src="/logo-128.png" alt="Logótipo Zib" width="44" height="44" data-i18n-attr="alt:nav.logoAlt">
+    Zib
+  </a>
+  <div class="navr">
+    <a class="nav-guia" href="/#guardar" data-i18n="nav.save" data-keep-lang>Guardar</a>
+    <a class="nav-guia" href="/abrir" aria-current="page" data-i18n="nav.open" data-keep-lang>Abrir</a>
+    <a class="nav-guia" href="/kit" data-i18n="nav.kit" data-keep-lang>Kit</a>
+    <div class="langs" role="group" aria-label="Língua" data-i18n-attr="aria-label:nav.langs">
+      <a href="/abrir?lang=pt" hreflang="pt-PT" lang="pt-PT" data-lang="pt" title="Português" aria-label="PT — Português" aria-current="true">PT</a>
+      <span aria-hidden="true">|</span>
+      <a href="/abrir?lang=en" hreflang="en" lang="en" data-lang="en" title="English" aria-label="EN — English">EN</a>
+      <span aria-hidden="true">|</span>
+      <a href="/abrir?lang=fr" hreflang="fr" lang="fr" data-lang="fr" title="Français" aria-label="FR — Français">FR</a>
+    </div>
+  </div>
+</nav>
+<main id="conteudo">
+  <h1 data-i18n="h1">Abrir o cofre</h1>
+  <p class="lead" data-i18n="lead">Escolhe uma destas três ações. Não precisas de conta.</p>
+  <div class="abrir-actions">
+    <button class="btn" type="button" id="btnAcaoPalavras" data-i18n="act.words">1. Introduzir as 9 palavras</button>
+    <button class="btn" type="button" id="btnAcaoQr" data-i18n="act.qr">2. Ler QR</button>
+    <button class="btn" type="button" id="btnAcaoFolha" data-i18n="act.sheet">3. Só tenho uma folha</button>
+  </div>
+
+  <section class="abrir-panel" id="painelPalavras">
+    <h2 data-i18n="act.words">1. Introduzir as 9 palavras</h2>
+    <p data-i18n="words.lead">Escreve as 9 palavras do cartão, pela ordem, com espaços entre elas.</p>
+    <label class="caps brass" for="frase" data-i18n="words.label">As 9 palavras</label>
+    <textarea id="frase" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" data-i18n-attr="placeholder:words.ph" placeholder="As 9 palavras do cartão (os cartões mais antigos têm 8)."></textarea>
+    <button class="btn" type="button" id="btnFrase" data-i18n="words.btn">Abrir</button>
+  </section>
+
+  <section class="abrir-panel" id="painelQr" hidden>
+    <h2 data-i18n="act.qr">2. Ler QR</h2>
+    <p data-i18n="qr.lead">Lê o código QR do cartão com a câmara do telemóvel. Se o código abrir um endereço, cola-o aqui. Também podes colar as palavras lidas.</p>
+    <label class="caps brass" for="qrTexto" data-i18n="qr.label">Texto do código QR</label>
+    <textarea id="qrTexto" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" data-i18n-attr="placeholder:qr.ph" placeholder="Cola aqui o endereço ou as palavras lidas do QR."></textarea>
+    <button class="btn" type="button" id="btnQr" data-i18n="qr.btn">Usar o código QR</button>
+  </section>
+
+  <section class="abrir-panel" id="painelFolha" hidden>
+    <h2 data-i18n="act.sheet">3. Só tenho uma folha</h2>
+    <p data-i18n="sheet.lead">Uma folha sozinha não abre o cofre. Precisas de 2 folhas diferentes, de 2 pessoas. Junta-te a outra pessoa que tenha uma folha.</p>
+    <label class="caps brass" for="parte1" data-i18n="sheet.one">A tua folha (13 palavras)</label>
+    <textarea id="parte1" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+    <label class="caps brass" for="parte2" data-i18n="sheet.two">A folha da outra pessoa (13 palavras)</label>
+    <textarea id="parte2" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+    <button class="btn" type="button" id="btnPartes" data-i18n="sheet.btn">Abrir com duas folhas</button>
+    <p><button class="btn ghost" type="button" id="btnVerificarParte" data-i18n="sheet.check">Só quero confirmar se a minha folha ainda se lê</button></p>
+    <div id="parteSozinhaResultado" class="result" hidden role="alert" aria-live="polite" tabindex="-1"></div>
+  </section>
+
+  <div id="aberto" class="result" hidden aria-live="polite" tabindex="-1"></div>
+  <p class="offline-help"><a href="/zib-abrir-offline.html" download="zib-abrir-offline.html" data-i18n="offline">Descarregar o abridor offline (um ficheiro HTML)</a></p>
+  <p class="mute small" data-i18n="offlineHelp">Se o sítio não estiver disponível, abre a cópia cifrada com este ficheiro, sem internet.</p>
+</main>
+<footer class="site">
+  <p class="mute small foot-note"><a href="/como-funciona" data-keep-lang data-i18n="footer.how">Como funciona</a></p>
+  <p class="mute small foot-note"><a href="/kit" data-keep-lang data-i18n="footer.kit">Kit familiar</a></p>
+  <p class="mute small foot-note" data-i18n="footer">Versão 1.0. Guarda sempre outra cópia do que for importante.</p>
+  <p class="mute small foot-note"><span data-i18n="footer.contact">Contacto:</span> <a href="mailto:hmv@mail.grokbot.com">hmv@mail.grokbot.com</a></p>
+  <p class="mute small foot-note hmv-sign"><span data-i18n="footer.hmv">Um projeto HMV</span><br>
+  <img src="/hmv-logo.png" alt="HMV" height="24"></p>
+</footer>
+</div>
+<script type="module" src="/abrir.js" integrity="sha384-Jgypn3rXjMGSUTLo7Z61BYnzz5XUXYoO6GsdgEXHJnDGEhIjPSrMdeDHxnqbV1JG"></script>
+</body></html>

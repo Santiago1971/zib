@@ -54,7 +54,7 @@ test('PDF imprimível: texto preto, fundo branco, marcas de corte e os 3 passos 
           kind,
           title: isPart ? t(l, 'cardp.partTitle', { n }) : t(l, 'cardp.title'),
           words,
-          instructions: isPart ? t(l, 'cardp.partFound', { host, date }) : t(l, 'cardp.foundPlain', { host, date }),
+          instructions: isPart ? t(l, 'cardp.partFound', { host, date, remind: '18/06/2031' }) : t(l, 'cardp.foundPlain', { host, date, remind: '18/06/2031' }),
           wordsNote: t(l, 'cardp.words'),
           qrCaption: t(l, 'cardp.qrCaption'),
           pdfNote: isPart ? t(l, 'res.partPdfNote') : t(l, 'res.pdfNote'),
