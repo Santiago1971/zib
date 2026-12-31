@@ -3,6 +3,7 @@ import { openSavedPhrase, openSavedShares, verifyOneShare } from './zib-verify.j
 import { createDemoVault, openDemoWithShares, demoLetter } from './zib-demo.js';
 import { makeCardUrl, parseCardHash, generateQr, qrToSvg, buildCardPdf } from './zib-card.js';
 import { LANGS, HTML_LANG, OG_LOCALE, DATE_LOCALE, TURNSTILE_LANG, STORAGE_KEY, MODELOS, detectLang, normLang, t as tr } from './i18n.js';
+import { MAX_PHOTOS, isFamilyTripLetter, reducePhoto, remainingPhotoBudget, vaultFits } from './zib-fotos.js';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const MAX = 4 * 1024 * 1024;
@@ -50,7 +51,7 @@ function applyLang() {
     const path = href.split('#')[0].split('?')[0] || '/';
     a.setAttribute('href', path + '?lang=' + lang + hash);
   });
-  renderModelos(); showFiles(); syncSplitHelp();
+  renderModelos(); syncPhotoUi(); showFiles(); syncSplitHelp();
   const ta = $('carta');
   if (ta && (!ta.value.trim() || LANGS.some((l) => ta.value === tr(l, 'save.example') || ta.value === tr(l, 'save.guide')))) ta.value = t('save.example');
   syncExampleHint();
@@ -96,16 +97,28 @@ function renderModelos() {
   const box = $('modelos'); box.replaceChildren();
   for (const [k, v] of MODELOS[lang]) {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = k;
-    b.onclick = () => { const ta = $('carta'); ta.value = (ta.value ? ta.value + '\n\n' : '') + v; ta.focus(); };
+    b.onclick = () => { const ta = $('carta'); ta.value = (ta.value ? ta.value + '\n\n' : '') + v; syncPhotoUi(); showFiles(); ta.focus(); };
     box.append(b);
   }
 }
-let docs = [], img = null, busy = false, lastSaved = null, lastOpened = null, qrHint = null, lastSaveError = null, lastOpenError = null;
+let docs = [], imgs = [], busy = false, lastSaved = null, lastOpened = null, qrHint = null, lastSaveError = null, lastOpenError = null;
 let lastDemo = null, demoBusy = false, lastShareCheck = null;
 const fileErr = (key, params) => Object.assign(new Error(key), { zibKey: key, zibParams: params });
 const readFile = (f) => new Promise((ok, ko) => { if (f.size > MAX) return ko(fileErr('err.tooBig', { name: f.name }));
   const r = new FileReader(); r.onload = () => ok({ nome: f.name, tipo: f.type || 'application/octet-stream', dados: r.result.split(',')[1] }); r.onerror = ko; r.readAsDataURL(f); });
-function showFiles() { const n = [...docs, ...(img ? [img] : [])].map(f => f.nome); $('ficheiros').textContent = n.length ? n.join(', ') : t('save.filesHint'); }
+function attachedFiles() { return [...docs, ...imgs]; }
+function photoMode() { return isFamilyTripLetter($('carta')?.value) || imgs.length > 1; }
+function syncPhotoUi() {
+  const many = photoMode();
+  const input = $('img');
+  if (input) input.multiple = many;
+  const label = input?.closest('label')?.querySelector('span');
+  if (label) label.textContent = many ? t('save.imgMany') : t('save.img');
+}
+function showFiles() {
+  const n = attachedFiles().map(f => f.nome);
+  $('ficheiros').textContent = n.length ? n.join(', ') : (photoMode() ? t('save.filesHintMany') : t('save.filesHint'));
+}
 function splitOn() { return !!$('split')?.checked; }
 function syncSplitHelp() { const box = $('distFolhas'); if (box) box.hidden = !splitOn(); }
 $('split').onchange = syncSplitHelp;
@@ -121,11 +134,37 @@ function clearSaveError() { lastSaveError = null; const el = $('avisoGuardar'); 
 function saveErrorText(x) {
   if (x?.zibKey === 'err.tooBig') return t('err.tooBig', x.zibParams);
   if (x?.zibKey === 'err.maxDocs') return t('err.maxDocs');
+  if (x?.zibKey === 'err.maxPhotos') return t('err.maxPhotos');
+  if (x?.zibKey === 'err.photoFit') return t('err.photoFit', x.zibParams);
+  if (x?.zibKey === 'err.photoRead') return t('err.photoRead', x.zibParams);
+  if (x?.zibKey === 'err.photoOrigBig') return t('err.photoOrigBig', x.zibParams);
+  if (x?.zibKey === 'err.vaultFit') return t('err.vaultFit');
   return x?.message || t('err.notSaved');
 }
 function focusResult(el) { if (!el) return; el.hidden = false; el.focus({ preventScroll: true }); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 $('docs').onchange = async (e) => { try { for (const f of e.target.files) { if (docs.length >= 3) throw fileErr('err.maxDocs'); docs.push(await readFile(f)); } clearSaveError(); } catch (x) { showSaveError(() => saveErrorText(x)); } e.target.value = ''; showFiles(); };
-$('img').onchange = async (e) => { try { if (e.target.files[0]) img = await readFile(e.target.files[0]); clearSaveError(); } catch (x) { showSaveError(() => saveErrorText(x)); } e.target.value = ''; showFiles(); };
+$('img').onchange = async (e) => {
+  const picked = [...(e.target.files || [])];
+  e.target.value = '';
+  if (!picked.length) return;
+  try {
+    if (!photoMode()) {
+      imgs = [await readFile(picked[0])];
+    } else {
+      $('ficheiros').textContent = t('save.photoBusy');
+      for (const f of picked) {
+        if (imgs.length >= MAX_PHOTOS) throw fileErr('err.maxPhotos');
+        const budget = remainingPhotoBudget($('carta').value, attachedFiles());
+        const reduced = await reducePhoto(f, { maxBytes: budget });
+        const next = [...attachedFiles(), reduced];
+        if (!vaultFits($('carta').value, next)) throw fileErr('err.photoFit', { name: f.name });
+        imgs.push(reduced);
+      }
+    }
+    clearSaveError();
+  } catch (x) { showSaveError(() => saveErrorText(x)); }
+  syncPhotoUi(); showFiles();
+};
 
 // ---------- mensagens ----------
 // Erros do Worker chegam com `code`; erros de entrada da cifra com ZibInputError.code. Tudo é traduzido aqui.
@@ -330,18 +369,20 @@ function hideExampleAsk() {
   el.hidden = true;
   el.textContent = '';
 }
-$('carta')?.addEventListener('input', () => { syncExampleHint(); hideExampleAsk(); });
+$('carta')?.addEventListener('input', () => { syncExampleHint(); hideExampleAsk(); syncPhotoUi(); showFiles(); });
 $('btnGuia') && ($('btnGuia').onclick = () => {
   const ta = $('carta');
   if (!ta) return;
   ta.value = t('save.guide');
   syncExampleHint();
   hideExampleAsk();
+  syncPhotoUi();
+  showFiles();
   ta.focus();
 });
 $('btnGuardar').onclick = async () => {
   const carta = $('carta').value.trim();
-  if (!carta && !docs.length && !img) { showSaveError(() => t('err.empty')); return; }
+  if (!carta && !docs.length && !imgs.length) { showSaveError(() => t('err.empty')); return; }
   if (letterIsExample() && $('avisoExemplo')?.hidden) {
     const el = $('avisoExemplo');
     el.hidden = false;
@@ -354,13 +395,17 @@ $('btnGuardar').onclick = async () => {
   busy = true; $('btnGuardar').disabled = true; $('btnGuardar').textContent = t('save.busy');
   const exemplo = letterIsExample();
   try {
+    const ficheiros = attachedFiles();
+    if (!vaultFits(carta, ficheiros)) { showSaveError(() => t('err.vaultFit')); return; }
     const phrase = await Z.newPhrase();
-    const { record, ids, shares } = await Z.sealVault(phrase, { carta, ficheiros: [...docs, ...(img ? [img] : [])] }, { split: splitOn() });
+    const { record, ids, shares } = await Z.sealVault(phrase, { carta, ficheiros }, { split: splitOn() });
     const turnstile = window.turnstile?.getResponse?.() || '';
-    let r; try { r = await (await fetch('/api/vault', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ids, record, turnstile, lang }) })).json(); }
+    const payload = JSON.stringify({ ids, record, turnstile, lang });
+    if (payload.length > 20 * 1024 * 1024) { showSaveError(() => t('err.vaultFit')); return; }
+    let r; try { r = await (await fetch('/api/vault', { method: 'POST', headers: { 'content-type': 'application/json' }, body: payload })).json(); }
     catch { r = { ok: false, code: 'generic' }; }
     if (!r.ok) { const fail = new Error('save'); fail.api = r; throw fail; }
-    $('carta').value = ''; docs = []; img = null; showFiles();
+    $('carta').value = ''; docs = []; imgs = []; syncPhotoUi(); showFiles();
     lastSaved = { phrase, shares, expiresAt: record.expiresAt, record, testStatus: null, moreOpen: false, example: exemplo }; lastOpenError = null;
     if (!exemplo) conta('vault_saved');
     renderSaved(true);
