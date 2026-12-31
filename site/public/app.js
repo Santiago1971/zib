@@ -52,7 +52,13 @@ function applyLang() {
   });
   renderModelos(); showFiles(); syncSplitHelp();
   const ta = $('carta');
-  if (ta && (!ta.value.trim() || LANGS.some((l) => ta.value === tr(l, 'save.guide')))) ta.value = t('save.guide');
+  if (ta && (!ta.value.trim() || LANGS.some((l) => ta.value === tr(l, 'save.example') || ta.value === tr(l, 'save.guide')))) ta.value = t('save.example');
+  syncExampleHint();
+  const preview = $('cartaoExemplo');
+  if (preview) {
+    preview.src = `/cartao-exemplo-${lang}.webp`;
+    preview.alt = t('preview.alt');
+  }
   if (!busy) $('btnGuardar').textContent = t('save.btn');
   if (lastSaveError && !$('avisoGuardar').hidden) $('avisoGuardar').textContent = lastSaveError();
   if (lastSaved) renderSaved(false);
@@ -243,39 +249,52 @@ function bindSaveTest() {
   $('btnTesteFolhas') && ($('btnTesteFolhas').onclick = () => runSaveTest('folhas'));
   $('btnTesteColar') && ($('btnTesteColar').onclick = () => runSaveTest('colar'));
 }
+function showCardScreen() {
+  document.body.classList.add('ecra-cartao');
+  const topo = $('topo'); if (topo) topo.hidden = true;
+  const guardar = $('guardar'); if (guardar) guardar.hidden = true;
+  const ecra = $('ecraCartao'); if (ecra) ecra.hidden = false;
+}
 function renderSaved(focus = true) {
   const { phrase, shares, expiresAt } = lastSaved, out = $('resultado');
+  showCardScreen();
   out.hidden = false;
   const sharesHtml = shares ? `${distHtml()}<p>${esc(t('res.sharesIntro'))}</p><ol class="shares">${shares.map((s, i) => `<li class="share-card" lang="${HTML_LANG[lang]}"><div class="cartao-corpo"><div class="cartao-texto"><p class="caps brass">Zib — ${esc(t('cardp.partTitle', { n: i + 1 }))}</p><p class="share-words" lang="pt-PT">${esc(s)}</p><p class="small mute">${esc(t('cardp.partFound', { host: cardHost(), date: fmt(expiresAt), remind: fmt(remindIso(expiresAt)) }))}</p><p class="share-actions"><button class="btn ghost" type="button" data-part-pdf="${i}">${esc(t('res.partPdf', { n: i + 1 }))}</button></p></div>${qrBlock('part', s)}</div></li>`).join('')}</ol>` : '';
   const choice = shares ? t('save.choiceSplit') : t('save.choiceOne');
-  out.innerHTML = `<div class="result-choice"><p class="caps brass">${esc(t('res.choiceH'))}</p>
-      <div class="choice-row">
-        <p class="choice${!shares ? ' choice-on' : ''}">${esc(t('save.choiceOne'))}</p>
-        <p class="choice${shares ? ' choice-on' : ''}">${esc(t('save.choiceSplit'))}</p>
-      </div>
-      <p class="choice-now"><b>${esc(choice)}</b></p>
-      <p class="mute small">${esc(shares ? t('save.split') : t('card.p1'))}</p></div>
-    <p class="caps brass">${esc(t('res.saved', { date: fmt(expiresAt) }))}</p>
-    <div class="equal-actions">
-      <div class="equal-card"><p class="caps brass">${esc(t('card.h2'))}</p>
-        <p>${esc(t('res.phraseIntro'))}</p>${cartao(t('cardp.title'), phrase, expiresAt)}
-        <div class="card-actions"><button class="btn" type="button" id="baixarPdf">${esc(t('res.pdf'))}</button><button class="btn" type="button" id="imprimir">${esc(t('res.print'))}</button></div>
-        <p class="small mute pdf-note">${esc(t('res.pdfNote'))}</p></div>
-      <div class="equal-card"><p class="caps brass">${esc(t('res.copyLocal'))}</p>
+  out.innerHTML = `<p class="caps brass">${esc(t('res.saved', { date: fmt(expiresAt) }))}</p>
+    <div class="card-actions"><button class="btn" type="button" id="imprimir">${esc(t('res.print'))}</button></div>
+    ${cartao(t('cardp.title'), phrase, expiresAt)}
+    <details class="quero-mais" id="queroMaisDepois">
+      <summary>${esc(t('save.more'))}</summary>
+      <div class="equal-card" id="copiaLocalMais"><p class="caps brass">${esc(t('res.copyLocal'))}</p>
         <p>${esc(t('res.copyLocalHelp'))}</p>
         <button class="btn" type="button" id="baixarCopiaLocal">${esc(t('res.copyLocal'))}</button>
         <p class="offline-help"><a href="/zib-abrir-offline.html" download="zib-abrir-offline.html">${esc(t('res.offline'))}</a></p>
         <p class="small mute">${esc(t('res.offlineHelp'))}</p></div>
-    </div>
-    ${sharesHtml}
-    ${testHtml(shares)}
-    <div class="confirm-leave" id="confirmLeave">
-      <h3>${esc(t('confirm.h'))}</h3>
-      <p>${esc(t('confirm.lead'))}</p>
-      <label class="check"><input type="checkbox" id="chkPrint"> <span>${esc(t('confirm.print'))}</span></label>
-      <label class="check"><input type="checkbox" id="chkNinth"> <span>${esc(t('confirm.ninth'))}</span></label>
-      <label class="check"><input type="checkbox" id="chkTest"> <span>${esc(t('confirm.test'))}</span></label>
-    </div>`;
+      <p>${esc(t('res.phraseIntro'))}</p>
+      <div class="card-actions"><button class="btn" type="button" id="baixarPdf">${esc(t('res.pdf'))}</button></div>
+      <p class="small mute pdf-note">${esc(t('res.pdfNote'))}</p>
+      <div class="result-choice"><p class="caps brass">${esc(t('res.choiceH'))}</p>
+        <div class="choice-row">
+          <p class="choice${!shares ? ' choice-on' : ''}">${esc(t('save.choiceOne'))}</p>
+          <p class="choice${shares ? ' choice-on' : ''}">${esc(t('save.choiceSplit'))}</p>
+        </div>
+        <p class="choice-now"><b>${esc(choice)}</b></p>
+        <p class="mute small">${esc(shares ? t('save.split') : t('card.p1'))}</p></div>
+      <p class="mute small"><a href="/kit?lang=${lang}">${esc(t('footer.kit'))}</a></p>
+      <p class="mute small"><a href="/checklist?lang=${lang}">${esc(t('footer.checklist'))}</a></p>
+      <p class="mute small"><a href="/envelopes?lang=${lang}">${esc(t('footer.envelopes'))}</a></p>
+      <p class="mute small"><a href="/emergencia?lang=${lang}">${esc(t('footer.emergencia'))}</a></p>
+      ${sharesHtml}
+      ${testHtml(shares)}
+      <div class="confirm-leave" id="confirmLeave">
+        <h3>${esc(t('confirm.h'))}</h3>
+        <p>${esc(t('confirm.lead'))}</p>
+        <label class="check"><input type="checkbox" id="chkPrint"> <span>${esc(t('confirm.print'))}</span></label>
+        <label class="check"><input type="checkbox" id="chkNinth"> <span>${esc(t('confirm.ninth'))}</span></label>
+        <label class="check"><input type="checkbox" id="chkTest"> <span>${esc(t('confirm.test'))}</span></label>
+      </div>
+    </details>`;
   $('baixarPdf').onclick = () => downloadCardPdf('phrase', phrase, expiresAt);
   $('imprimir').onclick = () => { conta('print'); window.print(); };
   $('baixarCopiaLocal').onclick = () => {
@@ -288,11 +307,49 @@ function renderSaved(focus = true) {
     btn.onclick = () => { const i = +btn.dataset.partPdf; downloadCardPdf('part', shares[i], expiresAt, i + 1); };
   });
   bindSaveTest(); restoreTestStatus();
-  if (focus) focusResult(out);
+  if (lastSaved.moreOpen && $('queroMaisDepois')) $('queroMaisDepois').open = true;
+  $('queroMaisDepois') && ($('queroMaisDepois').ontoggle = () => { if (lastSaved) lastSaved.moreOpen = $('queroMaisDepois').open; });
+  if (focus) {
+    const el = $('ecraCartao') || out;
+    el.hidden = false;
+    el.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
 }
+function letterIsExample() {
+  const v = ($('carta')?.value || '').trim();
+  return LANGS.some((l) => v === tr(l, 'save.example').trim());
+}
+function syncExampleHint() {
+  const hint = $('exemploAviso');
+  if (hint) hint.hidden = !letterIsExample();
+}
+function hideExampleAsk() {
+  const el = $('avisoExemplo');
+  if (!el) return;
+  el.hidden = true;
+  el.textContent = '';
+}
+$('carta')?.addEventListener('input', () => { syncExampleHint(); hideExampleAsk(); });
+$('btnGuia') && ($('btnGuia').onclick = () => {
+  const ta = $('carta');
+  if (!ta) return;
+  ta.value = t('save.guide');
+  syncExampleHint();
+  hideExampleAsk();
+  ta.focus();
+});
 $('btnGuardar').onclick = async () => {
   const carta = $('carta').value.trim();
   if (!carta && !docs.length && !img) { showSaveError(() => t('err.empty')); return; }
+  if (letterIsExample() && $('avisoExemplo')?.hidden) {
+    const el = $('avisoExemplo');
+    el.hidden = false;
+    el.textContent = t('save.exampleAsk');
+    el.focus({ preventScroll: false });
+    return;
+  }
+  hideExampleAsk();
   clearSaveError();
   busy = true; $('btnGuardar').disabled = true; $('btnGuardar').textContent = t('save.busy');
   try {
@@ -303,7 +360,7 @@ $('btnGuardar').onclick = async () => {
     catch { r = { ok: false, code: 'generic' }; }
     if (!r.ok) { const fail = new Error('save'); fail.api = r; throw fail; }
     $('carta').value = ''; docs = []; img = null; showFiles();
-    lastSaved = { phrase, shares, expiresAt: record.expiresAt, record, testStatus: null }; lastOpenError = null; renderSaved(true);
+    lastSaved = { phrase, shares, expiresAt: record.expiresAt, record, testStatus: null, moreOpen: false }; lastOpenError = null; renderSaved(true);
   } catch (e) { showSaveError(() => e.api ? apiError(e.api) : (e.message || t('err.notSaved'))); }
   finally { window.turnstile?.reset?.(); busy = false; $('btnGuardar').disabled = false; $('btnGuardar').textContent = t('save.btn'); }
 };
@@ -567,7 +624,8 @@ $('btnLimparParte') && ($('btnLimparParte').onclick = () => clearShareCheck());
 
 function fillGuide() {
   const ta = $('carta');
-  if (ta && !ta.value.trim()) ta.value = t('save.guide');
+  if (ta && !ta.value.trim()) ta.value = t('save.example');
+  syncExampleHint();
 }
 function confirmDone() {
   return !!($('chkPrint')?.checked && $('chkNinth')?.checked && $('chkTest')?.checked);
