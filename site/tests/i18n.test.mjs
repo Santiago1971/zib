@@ -39,8 +39,8 @@ test('i18n: todas as chaves usadas no HTML e na app existem; nenhuma chave fica 
   const unused = Object.keys(STRINGS.pt).filter(k => !used.has(k) && !dynamic.some(d => k.startsWith(d)));
   assert.deepEqual(unused, []);
 });
-test('i18n: modelos de carta — 7 em cada língua, nomes e textos traduzidos', () => {
-  for (const l of LANGS) { assert.equal(MODELOS[l].length, 7, l); for (const [n, v] of MODELOS[l]) assert.ok(n && v.length > 40, `${l}: ${n}`); }
+test('i18n: modelos de carta — 8 em cada língua, nomes e textos traduzidos', () => {
+  for (const l of LANGS) { assert.equal(MODELOS[l].length, 8, l); for (const [n, v] of MODELOS[l]) assert.ok(n && v.length > 40, `${l}: ${n}`); }
   assert.notDeepEqual(MODELOS.en.map(m => m[0]), MODELOS.pt.map(m => m[0]));
   assert.notDeepEqual(MODELOS.fr.map(m => m[0]), MODELOS.en.map(m => m[0]));
 });
