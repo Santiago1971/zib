@@ -153,7 +153,8 @@ test('como-funciona: paridade PT-PT / EN / FR e português de Portugal com «tu�
   assert.equal(HOME.en['nav.how'], 'How it works');
   assert.equal(HOME.fr['nav.how'], 'Comment ça marche');
   assert.equal(GUIA.pt['nav.how'], 'Como funciona');
-  assert.equal(GUIA.en['footer.how'], HOME.en['footer.how']);
+  assert.equal(GUIA.en['footer.how'], 'How it works: check for yourself that nothing leaves the browser');
+  assert.equal(HOME.en['footer.how'], 'How it works: check for yourself that nothing leaves this computer');
 });
 
 test('como-funciona: SEO, sitemap, llms.txt, build, Worker e ausência de termos proibidos', () => {

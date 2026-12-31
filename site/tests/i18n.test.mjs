@@ -49,7 +49,7 @@ test('i18n: deteção da língua do browser (pt-* → PT, fr-* → FR, resto →
   assert.equal(detectLang(['fr-CA']), 'fr'); assert.equal(detectLang(['fr-FR', 'pt']), 'fr');
   assert.equal(detectLang(['en-US']), 'en'); assert.equal(detectLang(['de-DE']), 'en');
   assert.equal(detectLang(['de-DE', 'fr']), 'fr'); assert.equal(detectLang([]), 'en'); assert.equal(detectLang(undefined), 'en');
-  assert.equal(t('en', 'res.saved', { date: '01/02/2031' }), 'Saved and encrypted. Valid until 01/02/2031.');
+  assert.equal(t('en', 'res.saved', { date: '01/02/2031' }), 'Saved. The letter is closed. Valid until 01/02/2031.');
 });
 test('i18n: o HTML estático (PT) coincide com o dicionário PT, e o seletor tem lang/hreflang/aria', () => {
   for (const m of html.matchAll(/data-i18n="([^"]+)"[^>]*>([^<]*)</g)) if (m[2].trim()) assert.equal(m[2], STRINGS.pt[m[1]], m[1]);
@@ -103,15 +103,15 @@ test('HTML estático: etiquetas de pré-visualização (og/twitter) em portuguê
   assert.ok(html.includes('<meta property="og:locale:alternate" content="en_GB">'));
   assert.ok(html.includes('<meta property="og:locale:alternate" content="fr_FR">'));
   assert.ok(html.includes('<meta property="og:title" content="Zib — Deixa à tua família o que ela precisa de saber">'));
-  assert.ok(html.includes('<meta property="og:description" content="Cofre gratuito para instruções, contas, seguros e documentos. Cifrado no teu browser. Abre-se com um cartão.">'));
+  assert.ok(html.includes('<meta property="og:description" content="Cofre gratuito para instruções, contas, seguros e documentos. A carta fica fechada neste computador. Abre-se com um cartão.">'));
   assert.ok(html.includes('<meta name="twitter:title" content="Zib — Deixa à tua família o que ela precisa de saber">'));
-  assert.ok(html.includes('<meta name="twitter:description" content="Cofre gratuito, cifrado no teu browser. Abre-se com um cartão.">'));
+  assert.ok(html.includes('<meta name="twitter:description" content="Cofre gratuito, sem conta. A carta fica fechada neste computador. Abre-se com um cartão.">'));
   assert.ok(html.includes('<meta property="og:image" content="https://zibvault.org/og-image-pt.png">') && html.includes('<meta name="twitter:image" content="https://zibvault.org/og-image-pt.png">'));
   assert.ok(!/revis[aã]o de seguran[cç]a/i.test(html) && !/security review/i.test(html));
 });
 
 test('Worker: pré-visualização PT em / e /?lang=pt; EN em /?lang=en; FR em /?lang=fr', async () => {
-  const EN = 'Free vault, encrypted in your browser. Opens with a phrase you keep on a card. No account.';
+  const EN = 'Free vault, no account. The letter stays closed on this computer. Opens with a card.';
   const env = { ZIB_DEV: '1', ZIB_KV: { get: async () => null, put: async () => {} },
     ASSETS: { fetch: async () => new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8' } }) } };
   const get = async (q) => (await worker.fetch(new Request('https://zibvault.org/' + q), env)).text();

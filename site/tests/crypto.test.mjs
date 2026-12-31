@@ -300,7 +300,7 @@ test('cabeçalhos: o pacote de deploy (ASSETS_MAP) também leva os cabeçalhos',
   assert.ok(html.includes('Versão 1.0.'));
   assert.ok(html.includes('<meta property="og:locale" content="pt_PT">'));
   assert.ok(html.includes('<meta property="og:title" content="Zib — Deixa à tua família o que ela precisa de saber">'));
-  assert.ok(html.includes('<meta property="og:description" content="Cofre gratuito para instruções, contas, seguros e documentos. Cifrado no teu browser. Abre-se com um cartão.">'));
+  assert.ok(html.includes('<meta property="og:description" content="Cofre gratuito para instruções, contas, seguros e documentos. A carta fica fechada neste computador. Abre-se com um cartão.">'));
   assert.ok(html.includes('<meta property="og:image" content="https://zibvault.org/og-image-pt.png">'));
   assert.ok(!/security review/i.test(html) && !/revis[aã]o de seguran[cç]a/i.test(html));
 });

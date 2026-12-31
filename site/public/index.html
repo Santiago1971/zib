@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-i18n="meta.title">Zib — Deixa à tua família o que ela precisa de saber</title>
-<meta name="description" data-i18n-attr="content:meta.desc" content="Cofre gratuito para instruções, contas, seguros e documentos. Cifrado no teu browser. Abre-se com um cartão.">
+<meta name="description" data-i18n-attr="content:meta.desc" content="Cofre gratuito para instruções, contas, seguros e documentos. A carta fica fechada neste computador. Abre-se com um cartão.">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="icon" type="image/png" sizes="180x180" href="/icon-180.png">
 <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
@@ -21,7 +21,7 @@
 <meta property="og:locale:alternate" content="fr_FR">
 <meta property="og:url" content="https://zibvault.org/">
 <meta property="og:title" content="Zib — Deixa à tua família o que ela precisa de saber">
-<meta property="og:description" content="Cofre gratuito para instruções, contas, seguros e documentos. Cifrado no teu browser. Abre-se com um cartão.">
+<meta property="og:description" content="Cofre gratuito para instruções, contas, seguros e documentos. A carta fica fechada neste computador. Abre-se com um cartão.">
 <meta property="og:image" content="https://zibvault.org/og-image-pt.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
@@ -29,7 +29,7 @@
 <meta property="og:image:alt" content="Logótipo Zib: Z dourado com fechadura, e o texto Deixa à tua família o que ela precisa de saber.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Zib — Deixa à tua família o que ela precisa de saber">
-<meta name="twitter:description" content="Cofre gratuito, cifrado no teu browser. Abre-se com um cartão.">
+<meta name="twitter:description" content="Cofre gratuito, sem conta. A carta fica fechada neste computador. Abre-se com um cartão.">
 <meta name="twitter:image" content="https://zibvault.org/og-image-pt.png">
 <script type="application/ld+json">
 {
@@ -38,7 +38,7 @@
   "name": "Zib",
   "url": "https://zibvault.org/",
   "image": "https://zibvault.org/og-image-pt.png",
-  "description": "Cofre gratuito para uma carta e ficheiros pequenos, para as pessoas de confiança. Cifrado no browser. Abre-se com um cartão. Sem conta.",
+  "description": "Cofre gratuito, sem conta, para uma carta e ficheiros pequenos, para as pessoas de confiança. A carta fica fechada neste computador. Abre-se com um cartão.",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Any",
   "browserRequirements": "Requires JavaScript. Requires HTML5.",
@@ -57,7 +57,7 @@
 <link rel="stylesheet" href="/css/tema-zib.css" integrity="sha384-7sgQw2aYF/03JdQI48ITaGj8Z04wWgBHjo6IQ5u2QvfjVpNG7E4VuzltCXjN2dXz">
 <link rel="stylesheet" href="/style.css" integrity="sha384-/P6ckBqjgkHpKDWFMlx+P908WrMUBkznm7Z+MvTuBrBHAJcEhuBgYg/vI6LG1vHV">
 <link rel="modulepreload" href="/zib-crypto.js" integrity="sha384-gy1eAtEKQokaup2jGYqMNCSgxqx14F83O9QGSYyN5vX3X9lMtQqUlSm/ADIIR9sS">
-<link rel="modulepreload" href="/i18n.js" integrity="sha384-QvwSizQjmBAdamQqPkfMpl+I4xy7F1SEnzDTzhWG3AhnqZ2wDfFiFjX0vhPpvp/6">
+<link rel="modulepreload" href="/i18n.js" integrity="sha384-nXQRZTzzYVKhjirBwTygSywguy9Ta7/thNCVP3mxxk2SzT1c4A/S56iTZZyxo3uw">
 <link rel="modulepreload" href="/wordlist.js" integrity="sha384-dodTQI5ywpm6wCoPqkZicNpbWZSwhVNH1db0xHGct4nKzGqRhqXYeiWNzHzkIavn">
 <link rel="modulepreload" href="/zib-card.js" integrity="sha384-g49nzPfN5tTA4MjXcC58fGgwaKTw+k6otiahD+wXfryycECL00oaTcx2qDGcRR2S">
 <link rel="modulepreload" href="/zib-verify.js" integrity="sha384-G3w6H89FUZeuJ2oQ1HcnBlEWFp0quNP3LKsDlJcCqtxvfkzURBHJFh4jxPJhb5Yr">
@@ -95,7 +95,7 @@
     <p class="lead" data-i18n="hero.lead">Abre-se com um cartão.</p>
     <p data-i18n="hero.p">Se te acontecer alguma coisa, onde está tudo? No Zib deixas onde estão as chaves, as contas, os seguros e o que fazer.</p>
     <p class="actions"><a class="btn" href="#guardar" data-i18n="cta">Guardar um cofre</a> <a class="btn ghost" href="/abrir" data-i18n="cta.open" data-keep-lang>Abrir</a></p>
-    <p class="stored" data-i18n="hero.guarantee">Cofre gratuito, sem conta. Cifrado no teu browser.</p>
+    <p class="stored" data-i18n="hero.guarantee">Cofre gratuito, sem conta. A carta fica fechada neste computador.</p>
     <p class="stored"><button class="btn ghost" type="button" id="btnDemo" data-i18n="demo.btn">Experimentar com um cofre fictício</button></p>
   </div>
   <img class="mark" src="/icon-512.png" data-i18n-attr="alt:hero.markAlt" alt="Logótipo Zib: Z dourado com fechadura" width="512" height="512">
@@ -103,8 +103,8 @@
 
 <section id="demo" hidden>
   <h2 data-i18n="demo.h2">Demonstração com um cofre fictício</h2>
-  <div class="notice" data-i18n="demo.banner">Isto é uma demonstração fictícia. Nada é enviado ao servidor e não há palavras-passe.</div>
-  <p data-i18n="demo.lead">Vais ver 4 partes de exemplo. Uma parte sozinha não abre nada. Quaisquer 2 abrem a carta fictícia, aqui no teu browser.</p>
+  <div class="notice" data-i18n="demo.banner">Isto é uma demonstração fictícia. Nada sai deste computador. Não há palavras-passe.</div>
+  <p data-i18n="demo.lead">Vais ver 4 folhas de exemplo. Uma folha sozinha não abre nada. Quaisquer 2 abrem a carta fictícia, aqui neste computador.</p>
   <div id="demoPainel" class="result" aria-live="polite" tabindex="-1"></div>
   <p class="actions"><button class="btn ghost" type="button" id="btnDemoSair" data-i18n="demo.exit">Sair da demonstração e criar o meu cofre</button></p>
 </section>
@@ -122,7 +122,7 @@
   <h2 data-i18n="how.h2">Como funciona</h2>
   <ol class="steps">
     <li><span class="step-n" data-i18n="how.n1">Passo 1</span><span data-i18n-html="how.1Html"><b>Escreves.</b> Começa por um modelo ou escreve à tua maneira.</span></li>
-    <li><span class="step-n" data-i18n="how.n2">Passo 2</span><span data-i18n-html="how.2Html"><b>Guardas.</b> Tudo é cifrado aqui, no teu browser, antes de sair. O Zib dá-te uma frase de 9 palavras (a última serve para verificar).</span></li>
+    <li><span class="step-n" data-i18n="how.n2">Passo 2</span><span data-i18n-html="how.2Html"><b>Guardas.</b> A carta fica fechada aqui, neste computador, antes de ser guardada. Recebes 9 palavras. A última confirma que as copiaste bem.</span></li>
     <li><span class="step-n" data-i18n="how.n3">Passo 3</span><span data-i18n-html="how.3Html"><b>Entregas o cartão a quem confias.</b> Imprimes o cartão com a frase e as instruções.</span></li>
   </ol>
 </section>
@@ -144,10 +144,10 @@
   <p class="caps brass" data-i18n="save.choiceH">Como queres entregar o acesso?</p>
   <div class="choice-row" role="radiogroup" aria-label="Como entregar o acesso">
     <label class="choice"><input type="radio" name="acesso" id="acessoUm" value="um" checked> <span data-i18n="save.choiceOne">1 pessoa com o cartão</span></label>
-    <label class="choice"><input type="radio" name="acesso" id="split" value="split"> <span data-i18n="save.choiceSplit">partilha 2-de-4</span></label>
+    <label class="choice"><input type="radio" name="acesso" id="split" value="split"> <span data-i18n="save.choiceSplit">2 de 4 pessoas</span></label>
     <span class="mute small" data-i18n="save.split">Repartir também por 4 pessoas (precisam de estar 2 para abrir)</span>
   </div>
-  <p class="mute small stored" data-i18n="save.copyWarn">Guarda sempre outra cópia do que for importante. Descarrega a cópia cifrada local depois de gravares.</p>
+  <p class="mute small stored" data-i18n="save.copyWarn">Guarda sempre outra cópia do que for importante. Depois de gravares, descarrega a cópia para o teu computador.</p>
   <div id="distFolhas" class="dist-folhas" hidden>
     <p class="caps brass" data-i18n="dist.h">Como distribuir as 4 folhas pela família</p>
     <ol>
@@ -171,32 +171,32 @@
     <div class="box"><label class="caps brass" for="frase" data-i18n="open.havePhrase">Tenho a frase</label>
       <textarea id="frase" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" data-i18n-attr="placeholder:open.phrasePh" placeholder="As 9 palavras do cartão (os cartões mais antigos têm 8)."></textarea>
       <button class="btn ghost" id="btnFrase" data-i18n="open.btn">Abrir</button></div>
-    <div class="box"><label class="caps brass" for="parte1" data-i18n="open.haveParts">Temos duas partes</label>
-      <textarea id="parte1" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" data-i18n-attr="placeholder:open.part1Ph;aria-label:open.part1Ph" placeholder="Parte de uma pessoa (13 palavras)."></textarea>
-      <textarea id="parte2" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" data-i18n-attr="placeholder:open.part2Ph;aria-label:open.part2Ph" placeholder="Parte de outra pessoa (13 palavras)."></textarea>
-      <button class="btn ghost" id="btnPartes" data-i18n="open.partsBtn">Abrir com duas partes</button></div>
+    <div class="box"><label class="caps brass" for="parte1" data-i18n="open.haveParts">Temos duas folhas</label>
+      <textarea id="parte1" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" data-i18n-attr="placeholder:open.part1Ph;aria-label:open.part1Ph" placeholder="Folha de uma pessoa (13 palavras)."></textarea>
+      <textarea id="parte2" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" data-i18n-attr="placeholder:open.part2Ph;aria-label:open.part2Ph" placeholder="Folha de outra pessoa (13 palavras)."></textarea>
+      <button class="btn ghost" id="btnPartes" data-i18n="open.partsBtn">Abrir com duas folhas</button></div>
   </div>
   <div id="aberto" class="result" hidden aria-live="polite" tabindex="-1"></div>
   <details class="verificar-parte" id="verificarParte">
-    <summary data-i18n="shareCheck.h">Verificar uma parte sozinha</summary>
-    <p data-i18n="shareCheck.lead">Tens 1 das 4 folhas? Confirma aqui se essa parte continua legível e íntegra. Não precisas de juntar outra parte, o cofre não é aberto e nada é enviado pela rede.</p>
-    <label class="caps brass" for="parteSozinha" data-i18n="shareCheck.label">A tua parte (13 palavras)</label>
+    <summary data-i18n="shareCheck.h">Confirmar uma folha sozinha</summary>
+    <p data-i18n="shareCheck.lead">Tens 1 das 4 folhas? Confirma aqui se essa folha ainda se lê e está completa. Não precisas de outra folha. O cofre não abre. Nada sai deste computador.</p>
+    <label class="caps brass" for="parteSozinha" data-i18n="shareCheck.label">A tua folha (13 palavras)</label>
     <textarea id="parteSozinha" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" data-i18n-attr="placeholder:shareCheck.ph" placeholder="As 13 palavras da folha, ou o texto lido do código QR."></textarea>
     <div class="share-check-actions">
-      <button class="btn ghost" type="button" id="btnVerificarParte" data-i18n="shareCheck.btn">Verificar</button>
+      <button class="btn ghost" type="button" id="btnVerificarParte" data-i18n="shareCheck.btn">Confirmar</button>
       <button class="btn ghost" type="button" id="btnLimparParte" data-i18n="shareCheck.clear">Limpar</button>
     </div>
-    <label class="check"><input type="checkbox" id="limparAposOk" checked> <span data-i18n="shareCheck.clearAfter">Limpar o campo depois de uma verificação bem-sucedida</span></label>
+    <label class="check"><input type="checkbox" id="limparAposOk" checked> <span data-i18n="shareCheck.clearAfter">Limpar o campo depois de a folha estar confirmada</span></label>
     <div id="parteSozinhaResultado" class="result" hidden role="alert" aria-live="polite" tabindex="-1"></div>
   </details>
-  <p class="offline-help"><a href="/zib-abrir-offline.html" download="zib-abrir-offline.html" data-i18n="open.offline">Descarregar o abridor offline (um ficheiro HTML)</a></p>
-  <p class="mute small" data-i18n="open.offlineHelp">Se um dia o sítio não estiver disponível, abre a cópia cifrada com este ficheiro, sem internet e sem servidor. Também podes verificar 1 parte sozinha. O ficheiro não traz dados do teu cofre.</p>
+  <p class="offline-help"><a href="/zib-abrir-offline.html" download="zib-abrir-offline.html" data-i18n="open.offline">Descarregar o abridor sem internet (um ficheiro)</a></p>
+  <p class="mute small" data-i18n="open.offlineHelp">Se um dia o sítio falhar, este ficheiro abre a cópia guardada, sem internet. Também podes confirmar 1 folha sozinha. O ficheiro não traz a carta.</p>
 </section>
 
 <section class="grid2">
   <div><h2 data-i18n="card.h2">O cartão</h2>
     <p data-i18n="card.p1">A frase é o acesso ao cofre. Imprime o cartão e entrega-o a uma pessoa da tua confiança. O cartão traz instruções para quem o encontrar.</p>
-    <p data-i18n="card.p2">Se escolheres repartir, cada uma das 4 pessoas recebe uma parte diferente. Uma parte sozinha não abre nada. Duas juntas abrem. Tu continuas a poder abrir só com a frase.</p>
+    <p data-i18n="card.p2">Se escolheres repartir, cada uma das 4 pessoas recebe uma folha diferente. Uma folha sozinha não abre nada. Duas juntas abrem. Tu continuas a poder abrir só com a frase.</p>
     <p data-i18n="card.p3">Espalha as 4 folhas por pessoas e sítios diferentes. Uma folha sozinha não abre nada; quaisquer 2 abrem, mesmo que 1 ou 2 se percam.</p>
     <p class="wordlist-note" data-i18n="card.wordlist" hidden></p></div>
   <div><h2 data-i18n="fits.h2">O que cabe no cofre</h2>
@@ -206,23 +206,23 @@
 
 <section>
   <h2 data-i18n="who.h2">Quem abre, e o que fica</h2>
-  <p data-i18n="who.p1">A carta e os ficheiros são cifrados no teu browser (AES-256-GCM), com uma chave que sai da tua frase. O servidor só recebe dados ilegíveis. Nunca vê a frase nem o que escreveste.</p>
-  <p data-i18n="who.p2">Quem abre é quem tiver a frase, ou duas das quatro partes. Não há conta nem início de sessão.</p>
-  <p data-i18n="who.p3">Ninguém consegue recuperar um cofre sem a frase ou duas partes, nem nós. Guarda bem o cartão.</p>
-  <p class="stored" data-i18n="hero.stored">Guardamos só o cofre cifrado e a sua data de validade. Nunca vemos a frase, a carta nem os ficheiros.</p>
-  <p class="stored" data-i18n="hero.stats">Guardamos apenas totais diários anónimos de utilização, sem cookies, sem IP e sem dados pessoais.</p>
+  <p data-i18n="who.p1">A carta e os ficheiros ficam fechados neste computador. O Zib nunca vê a frase nem o que escreveste.</p>
+  <p data-i18n="who.p2">Quem abre é quem tiver a frase, ou duas das quatro folhas. Não há conta nem início de sessão.</p>
+  <p data-i18n="who.p3">Ninguém consegue recuperar um cofre sem a frase ou duas folhas, nem nós. Guarda bem o cartão.</p>
+  <p class="stored" data-i18n="hero.stored">Guardamos só o cofre fechado e a data até quando existe. Nunca vemos a frase, a carta nem os ficheiros.</p>
+  <p class="stored" data-i18n="hero.stats">Guardamos só totais diários de uso, sem nome e sem dados pessoais.</p>
 </section>
 
 <section class="faq">
   <h2 data-i18n="faq.h2">Perguntas frequentes</h2>
   <h3 data-i18n="faq.q1">O Zib é pago?</h3><p data-i18n="faq.a1">Não. É gratuito.</p>
   <h3 data-i18n="faq.q2">Quanto tempo fica guardado?</h3><p data-i18n="faq.a2">5 anos. A data de validade aparece no cofre e no cartão.</p>
-  <h3 data-i18n="faq.q3">E se perder a frase?</h3><p data-i18n="faq.a3">Se repartiste o acesso, duas das quatro pessoas abrem com as partes delas. Sem frase e sem partes, o cofre não se recupera.</p>
+  <h3 data-i18n="faq.q3">E se perder a frase?</h3><p data-i18n="faq.a3">Se repartiste o acesso, duas das quatro pessoas abrem com as folhas delas. Sem frase e sem folhas, o cofre não se recupera.</p>
   <h3 data-i18n="faq.q4">Posso guardar palavras-passe?</h3><p data-i18n="faq.a4">Não deves. Escreve onde estão as coisas, não os códigos.</p>
   <h3 data-i18n="faq.q5">Substitui um testamento?</h3><p data-i18n="faq.a5">Não. O Zib é uma carta para a família, sem valor legal.</p>
-  <h3 data-i18n="faq.q6">O que acontece se o site desaparecer?</h3><p data-i18n="faq.a6">Guarda a cópia cifrada local e o abridor offline. O formato é aberto: a carta abre-se sem o sítio.</p>
+  <h3 data-i18n="faq.q6">O que acontece se o sítio desaparecer?</h3><p data-i18n="faq.a6">Guarda a cópia no teu computador e o abridor sem internet. A carta abre-se mesmo sem este sítio.</p>
   <h3 data-i18n="faq.q7">Como atualizar ou renovar antes dos 5 anos?</h3><p data-i18n="faq.a7">Um cofre guardado não se edita. Cria um cofre novo com uma frase nova, imprime o cartão novo e destrói o antigo.</p>
-  <h3 data-i18n="faq.q8">Como confirmar que o cartão continua válido?</h3><p data-i18n="faq.a8">Lê a data de apagamento no cartão, confirma a 9.ª palavra e testa a abertura em /abrir.</p>
+  <h3 data-i18n="faq.q8">Como confirmar que o cartão continua válido?</h3><p data-i18n="faq.a8">Lê a data de apagamento no cartão, confirma a 9.ª palavra e testa a abertura na página Abrir.</p>
   <p><a href="https://github.com/Santiago1971/zib" data-i18n="faq.github">Código aberto no GitHub</a> · <a href="/como-funciona" data-i18n="nav.how" data-keep-lang>Como funciona</a></p>
 </section>
 
@@ -232,9 +232,9 @@
   <p class="mute small foot-note"><a href="/abrir" data-i18n="footer.open" data-keep-lang>Abrir um cofre</a></p>
   <p class="mute small foot-note"><a href="/kit" data-i18n="footer.kit" data-keep-lang>Kit familiar: 4 passos em cerca de 15 minutos</a></p>
   <p class="mute small foot-note"><a href="/guia" data-i18n="footer.guia" data-keep-lang>Guia: o que guardar num cofre familiar de emergência</a></p>
-  <p class="mute small foot-note"><a href="/como-funciona" data-i18n="footer.how" data-keep-lang>Como funciona: verifica tu próprio que nada sai do browser</a></p>
-  <p class="mute small foot-note"><a href="/checklist" data-i18n="footer.checklist" data-keep-lang>Lista A4: prepara a carta do cofre antes de cifrar</a></p>
-  <p class="mute small foot-note"><a href="/envelopes" data-i18n="footer.envelopes" data-keep-lang>Envelopes A4: etiquetas para as 4 partes</a></p>
+  <p class="mute small foot-note"><a href="/como-funciona" data-i18n="footer.how" data-keep-lang>Como funciona: confirma tu que nada sai deste computador</a></p>
+  <p class="mute small foot-note"><a href="/checklist" data-i18n="footer.checklist" data-keep-lang>Lista A4: prepara a carta do cofre antes de a guardar</a></p>
+  <p class="mute small foot-note"><a href="/envelopes" data-i18n="footer.envelopes" data-keep-lang>Envelopes A4: etiquetas para as 4 folhas</a></p>
   <p class="mute small foot-note"><a href="/emergencia" data-i18n="footer.emergencia" data-keep-lang>Emergência: o que fazer se recebeste um envelope</a></p>
   <p class="mute small foot-note" data-i18n="footer">Versão 1.0. Guarda sempre outra cópia do que for importante.</p>
   <p class="mute small foot-note"><span data-i18n="footer.contact">Contacto:</span> <a href="mailto:hmv@mail.grokbot.com">hmv@mail.grokbot.com</a></p>
