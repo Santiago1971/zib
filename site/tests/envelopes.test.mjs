@@ -195,7 +195,8 @@ test('envelopes: paridade PT-PT / EN / FR e português de Portugal com «tu»', 
   assert.equal(HOME.pt['nav.kit'], 'Kit');
   assert.equal(HOME.en['nav.open'], 'Open');
   assert.equal(HOME.fr['nav.save'], 'Enregistrer');
-  assert.equal(HOW.en['footer.envelopes'], HOME.en['footer.envelopes']);
+  assert.equal(HOW.en['footer.envelopes'], 'A4 envelopes: labels for the 4 parts');
+  assert.equal(HOME.en['footer.envelopes'], 'A4 envelopes: labels for the 4 sheets');
 });
 
 test('envelopes: SEO, sitemap, llms.txt, build, Worker e ausência de termos proibidos', () => {

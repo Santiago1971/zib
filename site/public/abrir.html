@@ -45,7 +45,7 @@
 <link rel="stylesheet" href="/css/base.css" integrity="sha384-+SDSd48eRpEMUvNcFplRWCN1mgi+qYGbXaz7s7c9VN4M4Rb6JgO22GRhTnmaD8HY">
 <link rel="stylesheet" href="/css/tema-zib.css" integrity="sha384-7sgQw2aYF/03JdQI48ITaGj8Z04wWgBHjo6IQ5u2QvfjVpNG7E4VuzltCXjN2dXz">
 <link rel="stylesheet" href="/abrir.css" integrity="sha384-7JpHMM9Ra5KJRLYUZWYPfXUsRNzL7iduvhJA38Irtnkm9W8x9i7XXvSMefkzeSZv">
-<link rel="modulepreload" href="/abrir-i18n.js" integrity="sha384-eopmhHRvUbH5MHyhmFNPyJvYPfMjkWJ+ZqopwgvABQsYefdwGGfnI5pbXcsqE3FT">
+<link rel="modulepreload" href="/abrir-i18n.js" integrity="sha384-13bCxeRiYvcYcz/Lgiz1OUs4mtlMZOtZ+hZYg6Cyaq2MgpQA63M7rAGp+HGkGWmI">
 <link rel="modulepreload" href="/zib-crypto.js" integrity="sha384-gy1eAtEKQokaup2jGYqMNCSgxqx14F83O9QGSYyN5vX3X9lMtQqUlSm/ADIIR9sS">
 <link rel="modulepreload" href="/wordlist.js" integrity="sha384-dodTQI5ywpm6wCoPqkZicNpbWZSwhVNH1db0xHGct4nKzGqRhqXYeiWNzHzkIavn">
 <link rel="modulepreload" href="/zib-card.js" integrity="sha384-g49nzPfN5tTA4MjXcC58fGgwaKTw+k6otiahD+wXfryycECL00oaTcx2qDGcRR2S">
@@ -92,9 +92,9 @@
 
   <section class="abrir-panel" id="painelQr" hidden>
     <h2 data-i18n="act.qr">2. Ler QR</h2>
-    <p data-i18n="qr.lead">Lê o código QR do cartão com a câmara do telemóvel. Se o código abrir um endereço, cola-o aqui. Também podes colar as palavras lidas.</p>
+    <p data-i18n="qr.lead">Lê o código QR do cartão com a câmara do telemóvel. Se o telemóvel mostrar um endereço, cola-o aqui. Também podes colar as palavras.</p>
     <label class="caps brass" for="qrTexto" data-i18n="qr.label">Texto do código QR</label>
-    <textarea id="qrTexto" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" data-i18n-attr="placeholder:qr.ph" placeholder="Cola aqui o endereço ou as palavras lidas do QR."></textarea>
+    <textarea id="qrTexto" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" data-i18n-attr="placeholder:qr.ph" placeholder="Cola aqui o endereço ou as palavras do QR."></textarea>
     <button class="btn" type="button" id="btnQr" data-i18n="qr.btn">Usar o código QR</button>
   </section>
 
@@ -111,8 +111,8 @@
   </section>
 
   <div id="aberto" class="result" hidden aria-live="polite" tabindex="-1"></div>
-  <p class="offline-help"><a href="/zib-abrir-offline.html" download="zib-abrir-offline.html" data-i18n="offline">Descarregar o abridor offline (um ficheiro HTML)</a></p>
-  <p class="mute small" data-i18n="offlineHelp">Se o sítio não estiver disponível, abre a cópia cifrada com este ficheiro, sem internet.</p>
+  <p class="offline-help"><a href="/zib-abrir-offline.html" download="zib-abrir-offline.html" data-i18n="offline">Descarregar o abridor sem internet (um ficheiro)</a></p>
+  <p class="mute small" data-i18n="offlineHelp">Se o sítio falhar, este ficheiro abre a cópia guardada, sem internet.</p>
 </main>
 <footer class="site">
   <p class="mute small foot-note"><a href="/como-funciona" data-keep-lang data-i18n="footer.how">Como funciona</a></p>

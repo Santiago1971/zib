@@ -172,10 +172,10 @@ test('checklist: paridade PT-PT / EN / FR e português de Portugal com «tu»', 
     assert.equal(CHECKLIST_I18N[l].desc, STRINGS[l]['meta.desc']);
     assert.equal(CHECKLIST_I18N[l].html, HTML_LANG[l]);
   }
-  assert.equal(HOME.pt['footer.checklist'], 'Lista A4: prepara a carta do cofre antes de cifrar');
+  assert.equal(HOME.pt['footer.checklist'], 'Lista A4: prepara a carta do cofre antes de a guardar');
   assert.equal(HOME.en['nav.save'], 'Save');
   assert.equal(HOME.fr['nav.save'], 'Enregistrer');
-  assert.equal(HOW.en['footer.checklist'], HOME.en['footer.checklist']);
+  assert.equal(HOW.en['footer.checklist'], 'A4 checklist: prepare the vault letter before you encrypt it');
 });
 
 test('checklist: SEO, sitemap, llms.txt, build, Worker e ausência de termos proibidos', () => {

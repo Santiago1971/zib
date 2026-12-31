@@ -144,19 +144,19 @@ export function validRecord(rec, { now = Date.now(), minIter = KDF_ITER_MIN } = 
 // Tem de coincidir com public/i18n.js (há um teste que o confirma).
 export const HEAD_I18N = {
   pt: { html: 'pt-PT', og: 'pt_PT', img: 'og-image-pt.png', title: 'Zib — Deixa à tua família o que ela precisa de saber',
-    desc: 'Cofre gratuito para instruções, contas, seguros e documentos. Cifrado no teu browser. Abre-se com um cartão.',
-    shortDesc: 'Cofre gratuito, cifrado no teu browser. Abre-se com um cartão.',
+    desc: 'Cofre gratuito para instruções, contas, seguros e documentos. A carta fica fechada neste computador. Abre-se com um cartão.',
+    shortDesc: 'Cofre gratuito, sem conta. A carta fica fechada neste computador. Abre-se com um cartão.',
     ogAlt: 'Logótipo Zib: Z dourado com fechadura, e o texto Deixa à tua família o que ela precisa de saber.' },
   // socialDesc: pré-visualização de partilha (og:description e twitter:description). Em inglês é a de / (decisão de 07/12/2026),
   // para ser igual em / e em /?lang=en (B5 da auditoria de 08/12/2026). <meta name="description"> continua a usar desc.
   en: { html: 'en-GB', og: 'en_GB', img: 'og-en-v2.png', title: 'Zib — Leave your family what they need to know',
-    desc: 'A free vault for instructions, accounts, insurance and documents. Encrypted in your browser. Opened with a card.',
-    shortDesc: 'A free vault, encrypted in your browser. Opened with a card.',
-    socialDesc: 'Free vault, encrypted in your browser. Opens with a phrase you keep on a card. No account.',
+    desc: 'A free vault for instructions, accounts, insurance and documents. The letter stays closed on this computer. Opened with a card.',
+    shortDesc: 'Free vault, no account. The letter stays closed on this computer. Opened with a card.',
+    socialDesc: 'Free vault, no account. The letter stays closed on this computer. Opens with a card.',
     ogAlt: 'Zib logo: a gold Z with a keyhole, and the words “Leave your family what they need to know.”' },
   fr: { html: 'fr-FR', og: 'fr_FR', img: 'og-image-fr.png', title: 'Zib — Laissez à vos proches ce qu’ils doivent savoir',
-    desc: 'Un coffre gratuit pour vos instructions, comptes, assurances et documents. Chiffré dans votre navigateur. Il s’ouvre avec une carte.',
-    shortDesc: 'Un coffre gratuit, chiffré dans votre navigateur. Il s’ouvre avec une carte.',
+    desc: 'Un coffre gratuit pour vos instructions, comptes, assurances et documents. La lettre reste fermée sur cet ordinateur. Il s’ouvre avec une carte.',
+    shortDesc: 'Coffre gratuit, sans compte. La lettre reste fermée sur cet ordinateur. Il s’ouvre avec une carte.',
     ogAlt: 'Logo Zib\u00a0: un Z doré avec une serrure, et le texte «\u00a0Laissez à vos proches ce qu’ils doivent savoir.\u00a0»' },
 };
 export const GUIDE_I18N = {

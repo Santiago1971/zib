@@ -144,9 +144,9 @@ test('página: bloco acessível, limpeza após sucesso e foco no resultado', () 
 
 test('i18n: paridade PT-PT / EN / FR e português de Portugal com «tu»', () => {
   const titles = {
-    pt: 'Verificar uma parte sozinha',
-    en: 'Check a single share',
-    fr: 'Vérifier une part seule',
+    pt: 'Confirmar uma folha sozinha',
+    en: 'Confirm a single sheet',
+    fr: 'Confirmer une feuille seule',
   };
   for (const l of LANGS) {
     assert.equal(STRINGS[l]['shareCheck.h'], titles[l], l);
@@ -159,8 +159,8 @@ test('i18n: paridade PT-PT / EN / FR e português de Portugal com «tu»', () =>
     assert.ok(!FORBIDDEN.test(GUIA[l]['share.check']), l);
   }
   assert.match(STRINGS.pt['shareCheck.lead'], /Tens|Confirma/);
-  assert.match(STRINGS.pt['shareCheck.ok'], /Parte \{n\} de 4 legível e íntegra/);
-  assert.match(STRINGS.pt['shareCheck.incomplete'], /incompleta ou tem um erro de transcrição/);
+  assert.match(STRINGS.pt['shareCheck.ok'], /folha \{n\} de 4 está completa e sem erros/);
+  assert.match(STRINGS.pt['shareCheck.incomplete'], /incompleta ou tem uma palavra mal copiada/);
   assert.equal(t('pt', 'shareCheck.ok', { n: 2 }), STRINGS.pt['shareCheck.ok'].replace('{n}', '2'));
   assert.notEqual(STRINGS.en['shareCheck.h'], STRINGS.pt['shareCheck.h']);
   assert.notEqual(STRINGS.fr['shareCheck.h'], STRINGS.en['shareCheck.h']);
