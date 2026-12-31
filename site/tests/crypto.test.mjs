@@ -261,7 +261,7 @@ test('cabeçalhos: o pacote de deploy (ASSETS_MAP) também leva os cabeçalhos',
   execSync('node scripts/build.mjs', { cwd: new URL('..', import.meta.url).pathname, stdio: 'ignore' });
   const mod = await import(new URL('../deploy/worker.js?t=' + Date.now(), import.meta.url).href);
   const env = testEnv().env;
-  for (const p of ['/', '/guia', '/guia.html', '/guia.css', '/guia.js', '/como-funciona', '/como-funciona.html', '/como-funciona.css', '/como-funciona.js', '/checklist', '/checklist.html', '/checklist.css', '/checklist.js', '/envelopes', '/envelopes.html', '/envelopes.css', '/envelopes.js', '/emergencia', '/emergencia.html', '/emergencia.css', '/emergencia.js', '/kit', '/kit.html', '/kit.css', '/kit.js', '/abrir', '/abrir.html', '/abrir.css', '/abrir.js', '/style.css', '/app.js', '/hmv-logo.png', '/og-image.png', '/cartao-exemplo-pt.webp', '/cartao-exemplo-en.webp', '/cartao-exemplo-fr.webp', '/fonts/outfit-latin.woff2', '/llms.txt', '/sitemap.xml', '/robots.txt', '/.well-known/mcp.json', '/zib-abrir-offline.html', '/zib-demo.js']) {
+  for (const p of ['/', '/guia', '/guia.html', '/guia.css', '/guia.js', '/como-funciona', '/como-funciona.html', '/como-funciona.css', '/como-funciona.js', '/checklist', '/checklist.html', '/checklist.css', '/checklist.js', '/envelopes', '/envelopes.html', '/envelopes.css', '/envelopes.js', '/emergencia', '/emergencia.html', '/emergencia.css', '/emergencia.js', '/kit', '/kit.html', '/kit.css', '/kit.js', '/abrir', '/abrir.html', '/abrir.css', '/abrir.js', '/privacidade', '/privacidade.html', '/privacidade.js', '/privacidade-i18n.js', '/style.css', '/app.js', '/hmv-logo.png', '/og-image.png', '/cartao-exemplo-pt.webp', '/cartao-exemplo-en.webp', '/cartao-exemplo-fr.webp', '/fonts/outfit-latin.woff2', '/llms.txt', '/sitemap.xml', '/robots.txt', '/.well-known/mcp.json', '/zib-abrir-offline.html', '/zib-demo.js']) {
     const r = await mod.default.fetch(new Request('http://x' + p), env);
     assert.equal(r.status, 200, p); assertSecurityHeaders(r, 'bundle ' + p);
   }
@@ -288,6 +288,7 @@ test('cabeçalhos: o pacote de deploy (ASSETS_MAP) também leva os cabeçalhos',
   assert.match(smText, /https:\/\/zibvault\.org\/emergencia</);
   assert.match(smText, /https:\/\/zibvault\.org\/kit</);
   assert.match(smText, /https:\/\/zibvault\.org\/abrir</);
+  assert.match(smText, /https:\/\/zibvault\.org\/privacidade</);
   const robots = await mod.default.fetch(new Request('http://x/robots.txt'), env);
   assert.equal(robots.headers.get('content-type'), 'text/plain; charset=utf-8');
   assert.match(await robots.text(), /Sitemap: https:\/\/zibvault\.org\/sitemap\.xml/);

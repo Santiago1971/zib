@@ -36,6 +36,7 @@ const ASSETS = { async fetch(req) {
   if (pathname === '/emergencia') pathname = '/emergencia.html';
   if (pathname === '/kit') pathname = '/kit.html';
   if (pathname === '/abrir') pathname = '/abrir.html';
+  if (pathname === '/privacidade') pathname = '/privacidade.html';
   let p = path.join(root, pathname); if (p.endsWith('/')) p += 'index.html';
   if (!p.startsWith(root) || !fs.existsSync(p) || !fs.statSync(p).isFile()) return new Response('404', { status: 404 });
   return new Response(fs.readFileSync(p), { headers: { 'content-type': typeOf(pathname, path.extname(p)), 'cache-control': 'no-cache' } });
@@ -44,7 +45,8 @@ const env = {
   ZIB_DEV: '1',
   ZIB_POW_SECRET: 'dev-only-pow-secret',
   ZIB_POW_BITS_DEV: process.env.ZIB_POW_BITS_DEV,
-  ZIB_KV: { get: async k => store.get(k) ?? null, put: async (k, v) => { store.set(k, v); } },
+  ZIB_KV: { get: async k => store.get(k) ?? null, put: async (k, v) => { store.set(k, v); },
+    list: async ({ prefix } = {}) => ({ keys: [...store.keys()].filter(k => !prefix || k.startsWith(prefix)).map(name => ({ name })), list_complete: true }) },
   ZIB_RL_WRITE: memoryLimiter(5, 60),
   ZIB_RL_READ: memoryLimiter(30, 60),
   ZIB_RL_API: memoryLimiter(+(process.env.ZIB_DEV_RL_API || 2), 60),

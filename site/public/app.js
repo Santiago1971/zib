@@ -172,6 +172,7 @@ function downloadCardPdf(kind, palavras, validade, partIndex = 0) {
   });
   const name = isPart ? t('cardp.partPdfName', { n: partIndex }) : t('cardp.pdfName');
   baixar(new Blob([pdf], { type: 'application/pdf' }), name);
+  if (lastSaved && !lastSaved.example) conta('card_downloaded');
 }
 function distHtml() {
   return `<div class="dist-folhas"><p class="caps brass">${esc(t('dist.h'))}</p><ol>
@@ -296,9 +297,8 @@ function renderSaved(focus = true) {
       </div>
     </details>`;
   $('baixarPdf').onclick = () => downloadCardPdf('phrase', phrase, expiresAt);
-  $('imprimir').onclick = () => { conta('print'); window.print(); };
+  $('imprimir').onclick = () => { if (!lastSaved?.example) conta('card_printed'); window.print(); };
   $('baixarCopiaLocal').onclick = () => {
-    conta('copy');
     baixar(new Blob([JSON.stringify(lastSaved.record)], { type: 'application/json' }), 'zib-registo.json');
   };
   restoreConfirm();
@@ -352,6 +352,7 @@ $('btnGuardar').onclick = async () => {
   hideExampleAsk();
   clearSaveError();
   busy = true; $('btnGuardar').disabled = true; $('btnGuardar').textContent = t('save.busy');
+  const exemplo = letterIsExample();
   try {
     const phrase = await Z.newPhrase();
     const { record, ids, shares } = await Z.sealVault(phrase, { carta, ficheiros: [...docs, ...(img ? [img] : [])] }, { split: splitOn() });
@@ -360,7 +361,10 @@ $('btnGuardar').onclick = async () => {
     catch { r = { ok: false, code: 'generic' }; }
     if (!r.ok) { const fail = new Error('save'); fail.api = r; throw fail; }
     $('carta').value = ''; docs = []; img = null; showFiles();
-    lastSaved = { phrase, shares, expiresAt: record.expiresAt, record, testStatus: null, moreOpen: false }; lastOpenError = null; renderSaved(true);
+    lastSaved = { phrase, shares, expiresAt: record.expiresAt, record, testStatus: null, moreOpen: false, example: exemplo }; lastOpenError = null;
+    if (!exemplo) conta('vault_saved');
+    renderSaved(true);
+    if (!exemplo) conta('card_shown');
   } catch (e) { showSaveError(() => e.api ? apiError(e.api) : (e.message || t('err.notSaved'))); }
   finally { window.turnstile?.reset?.(); busy = false; $('btnGuardar').disabled = false; $('btnGuardar').textContent = t('save.btn'); }
 };
@@ -376,7 +380,6 @@ function renderOpened(focus = true) {
   out.querySelectorAll('a[data-i]').forEach(a => a.onclick = (e) => { e.preventDefault(); const f = c.ficheiros[+a.dataset.i]; baixar(new Blob([Z.b64.dec(f.dados)], { type: f.tipo }), f.nome); });
   // Cópia: carta em claro + registo cifrado da API (nunca a frase). Um zip, para o browser não bloquear o segundo ficheiro.
   $('copia').onclick = () => {
-    conta('copy');
     const enc = new TextEncoder();
     baixar(new Blob([zipStore([
       { nome: 'zib-carta.txt', dados: enc.encode(c.carta || '') },

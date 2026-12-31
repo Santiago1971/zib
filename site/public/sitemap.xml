@@ -78,4 +78,11 @@
     <xhtml:link rel="alternate" hreflang="fr" href="https://zibvault.org/abrir?lang=fr"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://zibvault.org/abrir"/>
   </url>
+  <url>
+    <loc>https://zibvault.org/privacidade</loc>
+    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://zibvault.org/privacidade?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://zibvault.org/privacidade?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://zibvault.org/privacidade?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zibvault.org/privacidade"/>
+  </url>
 </urlset>

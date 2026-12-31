@@ -7,6 +7,8 @@ import { LANGS, HTML_LANG, OG_LOCALE, DATE_LOCALE, STORAGE_KEY, detectLang, norm
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ORIGIN = 'https://zibvault.org';
+// Contadores agregados e anónimos: só o nome do evento, sem id do cofre, sem cookies. Nunca bloqueia nem mostra erros.
+const conta = (e) => { try { fetch('/api/count', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ e }), keepalive: true, credentials: 'omit' }).catch(() => {}); } catch { /* sem contagem */ } };
 const store = {
   get: () => { try { return localStorage.getItem(STORAGE_KEY); } catch { return null; } },
   set: (v) => { try { localStorage.setItem(STORAGE_KEY, v); } catch { /* modo privado */ } },
@@ -150,7 +152,7 @@ async function abrir(getKey, which) {
     let r; try { r = await (await fetch('/api/vault/' + key.id + '?via=' + (which === 'partes' ? 'p' : 'f'))).json(); } catch { r = { ok: false, code: 'generic' }; }
     if (!r.ok) { showOpenError(() => r.code === 'not_found' ? t('notFound') : apiError(r)); return; }
     const c = await Z.openRecord(r.record, key, which);
-    lastOpened = { c, expiresAt: r.record.expiresAt, record: r.record }; lastOpenError = null; renderOpened();
+    lastOpened = { c, expiresAt: r.record.expiresAt, record: r.record }; lastOpenError = null; conta('opened'); renderOpened();
   } catch (e) { showOpenError(() => e.name === 'OperationError' ? t('wrongKey') : t('failed')); }
 }
 

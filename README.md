@@ -39,8 +39,9 @@ Criar um cofre no browser e descarregar o cartão PDF de recuperação com QR.
   Se o cliente não souber pedir, a abertura é recusada, a menos que arranque o servidor com `ZIB_ALLOW_OPEN=1`.
 * **O mesmo formato do site.** Os cofres criados aqui abrem no site e vice-versa (formato 2; os cofres antigos,
   de formato 1, continuam a abrir).
-* **Sem conta e sem rastreio.** Em vez de um captcha, guardar um cofre custa ao seu computador alguns segundos de
+* **Sem conta.** Em vez de um captcha, guardar um cofre custa ao seu computador alguns segundos de
   prova de trabalho. Depois de guardados, os cofres não podem ser alterados e são apagados ao fim de 5 anos.
+  O sítio conta só totais diários de cofres e cartões, sem saber quem os cria nem o que escrevem.
 
 ## Revisão da cifra e relatórios de segurança
 
