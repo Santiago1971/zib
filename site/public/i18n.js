@@ -88,6 +88,7 @@ export const STRINGS = {
     'save.exampleAsk': 'A carta ainda é o exemplo. Troca o texto, ou carrega outra vez em Guardar para guardar este exemplo.',
     'save.more': 'Quero mais',
     'save.useGuide': 'Usar linhas-guia',
+    'save.tripIdeas': 'Ideias de idas de 1 a 3 dias: estanoir.org',
     'preview.alt': 'Cartão impresso de exemplo, com palavras fictícias. Não é um cartão real.',
     'preview.caption': 'Assim fica o cartão impresso. O teu terá outras palavras.',
     'after.lead': 'Imprime o cartão. Lê as 9 palavras em voz alta, para confirmares que se leem bem.',
@@ -287,6 +288,7 @@ export const STRINGS = {
     'save.exampleAsk': 'The letter is still the example. Change the text, or press Save again to keep this example.',
     'save.more': 'I want more',
     'save.useGuide': 'Use guide lines',
+    'save.tripIdeas': 'Ideas for 1 to 3 day trips: estanoir.org',
     'preview.alt': 'Example printed card, with fictional words. This is not a real card.',
     'preview.caption': 'This is what the printed card looks like. Yours will have different words.',
     'after.lead': 'Print the card. Read the 9 words aloud, to check that they can be read clearly.',
@@ -485,6 +487,7 @@ export const STRINGS = {
     'save.exampleAsk': `La lettre est encore l’exemple. Modifiez le texte, ou appuyez encore sur Enregistrer pour garder cet exemple.`,
     'save.more': 'Plus d’options',
     'save.useGuide': 'Utiliser les lignes guides',
+    'save.tripIdeas': `Idées de sorties de 1 à 3 jours${NB}: estanoir.org`,
     'preview.alt': 'Carte imprimée d’exemple, avec des mots fictifs. Ceci n’est pas une vraie carte.',
     'preview.caption': 'Voici à quoi ressemble la carte imprimée. La vôtre aura d’autres mots.',
     'after.lead': 'Imprimez la carte. Lisez les 9 mots à voix haute, pour vérifier qu’ils se lisent bien.',
@@ -628,6 +631,7 @@ export const MODELOS = {
     ['Contactos', 'CONTACTOS\n- Quem avisar primeiro: …\n- Contabilista / advogado / notário: onde está o contacto …\n- Entidade patronal: …'],
     ['Emergência médica', 'EMERGÊNCIA MÉDICA\n- Grupo sanguíneo: …\n- Doenças e alergias: …\n- Diretiva antecipada de vontade / testamento vital: onde está …\n- Quem pode decidir por mim: …'],
     ['Animais', 'ANIMAIS\n- Nome, espécie, chip: …\n- Veterinário: …\n- Comida e medicação: …\n- Quem fica com eles: …'],
+    ['Idas da família', 'IDAS DA FAMÍLIA\nCaderno de uma ida curta, de 1 a 3 dias. Tudo é opcional: preenche ou apaga.\n\nQuem foi: a Ana, o Rui e a Inês (8 anos).\nQuando: 12 a 14 de junho, de sexta a domingo.\nOnde ficámos: casa da tia Lurdes, em Aveiro.\n\nDia 1, sexta\n- Chegámos de comboio ao fim da tarde.\n- Jantar na tasca da praça: sopa e peixe grelhado.\n\nDia 2, sábado\n- De manhã, passeio de barco na ria.\n- Almoço no mercado. À tarde, as salinas.\n- Fotos: junta uma imagem pequena neste cofre.\n\nDia 3, domingo\n- Passeio curto junto à água.\n- Voltámos a casa ao fim da tarde.\n\nNotas e memórias:\n- A Inês gostou dos barcos coloridos.\n- Levámos o casaco, porque à noite arrefeceu.\n\nNão escrevas palavras-passe, PIN nem códigos de cartões.'],
   ],
   en: [
     ['Insurance', 'INSURANCE\n- Life insurance: insurer …, policy kept in …\n- Broker: name and where to find their details …\n- Home / car / health: where the policies are …\n- If you need to make a claim: first step …'],
@@ -637,6 +641,7 @@ export const MODELOS = {
     ['Contacts', 'CONTACTS\n- Who to tell first: …\n- Accountant / solicitor / notary: where their details are …\n- Employer: …'],
     ['Medical emergency', 'MEDICAL EMERGENCY\n- Blood group: …\n- Conditions and allergies: …\n- Advance decision / living will: where it is …\n- Who can make decisions for me: …'],
     ['Pets', 'PETS\n- Name, species, microchip: …\n- Vet: …\n- Food and medication: …\n- Who will look after them: …'],
+    ['Family trips', 'FAMILY TRIPS\nNotebook of a short trip, 1 to 3 days. Everything is optional: fill in or delete.\n\nWho went: Ana, Rui and Inês (age 8).\nWhen: 12 to 14 June, Friday to Sunday.\nWhere we stayed: aunt Lurdes’s house, in Aveiro.\n\nDay 1, Friday\n- We arrived by train in the late afternoon.\n- Dinner at the square tavern: soup and grilled fish.\n\nDay 2, Saturday\n- In the morning, a boat trip on the lagoon.\n- Lunch at the market. In the afternoon, the salt pans.\n- Photos: attach a small image in this vault.\n\nDay 3, Sunday\n- A short walk by the water.\n- We came home in the late afternoon.\n\nNotes and memories:\n- Inês liked the colourful boats.\n- We took coats, because it got cold at night.\n\nDo not write passwords, PINs or card codes.'],
   ],
   fr: [
     ['Assurances', `ASSURANCES\n- Assurance vie${NB}: assureur …, contrat rangé dans …\n- Courtier${NB}: nom et où trouver ses coordonnées …\n- Habitation / auto / santé${NB}: où sont les contrats …\n- En cas de sinistre${NB}: première démarche …`],
@@ -646,6 +651,7 @@ export const MODELOS = {
     ['Contacts', `CONTACTS\n- Qui prévenir en premier${NB}: …\n- Comptable / avocat / notaire${NB}: où trouver leurs coordonnées …\n- Employeur${NB}: …`],
     ['Urgence médicale', `URGENCE MÉDICALE\n- Groupe sanguin${NB}: …\n- Maladies et allergies${NB}: …\n- Directives anticipées${NB}: où elles se trouvent …\n- Personne de confiance${NB}: …`],
     ['Animaux', `ANIMAUX\n- Nom, espèce, puce${NB}: …\n- Vétérinaire${NB}: …\n- Nourriture et traitements${NB}: …\n- Qui s’en occupe${NB}: …`],
+    ['Sorties en famille', `SORTIES EN FAMILLE\nCarnet d’une courte sortie, de 1 à 3 jours. Tout est facultatif${NB}: remplissez ou effacez.\n\nQui est venu${NB}: Ana, Rui et Inês (8 ans).\nQuand${NB}: du 12 au 14 juin, du vendredi au dimanche.\nOù nous avons dormi${NB}: chez tante Lurdes, à Aveiro.\n\nJour 1, vendredi\n- Nous sommes arrivés en train en fin d’après-midi.\n- Dîner à la petite auberge de la place${NB}: soupe et poisson grillé.\n\nJour 2, samedi\n- Le matin, promenade en bateau sur la lagune.\n- Déjeuner au marché. L’après-midi, les marais salants.\n- Photos${NB}: joignez une petite image dans ce coffre.\n\nJour 3, dimanche\n- Courte promenade au bord de l’eau.\n- Nous sommes rentrés en fin d’après-midi.\n\nNotes et souvenirs${NB}:\n- Inês a aimé les bateaux colorés.\n- Nous avons pris les manteaux, car il a fait froid le soir.\n\nN’écrivez pas de mots de passe, de codes PIN ni de codes de carte.`],
   ],
 };
 
