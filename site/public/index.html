@@ -55,9 +55,9 @@
 </script>
 <link rel="stylesheet" href="/css/base.css" integrity="sha384-+SDSd48eRpEMUvNcFplRWCN1mgi+qYGbXaz7s7c9VN4M4Rb6JgO22GRhTnmaD8HY">
 <link rel="stylesheet" href="/css/tema-zib.css" integrity="sha384-7sgQw2aYF/03JdQI48ITaGj8Z04wWgBHjo6IQ5u2QvfjVpNG7E4VuzltCXjN2dXz">
-<link rel="stylesheet" href="/style.css" integrity="sha384-/P6ckBqjgkHpKDWFMlx+P908WrMUBkznm7Z+MvTuBrBHAJcEhuBgYg/vI6LG1vHV">
+<link rel="stylesheet" href="/style.css" integrity="sha384-XkbQ7lwUxlL7XOtJs7euAm0QbN7OeAJqaPQX7IXbDAverC+/hWbcQZ5TI2aH3xxk">
 <link rel="modulepreload" href="/zib-crypto.js" integrity="sha384-gy1eAtEKQokaup2jGYqMNCSgxqx14F83O9QGSYyN5vX3X9lMtQqUlSm/ADIIR9sS">
-<link rel="modulepreload" href="/i18n.js" integrity="sha384-nXQRZTzzYVKhjirBwTygSywguy9Ta7/thNCVP3mxxk2SzT1c4A/S56iTZZyxo3uw">
+<link rel="modulepreload" href="/i18n.js" integrity="sha384-t8qnMae5wNwMWth7jo7T3HCU5ODPyjlCZskMu+O5AYeKZ2HbrJiyJb3CX6tVVLCk">
 <link rel="modulepreload" href="/wordlist.js" integrity="sha384-dodTQI5ywpm6wCoPqkZicNpbWZSwhVNH1db0xHGct4nKzGqRhqXYeiWNzHzkIavn">
 <link rel="modulepreload" href="/zib-card.js" integrity="sha384-g49nzPfN5tTA4MjXcC58fGgwaKTw+k6otiahD+wXfryycECL00oaTcx2qDGcRR2S">
 <link rel="modulepreload" href="/zib-verify.js" integrity="sha384-G3w6H89FUZeuJ2oQ1HcnBlEWFp0quNP3LKsDlJcCqtxvfkzURBHJFh4jxPJhb5Yr">
@@ -88,18 +88,75 @@
 </nav>
 <main id="conteudo">
 
-<header id="topo" class="hero">
+<header id="topo" class="hero hero-inicio">
   <div>
     <p class="eyebrow" data-i18n="hero.eyebrow">Cofre gratuito, sem conta.</p>
     <h1 data-i18n="hero.h1">Deixa à tua família o que ela precisa de saber.</h1>
     <p class="lead" data-i18n="hero.lead">Abre-se com um cartão.</p>
-    <p data-i18n="hero.p">Se te acontecer alguma coisa, onde está tudo? No Zib deixas onde estão as chaves, as contas, os seguros e o que fazer.</p>
-    <p class="actions"><a class="btn" href="#guardar" data-i18n="cta">Guardar um cofre</a> <a class="btn ghost" href="/abrir" data-i18n="cta.open" data-keep-lang>Abrir</a></p>
-    <p class="stored" data-i18n="hero.guarantee">Cofre gratuito, sem conta. A carta fica fechada neste computador.</p>
-    <p class="stored"><button class="btn ghost" type="button" id="btnDemo" data-i18n="demo.btn">Experimentar com um cofre fictício</button></p>
   </div>
   <img class="mark" src="/icon-512.png" data-i18n-attr="alt:hero.markAlt" alt="Logótipo Zib: Z dourado com fechadura" width="512" height="512">
 </header>
+
+<section id="guardar">
+  <h2 data-i18n="save.h2">Guardar um cofre</h2>
+  <div class="notice" data-i18n-html="save.noticeHtml"><b>Antes de começares.</b> O Zib não substitui um testamento nem tem valor legal. Nunca escrevas palavras-passe, PIN ou códigos de cartões. Escreve só <i>onde</i> estão as coisas.</div>
+  <p class="exemplo-aviso" id="exemploAviso" data-i18n="save.exampleHint">Isto é um exemplo. Troca pelo teu texto.</p>
+  <label class="caps brass" for="carta" data-i18n="save.letter">A tua carta</label>
+  <textarea id="carta" class="carta-outfit" maxlength="20000" data-i18n-attr="placeholder:save.letterPh" placeholder="O que a tua família precisa de saber.">A chave da casa da avó está no vaso do patamar.
+
+Seguro de vida Fidelidade, apólice fictícia FV-20418. Dossier na pasta azul do escritório. Mediador: Ana Ribeiro, contacto no caderno da cozinha.
+
+O caderno das contas está na primeira gaveta da cómoda. Sem palavras-passe.</textarea>
+  <p class="aviso-senhas" data-i18n="save.noPasswords">Não escrever palavras-passe, PIN nem códigos. Indica só onde estão as coisas.</p>
+  <button class="btn" id="btnGuardar" data-i18n="save.btn">Guardar</button>
+  <div id="turnstile" class="cf-turnstile" data-sitekey="0x4AAAAAAGYXdrbf2pxaoK5v" data-language="pt-PT"></div>
+  <div id="avisoExemplo" class="notice" role="status" hidden tabindex="-1"></div>
+  <div id="avisoGuardar" class="aviso-erro" role="alert" hidden tabindex="-1"></div>
+  <figure class="cartao-exemplo">
+    <img id="cartaoExemplo" src="/cartao-exemplo-pt.webp" width="900" height="777" data-i18n-attr="alt:preview.alt" alt="Cartão impresso de exemplo, com palavras fictícias. Não é um cartão real.">
+    <figcaption data-i18n="preview.caption">Assim fica o cartão impresso. O teu terá outras palavras.</figcaption>
+  </figure>
+  <details class="quero-mais" id="queroMaisAntes">
+    <summary data-i18n="save.more">Quero mais</summary>
+    <p class="caps brass" id="modelo-label" data-i18n="save.template">Modelo</p>
+    <div class="chips" id="modelos" role="group" aria-labelledby="modelo-label"></div>
+    <p class="mute small" data-i18n="save.guideHint">Linhas-guia opcionais: preenche ou apaga o que não precisares.</p>
+    <p><button class="btn ghost" type="button" id="btnGuia" data-i18n="save.useGuide">Usar linhas-guia</button></p>
+    <div class="row">
+      <label class="file"><span data-i18n="save.doc">Juntar documento (PDF ou Word)</span><input type="file" id="docs" accept=".pdf,.doc,.docx" multiple></label>
+      <label class="file"><span data-i18n="save.img">Juntar imagem</span><input type="file" id="img" accept=".png,.jpg,.jpeg,.webp"></label>
+      <span class="mute small" id="ficheiros" aria-live="polite">Até 3 documentos e 1 imagem, 4 MB cada.</span>
+    </div>
+    <p class="caps brass" data-i18n="save.choiceH">Como queres entregar o acesso?</p>
+    <div class="choice-row" role="radiogroup" aria-label="Como entregar o acesso">
+      <label class="choice"><input type="radio" name="acesso" id="acessoUm" value="um" checked> <span data-i18n="save.choiceOne">1 pessoa com o cartão</span></label>
+      <label class="choice"><input type="radio" name="acesso" id="split" value="split"> <span data-i18n="save.choiceSplit">2 de 4 pessoas</span></label>
+      <span class="mute small" data-i18n="save.split">Repartir também por 4 pessoas (precisam de estar 2 para abrir)</span>
+    </div>
+    <p class="mute small stored" data-i18n="save.copyWarn">Guarda sempre outra cópia do que for importante. Depois de gravares, descarrega a cópia para o teu computador.</p>
+    <div id="distFolhas" class="dist-folhas" hidden>
+      <p class="caps brass" data-i18n="dist.h">Como distribuir as 4 folhas pela família</p>
+      <ol>
+        <li data-i18n="dist.1">Fica com uma folha em casa, num envelope ou na pasta dos documentos.</li>
+        <li data-i18n="dist.2">Dá outra ao cônjuge, parceiro ou familiar mais próximo.</li>
+        <li data-i18n="dist.3">Dá a terceira a um filho, irmão ou amigo de confiança que viva fora de casa.</li>
+        <li data-i18n="dist.4">Guarda a quarta numa segunda localização segura, ou com outra pessoa de confiança.</li>
+      </ol>
+      <p data-i18n="dist.note">Ninguém abre o cofre sozinho com uma folha. Quaisquer 2 folhas abrem-no em segundos, mesmo que 1 ou 2 se percam.</p>
+    </div>
+    <p><button class="btn ghost" type="button" id="btnDemo" data-i18n="demo.btn">Experimentar com um cofre fictício</button></p>
+    <p class="mute small"><a href="/kit" data-i18n="footer.kit" data-keep-lang>Kit familiar: 4 passos em cerca de 15 minutos</a></p>
+    <p class="mute small"><a href="/checklist" data-i18n="footer.checklist" data-keep-lang>Lista A4: prepara a carta do cofre antes de a guardar</a></p>
+    <p class="mute small"><a href="/envelopes" data-i18n="footer.envelopes" data-keep-lang>Envelopes A4: etiquetas para as 4 folhas</a></p>
+    <p class="mute small"><a href="/emergencia" data-i18n="footer.emergencia" data-keep-lang>Emergência: o que fazer se recebeste um envelope</a></p>
+  </details>
+</section>
+
+<section id="ecraCartao" hidden>
+  <h2 data-i18n="card.h2">O cartão</h2>
+  <p class="lead" data-i18n="after.lead">Imprime o cartão. Lê as 9 palavras em voz alta, para confirmares que se leem bem.</p>
+  <div id="resultado" class="result" hidden aria-live="polite" tabindex="-1"></div>
+</section>
 
 <section id="demo" hidden>
   <h2 data-i18n="demo.h2">Demonstração com um cofre fictício</h2>
@@ -119,49 +176,15 @@
 </section>
 
 <section>
+  <p data-i18n="hero.p">Se te acontecer alguma coisa, onde está tudo? No Zib deixas onde estão as chaves, as contas, os seguros e o que fazer.</p>
+  <p class="stored" data-i18n="hero.guarantee">Cofre gratuito, sem conta. A carta fica fechada neste computador.</p>
   <h2 data-i18n="how.h2">Como funciona</h2>
   <ol class="steps">
     <li><span class="step-n" data-i18n="how.n1">Passo 1</span><span data-i18n-html="how.1Html"><b>Escreves.</b> Começa por um modelo ou escreve à tua maneira.</span></li>
     <li><span class="step-n" data-i18n="how.n2">Passo 2</span><span data-i18n-html="how.2Html"><b>Guardas.</b> A carta fica fechada aqui, neste computador, antes de ser guardada. Recebes 9 palavras. A última confirma que as copiaste bem.</span></li>
     <li><span class="step-n" data-i18n="how.n3">Passo 3</span><span data-i18n-html="how.3Html"><b>Entregas o cartão a quem confias.</b> Imprimes o cartão com a frase e as instruções.</span></li>
   </ol>
-</section>
-
-<section id="guardar">
-  <h2 data-i18n="save.h2">Guardar um cofre</h2>
-  <div class="notice" data-i18n-html="save.noticeHtml"><b>Antes de começares.</b> O Zib não substitui um testamento nem tem valor legal. Nunca escrevas palavras-passe, PIN ou códigos de cartões. Escreve só <i>onde</i> estão as coisas.</div>
-  <p class="caps brass" id="modelo-label" data-i18n="save.template">Modelo</p>
-  <div class="chips" id="modelos" role="group" aria-labelledby="modelo-label"></div>
-  <p class="mute small" data-i18n="save.guideHint">Linhas-guia opcionais: preenche ou apaga o que não precisares.</p>
-  <label class="caps brass" for="carta" data-i18n="save.letter">A tua carta</label>
-  <textarea id="carta" class="carta-outfit" maxlength="20000" data-i18n-attr="placeholder:save.letterPh" placeholder="O que a tua família precisa de saber."></textarea>
-  <div class="row">
-    <label class="file"><span data-i18n="save.doc">Juntar documento (PDF ou Word)</span><input type="file" id="docs" accept=".pdf,.doc,.docx" multiple></label>
-    <label class="file"><span data-i18n="save.img">Juntar imagem</span><input type="file" id="img" accept=".png,.jpg,.jpeg,.webp"></label>
-    <span class="mute small" id="ficheiros" aria-live="polite">Até 3 documentos e 1 imagem, 4 MB cada.</span>
-  </div>
-  <p class="aviso-senhas" data-i18n="save.noPasswords">Não escrever palavras-passe, PIN nem códigos. Indica só onde estão as coisas.</p>
-  <p class="caps brass" data-i18n="save.choiceH">Como queres entregar o acesso?</p>
-  <div class="choice-row" role="radiogroup" aria-label="Como entregar o acesso">
-    <label class="choice"><input type="radio" name="acesso" id="acessoUm" value="um" checked> <span data-i18n="save.choiceOne">1 pessoa com o cartão</span></label>
-    <label class="choice"><input type="radio" name="acesso" id="split" value="split"> <span data-i18n="save.choiceSplit">2 de 4 pessoas</span></label>
-    <span class="mute small" data-i18n="save.split">Repartir também por 4 pessoas (precisam de estar 2 para abrir)</span>
-  </div>
-  <p class="mute small stored" data-i18n="save.copyWarn">Guarda sempre outra cópia do que for importante. Depois de gravares, descarrega a cópia para o teu computador.</p>
-  <div id="distFolhas" class="dist-folhas" hidden>
-    <p class="caps brass" data-i18n="dist.h">Como distribuir as 4 folhas pela família</p>
-    <ol>
-      <li data-i18n="dist.1">Fica com uma folha em casa, num envelope ou na pasta dos documentos.</li>
-      <li data-i18n="dist.2">Dá outra ao cônjuge, parceiro ou familiar mais próximo.</li>
-      <li data-i18n="dist.3">Dá a terceira a um filho, irmão ou amigo de confiança que viva fora de casa.</li>
-      <li data-i18n="dist.4">Guarda a quarta numa segunda localização segura, ou com outra pessoa de confiança.</li>
-    </ol>
-    <p data-i18n="dist.note">Ninguém abre o cofre sozinho com uma folha. Quaisquer 2 folhas abrem-no em segundos, mesmo que 1 ou 2 se percam.</p>
-  </div>
-  <div id="turnstile" class="cf-turnstile" data-sitekey="0x4AAAAAAGYXdrbf2pxaoK5v" data-language="pt-PT"></div>
-  <button class="btn" id="btnGuardar" data-i18n="save.btn">Guardar</button>
-  <div id="avisoGuardar" class="aviso-erro" role="alert" hidden tabindex="-1"></div>
-  <div id="resultado" class="result" hidden aria-live="polite" tabindex="-1"></div>
+  <p class="mute small"><a href="/como-funciona" data-i18n="nav.how" data-keep-lang>Como funciona</a></p>
 </section>
 
 <section id="abrir">
@@ -226,7 +249,7 @@
   <p><a href="https://github.com/Santiago1971/zib" data-i18n="faq.github">Código aberto no GitHub</a> · <a href="/como-funciona" data-i18n="nav.how" data-keep-lang>Como funciona</a></p>
 </section>
 
-<section class="close"><h2 data-i18n="close.h2">Deixa a primeira nota.</h2><p data-i18n="close.p">É gratuito. Sem conta.</p><a class="btn" href="#guardar" data-i18n="cta">Guardar um cofre</a></section>
+<section class="close"><h2 data-i18n="close.h2">Deixa a primeira nota.</h2><p data-i18n="close.p">É gratuito. Sem conta.</p><a class="btn" href="#guardar" data-i18n="cta">Guardar um cofre</a> <a class="btn ghost" href="/abrir" data-i18n="cta.open" data-keep-lang>Abrir</a></section>
 </main>
 <footer class="site">
   <p class="mute small foot-note"><a href="/abrir" data-i18n="footer.open" data-keep-lang>Abrir um cofre</a></p>
@@ -243,5 +266,5 @@
 </footer>
 </div>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-<script type="module" src="/app.js" integrity="sha384-lpV8zBs50ifQbR6+TLhPcxCHj5jJjJdIhmggk3fSQmwfB+XkD80/YXC1mq5WWHi/"></script>
+<script type="module" src="/app.js" integrity="sha384-L5RZuGs/Pg4Lzf+bGYSIFz/9NUQbz6bPVG0TQ1wN30JW1Cvj/FEJLgRwPC2v7MIK"></script>
 </body></html>

@@ -75,3 +75,33 @@ textarea,input[type=email]{width:100%;background:var(--sheet);border:1px solid v
 h3{margin-top:1.2rem}
 textarea::placeholder{color:var(--mute);opacity:1}
 textarea:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.hero-inicio{padding:.7rem 0 .2rem;gap:.6rem}
+.hero-inicio h1{font-size:clamp(1.35rem,3.6vw,2rem);max-width:22em;margin-bottom:.35rem}
+.hero-inicio .lead{font-size:1.02rem;margin:.15rem 0}
+.hero-inicio .mark{width:3.2rem;height:3.2rem}
+.hero-inicio .stored{margin:0}
+#guardar{padding-top:.7rem}
+#guardar h2{margin-bottom:.45rem}
+#guardar .notice{padding:.65rem .8rem;margin-bottom:.55rem;font-size:.95rem}
+#carta{min-height:8.6rem;margin:.25rem 0 .55rem}
+.exemplo-aviso{margin:.15rem 0 .35rem;font:600 1.02rem/1.4 var(--font-ui);color:var(--ink)}
+#guardar .aviso-senhas{padding:.55rem .75rem;margin:0 0 .55rem;font-size:.95rem}
+#btnGuardar{display:inline-block;margin-top:.35rem;padding:.9rem 1.7rem;font-size:.92rem}
+#guardar #turnstile{margin-top:.7rem}
+.cartao-exemplo{margin:1.2rem 0 0;max-width:36rem}
+.cartao-exemplo img{display:block;width:100%;height:auto;border:1px solid var(--line);background:#fff}
+.cartao-exemplo figcaption{margin:.45rem 0 0;font:.9rem/1.4 var(--font-ui);color:var(--mute)}
+.quero-mais{border:1px solid var(--line);background:var(--sheet);padding:.85rem 1rem;margin:1.1rem 0 0}
+.quero-mais summary{cursor:pointer;font:600 1.02rem var(--font-ui);color:var(--ink)}
+.quero-mais summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.quero-mais[open]{padding-bottom:1rem}
+.quero-mais .equal-card{margin:.9rem 0}
+#avisoExemplo{margin:.8rem 0 0}
+#ecraCartao .lead{max-width:36rem}
+body.ecra-cartao main > :not(#ecraCartao){display:none}
+@media(max-width:799px){
+  .hero-inicio{padding:.45rem 0 .1rem}
+  .hero-inicio .mark{display:none}
+  .hero-inicio h1{font-size:1.32rem}
+  #carta{min-height:6.8rem}
+}
