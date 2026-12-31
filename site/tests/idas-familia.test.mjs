@@ -16,9 +16,9 @@ const worker = fs.readFileSync(path.join(root, 'worker/worker.js'), 'utf8');
 
 const NAMES = { pt: 'Idas da família', en: 'Family trips', fr: 'Sorties en famille' };
 const NEED = {
-  pt: [/1 a 3 dias/, /Quem foi/, /Onde ficámos/, /Dia 1/, /Dia 2/, /Dia 3/, /Jantar|Almoço/, /Notas e memórias/, /Fotos/, /palavras-passe/, /PIN/, /Ana/, /Aveiro/],
-  en: [/1 to 3 days/, /Who went/, /Where we stayed/, /Day 1/, /Day 2/, /Day 3/, /Dinner|Lunch/, /Notes and memories/, /Photos/, /passwords/, /PINs/, /Ana/, /Aveiro/],
-  fr: [/1 à 3 jours/, /Qui est venu/, /Où nous avons dormi/, /Jour 1/, /Jour 2/, /Jour 3/, /Dîner|Déjeuner/, /Notes et souvenirs/, /Photos/, /mots de passe/, /PIN/, /Ana/, /Aveiro/],
+  pt: [/1 a 3 dias/, /Quem foi/, /Onde ficámos/, /Dia 1/, /Dia 2/, /Dia 3/, /Jantar|Almoço/, /Notas e memórias/, /Fotos/, /6 fotos/, /palavras-passe/, /PIN/, /Ana/, /Aveiro/],
+  en: [/1 to 3 days/, /Who went/, /Where we stayed/, /Day 1/, /Day 2/, /Day 3/, /Dinner|Lunch/, /Notes and memories/, /Photos/, /6 photos/, /passwords/, /PINs/, /Ana/, /Aveiro/],
+  fr: [/1 à 3 jours/, /Qui est venu/, /Où nous avons dormi/, /Jour 1/, /Jour 2/, /Jour 3/, /Dîner|Déjeuner/, /Notes et souvenirs/, /Photos/, /6 photos/, /mots de passe/, /PIN/, /Ana/, /Aveiro/],
 };
 const SECRETISH = /palavra-passe\s*:|password\s*:|mot de passe\s*:|c[oó]digo do cart[aã]o\s*:|card number\s*:|n[uú]mero do cart[aã]o\s*:|\bCVV\b|\bCVC\b/i;
 

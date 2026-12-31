@@ -182,7 +182,7 @@ test('PDF 1.4 vetorial: cabeçalho, xref exata, acentos PT/EN/FR sem corrupção
   }
 });
 
-test('nota curta de segurança nos 3 idiomas e SRI dos 10 ficheiros, incluindo zib-card.js, zib-verify.js e zib-demo.js', () => {
+test('nota curta de segurança nos 3 idiomas e SRI dos 11 ficheiros, incluindo zib-card.js, zib-verify.js, zib-demo.js e zib-fotos.js', () => {
   for (const l of LANGS) {
     const note = t(l, 'res.pdfNote');
     const partNote = t(l, 'res.partPdfNote');
@@ -195,7 +195,8 @@ test('nota curta de segurança nos 3 idiomas e SRI dos 10 ficheiros, incluindo z
   assert.ok(SRI_FILES.includes('/zib-card.js'));
   assert.ok(SRI_FILES.includes('/zib-verify.js'));
   assert.ok(SRI_FILES.includes('/zib-demo.js'));
-  assert.equal(SRI_FILES.length, 10);
+  assert.ok(SRI_FILES.includes('/zib-fotos.js'));
+  assert.equal(SRI_FILES.length, 11);
   for (const f of SRI_FILES) assert.ok(html.includes(`"${f}" integrity="${sriOf(f)}"`), 'SRI desatualizado para ' + f);
 });
 

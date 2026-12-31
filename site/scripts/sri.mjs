@@ -3,7 +3,7 @@
 // O script do Turnstile (challenges.cloudflare.com) não leva SRI: a Cloudflare muda-o sem versão fixa.
 import fs from 'node:fs'; import crypto from 'node:crypto'; import path from 'node:path';
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-export const SRI_FILES = ['/css/base.css', '/css/tema-zib.css', '/style.css', '/app.js', '/zib-crypto.js', '/i18n.js', '/wordlist.js', '/zib-card.js', '/zib-verify.js', '/zib-demo.js'];
+export const SRI_FILES = ['/css/base.css', '/css/tema-zib.css', '/style.css', '/app.js', '/zib-crypto.js', '/i18n.js', '/wordlist.js', '/zib-card.js', '/zib-verify.js', '/zib-demo.js', '/zib-fotos.js'];
 export const GUIA_SRI_FILES = ['/css/base.css', '/css/tema-zib.css', '/guia.css', '/guia.js', '/guia-i18n.js'];
 export const HOW_SRI_FILES = ['/css/base.css', '/css/tema-zib.css', '/como-funciona.css', '/como-funciona.js', '/como-funciona-i18n.js'];
 export const CHECKLIST_SRI_FILES = ['/css/base.css', '/css/tema-zib.css', '/checklist.css', '/checklist.js', '/checklist-i18n.js'];
