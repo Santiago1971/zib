@@ -15,6 +15,7 @@ const pages = [
   ['emergencia.html', 'https://zibvault.org/emergencia'],
   ['kit.html', 'https://zibvault.org/kit'],
   ['abrir.html', 'https://zibvault.org/abrir'],
+  ['privacidade.html', 'https://zibvault.org/privacidade'],
 ];
 const sitemap = fs.readFileSync(path.join(root, 'public/sitemap.xml'), 'utf8');
 const home = fs.readFileSync(path.join(root, 'public/index.html'), 'utf8');
@@ -30,6 +31,7 @@ const CANONICAL = [
   'https://zibvault.org/emergencia',
   'https://zibvault.org/kit',
   'https://zibvault.org/abrir',
+  'https://zibvault.org/privacidade',
 ];
 
 function inlineLd(html, label) {

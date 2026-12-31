@@ -1,7 +1,8 @@
 // Zib v2 — Cloudflare Worker (página + API).
 // Bindings: ZIB_KV, ZIB_RL_WRITE, ZIB_RL_READ, ZIB_RL_API; secrets TURNSTILE_SECRET e ZIB_POW_SECRET.
 // Rotas: POST /api/vault (sítio, Turnstile); GET /api/v1/challenge + POST /api/v1/vault (API, prova de trabalho);
-// GET /api/vault/{id} e /api/v1/vault/{id} (leitura); POST /api/count (contadores agregados da página).
+// GET /api/vault/{id} e /api/v1/vault/{id} (leitura); POST /api/count (contadores agregados da página);
+// GET /stats.json (totais por dia, só leitura).
 // Guarda só texto cifrado. Nunca recebe a frase nem o texto em claro.
 // Não aceita nem guarda um campo de contacto em texto.
 //
@@ -257,6 +258,20 @@ export const KIT_I18N = {
     desc: 'Tout ce qu’il vous faut pour laisser à vos proches l’information essentielle d’urgence\u00a0: liste A4, coffre chiffré, enveloppes et guide. Gratuit, sans compte, chiffré dans votre navigateur.',
     ogAlt: 'Kit familial Zib\u00a0: 4 étapes en environ 15 minutes pour laisser à vos proches l’information essentielle.' },
 };
+export const PRIVACY_I18N = {
+  pt: { html: 'pt-PT', og: 'pt_PT', img: 'og-image-pt.png',
+    title: 'Privacidade no Zib',
+    desc: 'Contamos só quantos cofres e cartões são criados por dia, sem saber quem os cria nem o que escrevem. Cofre gratuito, sem conta.',
+    ogAlt: 'Página Zib: o que é contado, e o que nunca é guardado.' },
+  en: { html: 'en-GB', og: 'en_GB', img: 'og-image-en.png',
+    title: 'Privacy at Zib',
+    desc: 'We only count how many vaults and cards are created each day, without knowing who creates them or what they write. Free vault, no account.',
+    ogAlt: 'Zib page: what is counted, and what is never kept.' },
+  fr: { html: 'fr-FR', og: 'fr_FR', img: 'og-image-fr.png',
+    title: 'Confidentialité sur Zib',
+    desc: 'Nous comptons seulement combien de coffres et de cartes sont créés chaque jour, sans savoir qui les crée ni ce qu’ils écrivent. Coffre gratuit, sans compte.',
+    ogAlt: 'Page Zib\u00a0: ce qui est compté, et ce qui n’est jamais gardé.' },
+};
 const escAttr = (v) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 export function localizeHead(html, lang, origin) {
   const h = HEAD_I18N[lang]; if (!h) return html;
@@ -394,6 +409,23 @@ export function localizeKitHead(html, lang, origin) {
   ];
   return steps.reduce((acc, f) => f(acc), html);
 }
+export function localizePrivacyHead(html, lang, origin) {
+  const h = PRIVACY_I18N[lang]; if (!h) return html;
+  const others = Object.keys(PRIVACY_I18N).filter(l => l !== lang);
+  let alt = 0;
+  const meta = (attr, name, val) => (s) => s.replace(new RegExp(`(<meta ${attr}="${name}"[^>]*?content=")[^"]*(")`), `$1${escAttr(val)}$2`);
+  const steps = [
+    (s) => s.replace(/<html lang="[^"]*">/, `<html lang="${h.html}">`),
+    (s) => s.replace(/(<title[^>]*>)[^<]*(<\/title>)/, `$1${escAttr(h.title)}$2`),
+    meta('name', 'description', h.desc), meta('property', 'og:title', h.title), meta('property', 'og:description', h.desc),
+    meta('property', 'og:locale', h.og), meta('property', 'og:url', `${origin}/privacidade?lang=${lang}`), meta('property', 'og:image:alt', h.ogAlt),
+    meta('property', 'og:image', `${origin}/${h.img}`), meta('name', 'twitter:image', `${origin}/${h.img}`),
+    meta('name', 'twitter:title', h.title), meta('name', 'twitter:description', h.desc),
+    (s) => s.replace(/(<meta property="og:locale:alternate" content=")[^"]*(")/g, (_, a, b) => a + PRIVACY_I18N[others[alt++]].og + b),
+    (s) => s.replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${origin}/privacidade?lang=${lang}$2`),
+  ];
+  return steps.reduce((acc, f) => f(acc), html);
+}
 export function assetPath(pathname) {
   if (pathname === '/') return '/index.html';
   if (pathname === '/guia') return '/guia.html';
@@ -403,6 +435,7 @@ export function assetPath(pathname) {
   if (pathname === '/emergencia') return '/emergencia.html';
   if (pathname === '/kit') return '/kit.html';
   if (pathname === '/abrir') return '/abrir.html';
+  if (pathname === '/privacidade') return '/privacidade.html';
   return pathname;
 }
 
@@ -519,6 +552,7 @@ async function serveAsset(req, env, url) {
   const emergencia = url.pathname === '/emergencia' || url.pathname === '/emergencia.html';
   const kit = url.pathname === '/kit' || url.pathname === '/kit.html';
   const abrir = url.pathname === '/abrir' || url.pathname === '/abrir.html';
+  const privacidade = url.pathname === '/privacidade' || url.pathname === '/privacidade.html';
   if (res.ok && home && HEAD_I18N[lang]) {
     const html = localizeHead(await res.text(), lang, CANONICAL_ORIGIN);
     res = new Response(html, { status: res.status, headers: res.headers });
@@ -551,7 +585,11 @@ async function serveAsset(req, env, url) {
     const html = localizeAbrirHead(await res.text(), lang, CANONICAL_ORIGIN);
     res = new Response(html, { status: res.status, headers: res.headers });
   }
-  if (res.ok && (guide || how || checklist || envelopes || emergencia || kit || abrir)) {
+  if (res.ok && privacidade && PRIVACY_I18N[lang]) {
+    const html = localizePrivacyHead(await res.text(), lang, CANONICAL_ORIGIN);
+    res = new Response(html, { status: res.status, headers: res.headers });
+  }
+  if (res.ok && (guide || how || checklist || envelopes || emergencia || kit || abrir || privacidade)) {
     const headers = new Headers(res.headers);
     headers.set('content-type', 'text/html; charset=utf-8');
     res = new Response(req.method === 'HEAD' ? null : res.body, { status: res.status, headers });
@@ -570,16 +608,17 @@ async function serveAsset(req, env, url) {
 // Só [A-Za-z0-9._-], de 1 a 16 caracteres; se for inválido, a og:url fica como estava.
 const V_RE = /^[A-Za-z0-9._-]{1,16}$/;
 
-// ---------- contadores agregados e anónimos (17/12/2026) ----------
+// ---------- contadores agregados e anónimos ----------
 // Só totais por dia (UTC), numa chave do KV já existente: stats:AAAA-MM-DD = { "<evento>": n, ..., "_w": escritas }.
-// Nunca se guarda id de cofre, IP, user-agent, cookie, hora exata nem nada que ligue um cofre a uma pessoa.
-// O IP só serve, como já servia, de chave efémera do Rate Limiting (não fica gravado).
+// Lista fechada: vault_saved, card_shown, card_printed, card_downloaded, opened.
+// Nunca se guarda id de cofre, IP, user-agent, cookie, referrer, fragmento, hora exata nem hash de dados da pessoa.
+// O IP só serve, como já servia, de chave efémera do Rate Limiting (não fica gravado). O user-agent só se lê para ignorar bots.
 // Aproximados: leitura-e-escrita sem atomicidade no KV (pedidos simultâneos podem perder uma contagem).
 // Teto diário de escritas de contadores, para nunca gastarem as 1 000 escritas/dia do KV grátis de que os cofres precisam.
-export const STATS_EVENTS = ['views', 'views.pt', 'views.en', 'views.fr', 'created.pt', 'created.en', 'created.fr', 'created.outro', 'created.api', 'created.shares',
-  'opened.frase', 'opened.partes', 'opened.outro', 'copy', 'print'];
-export const STATS_CLIENT_EVENTS = ['copy', 'print'];   // os únicos que a página pode pedir em POST /api/count
+export const STATS_EVENTS = ['vault_saved', 'card_shown', 'card_printed', 'card_downloaded', 'opened'];
+export const STATS_CLIENT_EVENTS = STATS_EVENTS;   // a página só pode pedir estes nomes em POST /api/count
 export const STATS_DAILY_CAP = 300;
+export const STATS_TZ = 'UTC';
 export const statsKey = (now) => 'stats:' + new Date(now).toISOString().slice(0, 10);
 export async function countEvents(env, events, now = Date.now()) {
   const ev = events.filter(e => STATS_EVENTS.includes(e));
@@ -596,21 +635,54 @@ export async function countEvents(env, events, now = Date.now()) {
 }
 // Em produção corre depois da resposta (ctx.waitUntil); nos testes e no servidor local, sem ctx, corre já.
 async function later(ctx, p) { if (ctx?.waitUntil) ctx.waitUntil(p); else await p; }
-const createdEvents = (ids, langEvent) => [langEvent, ...(ids.length === 2 ? ['created.shares'] : [])];
-const siteLangEvent = (l) => (l === 'pt' || l === 'en' || l === 'fr' ? 'created.' + l : 'created.outro');
 const BOT_UA_RE = /bot|crawler|spider|slurp|curl|wget|python|httpx|aiohttp|requests|urllib|go-http-client|node|undici|fetch|axios|java\/|ruby|php|perl|libwww|postman|insomnia|headless|playwright|puppeteer|selenium|phantomjs|lighthouse|pagespeed|gtmetrix|pingdom|monitor|uptime|statuscake|checkly|datadog|newrelic|preview|facebookexternalhit|facebot|twitterbot|slack|discord|telegram|whatsapp|linkedin|yandex|baidu|semrush|ahrefs|mj12|petal|bytespider|anthropic|perplexity|ia_archiver|archive\.org|embedly|quora|outbrain|pinterest|vkshare|w3c_validator|feedfetcher|scrapy|httpclient|okhttp|cfnetwork/i;
 const PREFETCH_RE = /prefetch|prerender|preview/i;
-export function isHumanPageView(req, url, res) {
-  if (req.method !== 'GET' || !res?.ok) return false;
-  if (url.pathname !== '/' && url.pathname !== '/index.html') return false;
-  const accept = req.headers.get('accept') || '';
-  if (!accept.toLowerCase().includes('text/html')) return false;
+// Pedido típico de browser: Accept e User-Agent de browser. Sem isto, ou com UA de bot, o incremento é ignorado.
+export function isBrowserCountRequest(req) {
+  const accept = (req.headers.get('accept') || '').trim();
+  if (!accept) return false;
   const ua = (req.headers.get('user-agent') || '').trim();
-  if (!ua || BOT_UA_RE.test(ua)) return false;
+  if (!ua || BOT_UA_RE.test(ua) || !/Mozilla\//i.test(ua)) return false;
   for (const h of ['purpose', 'sec-purpose', 'x-purpose', 'x-moz']) {
     if (PREFETCH_RE.test(req.headers.get(h) || '')) return false;
   }
   return true;
+}
+const emptyDay = (date) => ({ date, vault_saved: 0, card_shown: 0, card_printed: 0, card_downloaded: 0, opened: 0 });
+function dayFromRecord(date, raw) {
+  const row = emptyDay(date);
+  let cur; try { cur = JSON.parse(raw || '{}'); } catch { cur = {}; }
+  if (!cur || typeof cur !== 'object' || Array.isArray(cur)) return row;
+  for (const e of STATS_EVENTS) {
+    const n = cur[e];
+    row[e] = Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+  }
+  return row;
+}
+export async function readStats(env) {
+  const days = [];
+  if (!env.ZIB_KV) return { timezone: STATS_TZ, events: [...STATS_EVENTS], days };
+  try {
+    if (typeof env.ZIB_KV.list === 'function') {
+      let cursor;
+      do {
+        const page = await env.ZIB_KV.list({ prefix: 'stats:', cursor });
+        for (const k of page?.keys || []) {
+          const name = typeof k === 'string' ? k : k?.name;
+          if (typeof name !== 'string' || !name.startsWith('stats:')) continue;
+          const date = name.slice(6);
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+          days.push(dayFromRecord(date, await env.ZIB_KV.get(name)));
+        }
+        cursor = page && page.list_complete === false ? page.cursor : undefined;
+      } while (cursor);
+    } else {
+      const date = statsKey(Date.now()).slice(6);
+      days.push(dayFromRecord(date, await env.ZIB_KV.get('stats:' + date)));
+    }
+  } catch { /* sem KV ou falha: devolve o que houver, nunca erro ao leitor */ }
+  days.sort((a, b) => a.date.localeCompare(b.date));
+  return { timezone: STATS_TZ, events: [...STATS_EVENTS], days };
 }
 
 // Grava um cofre de formato 2 já autorizado (Turnstile no sítio, prova de trabalho na API v1). Mesmas validações nos dois.
@@ -642,9 +714,7 @@ async function handle(req, env, ctx) {
     const { ids, record: raw, turnstile } = payload || {};
     const record = withoutContact(raw);
     if (!(await turnstileOk(env, turnstile, ip))) return err(403, 'turnstile_failed', 'Verificação falhou.');
-    const res = await storeVault(env, ids, record, MAX_RECORD);
-    if (res.status === 200) await later(ctx, countEvents(env, createdEvents(ids, siteLangEvent(payload.lang))));
-    return res;
+    return storeVault(env, ids, record, MAX_RECORD);
   }
   // ---------- API v1 (clientes como o pacote zib-vault): sem Turnstile, com prova de trabalho ----------
   if (url.pathname === '/api/v1/challenge' && req.method === 'GET') {
@@ -666,9 +736,7 @@ async function handle(req, env, ctx) {
     if (await rateLimited(env, ip, 'api')) return err(429, 'rate_limited', 'Demasiados pedidos. Tenta mais tarde.');
     let payload; try { payload = JSON.parse(new TextDecoder().decode(body)); } catch { return err(400, 'invalid', 'Pedido inválido.'); }
     if (!payload || typeof payload !== 'object' || Object.keys(payload).some(k => k !== 'ids' && k !== 'record')) return err(400, 'invalid', 'Pedido inválido.');
-    const res = await storeVault(env, payload.ids, payload.record, API_MAX_RECORD);
-    if (res.status === 200) await later(ctx, countEvents(env, createdEvents(payload.ids, 'created.api')));
-    return res;
+    return storeVault(env, payload.ids, payload.record, API_MAX_RECORD);
   }
   const m = url.pathname.match(/^\/api\/(?:v1\/)?vault\/([0-9a-f]{40})$/);
   if (m && req.method === 'GET') {
@@ -676,27 +744,36 @@ async function handle(req, env, ctx) {
     const data = await env.ZIB_KV.get('v:' + m[1]);
     if (!data) return err(404, 'not_found', 'Não encontrado.');
     let rec; try { rec = withoutContact(JSON.parse(data)); } catch { return err(500, 'unreadable', 'Registo ilegível.'); }
-    const via = url.searchParams.get('via');     // a página diz só se abriu com a frase (f) ou com partes (p)
-    await later(ctx, countEvents(env, [via === 'f' ? 'opened.frase' : via === 'p' ? 'opened.partes' : 'opened.outro']));
     return json({ ok: true, record: rec });     // formato 1 ou 2; quem decide e valida é o cliente
   }
-  // Contadores da página: só «copy» (cópia descarregada) e «print» (clique em «Imprimir o cartão»). Resposta sempre 204.
+  // Contadores da página: lista fechada. Só o nome do evento. Resposta sempre 204. Sem cookies.
   if (url.pathname === '/api/count' && req.method === 'POST') {
     const done = () => new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } });
     if (!isDev(env) && !env.ZIB_RL_READ?.limit) return done();
     if ((+req.headers.get('content-length') || 0) > 256) return done();
+    if (!isBrowserCountRequest(req)) return done();
     if (await rateLimited(env, ip, 'r')) return done();
-    let e; try { const t = await req.text(); e = t.length <= 256 ? JSON.parse(t)?.e : null; } catch { e = null; }
+    let e = null;
+    try {
+      const t = await req.text();
+      const payload = t.length <= 256 ? JSON.parse(t) : null;
+      if (payload && typeof payload === 'object' && !Array.isArray(payload) && Object.keys(payload).every(k => k === 'e')) e = payload.e;
+    } catch { e = null; }
     if (STATS_CLIENT_EVENTS.includes(e)) await later(ctx, countEvents(env, [e]));
     return done();
   }
-  if (url.pathname.startsWith('/api/')) return err(404, 'no_route', 'Não existe.');
-  const res = await serveAsset(req, env, url);
-  if (isHumanPageView(req, url, res)) {
-    const lang = notFoundLang(url, req.headers.get('accept-language'));
-    await later(ctx, countEvents(env, ['views', 'views.' + lang]));
+  // Totais agregados por dia. Só leitura. Sem dados pessoais. Cache curta.
+  if (url.pathname === '/stats.json') {
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      return json({ ok: false, code: 'read_only', error: 'Só leitura.' }, 405);
+    }
+    const body = await readStats(env);
+    const headers = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=60' };
+    if (req.method === 'HEAD') return new Response(null, { status: 200, headers });
+    return new Response(JSON.stringify(body), { status: 200, headers });
   }
-  return res;
+  if (url.pathname.startsWith('/api/')) return err(404, 'no_route', 'Não existe.');
+  return serveAsset(req, env, url);
 }
 
 export default {

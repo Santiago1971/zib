@@ -14,7 +14,8 @@ writeAtomic('public/envelopes.html', applySri(fs.readFileSync('public/envelopes.
 writeAtomic('public/emergencia.html', applySri(fs.readFileSync('public/emergencia.html', 'utf8'), 'emergencia'));
 writeAtomic('public/kit.html', applySri(fs.readFileSync('public/kit.html', 'utf8'), 'kit'));
 writeAtomic('public/abrir.html', applySri(fs.readFileSync('public/abrir.html', 'utf8'), 'abrir'));
-const files = { '/index.html':'text/html; charset=utf-8', '/guia.html':'text/html; charset=utf-8', '/como-funciona.html':'text/html; charset=utf-8', '/checklist.html':'text/html; charset=utf-8', '/envelopes.html':'text/html; charset=utf-8', '/emergencia.html':'text/html; charset=utf-8', '/kit.html':'text/html; charset=utf-8', '/abrir.html':'text/html; charset=utf-8', '/style.css':'text/css; charset=utf-8', '/guia.css':'text/css; charset=utf-8', '/como-funciona.css':'text/css; charset=utf-8', '/checklist.css':'text/css; charset=utf-8', '/envelopes.css':'text/css; charset=utf-8', '/emergencia.css':'text/css; charset=utf-8', '/kit.css':'text/css; charset=utf-8', '/abrir.css':'text/css; charset=utf-8', '/css/base.css':'text/css; charset=utf-8', '/css/tema-zib.css':'text/css; charset=utf-8', '/app.js':'text/javascript; charset=utf-8',
+writeAtomic('public/privacidade.html', applySri(fs.readFileSync('public/privacidade.html', 'utf8'), 'privacidade'));
+const files = { '/index.html':'text/html; charset=utf-8', '/guia.html':'text/html; charset=utf-8', '/como-funciona.html':'text/html; charset=utf-8', '/checklist.html':'text/html; charset=utf-8', '/envelopes.html':'text/html; charset=utf-8', '/emergencia.html':'text/html; charset=utf-8', '/kit.html':'text/html; charset=utf-8', '/abrir.html':'text/html; charset=utf-8', '/privacidade.html':'text/html; charset=utf-8', '/style.css':'text/css; charset=utf-8', '/guia.css':'text/css; charset=utf-8', '/como-funciona.css':'text/css; charset=utf-8', '/checklist.css':'text/css; charset=utf-8', '/envelopes.css':'text/css; charset=utf-8', '/emergencia.css':'text/css; charset=utf-8', '/kit.css':'text/css; charset=utf-8', '/abrir.css':'text/css; charset=utf-8', '/css/base.css':'text/css; charset=utf-8', '/css/tema-zib.css':'text/css; charset=utf-8', '/app.js':'text/javascript; charset=utf-8',
   '/zib-crypto.js':'text/javascript; charset=utf-8', '/i18n.js':'text/javascript; charset=utf-8', '/wordlist.js':'text/javascript; charset=utf-8', '/zib-card.js':'text/javascript; charset=utf-8', '/zib-verify.js':'text/javascript; charset=utf-8', '/zib-demo.js':'text/javascript; charset=utf-8',
   '/guia.js':'text/javascript; charset=utf-8', '/guia-i18n.js':'text/javascript; charset=utf-8',
   '/como-funciona.js':'text/javascript; charset=utf-8', '/como-funciona-i18n.js':'text/javascript; charset=utf-8',
@@ -22,7 +23,8 @@ const files = { '/index.html':'text/html; charset=utf-8', '/guia.html':'text/htm
   '/envelopes.js':'text/javascript; charset=utf-8', '/envelopes-i18n.js':'text/javascript; charset=utf-8',
   '/emergencia.js':'text/javascript; charset=utf-8', '/emergencia-i18n.js':'text/javascript; charset=utf-8',
   '/kit.js':'text/javascript; charset=utf-8', '/kit-i18n.js':'text/javascript; charset=utf-8',
-  '/abrir.js':'text/javascript; charset=utf-8', '/abrir-i18n.js':'text/javascript; charset=utf-8', '/selo.svg':'image/svg+xml',
+  '/abrir.js':'text/javascript; charset=utf-8', '/abrir-i18n.js':'text/javascript; charset=utf-8',
+  '/privacidade.js':'text/javascript; charset=utf-8', '/privacidade-i18n.js':'text/javascript; charset=utf-8', '/selo.svg':'image/svg+xml',
   '/fonts/OFL-LibreBaskerville.txt':'text/plain; charset=utf-8', '/fonts/OFL-Outfit.txt':'text/plain; charset=utf-8',
   '/llms.txt':'text/plain; charset=utf-8', '/sitemap.xml':'application/xml; charset=utf-8',
   '/robots.txt':'text/plain; charset=utf-8',
